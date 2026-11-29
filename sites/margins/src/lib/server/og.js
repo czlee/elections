@@ -224,7 +224,7 @@ function wrap(/** @type {string} */ s, /** @type {number} */ size, /** @type {nu
 /** The site's horseshoe chart, as a standalone SVG fragment with literal colours. */
 function horseshoe(/** @type {NonNullable<ReturnType<typeof electionData>>} */ d) {
 	const { body } = render(Parliament, {
-		props: { seats: d.seats, names: d.names, majority: Math.floor(d.houseSize / 2) + 1, overhang: Math.max(0, d.houseSize - d.totalSeats) }
+		props: { seats: d.seats, names: d.names, majority: Math.floor(d.houseSize / 2) + 1, overhang: Math.max(0, d.houseSize - d.totalSeats), svgBlocs: true }
 	});
 	const svg = body.match(/<svg[\s\S]*?<\/svg>/)?.[0];
 	if (!svg) throw new Error('no <svg> in Parliament output');

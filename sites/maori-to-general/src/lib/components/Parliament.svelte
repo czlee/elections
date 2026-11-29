@@ -1,5 +1,6 @@
 <script>
 	import { colour } from '#lib/parties.js';
+	import Term from './Term.svelte';
 
 	/**
 	 * Horseshoe chamber chart: two straight legs of benches joined by an arch,
@@ -12,14 +13,17 @@
 	 *   compare?: Record<string, {total: number, electorate: number}>,
 	 *   highlightLabel?: string,
 	 *   majority: number,
-	 *   overhang?: number
+	 *   overhang?: number,
+	 *   svgBlocs?: boolean
 	 * }}
 	 * compare: the other view's seats. A party with n more seats here than
 	 * there has n of its seats marked (electorate seats first if it has more
 	 * electorates here, then list seats), so this works whatever the two
 	 * House sizes.
+	 * svgBlocs: draw the bloc totals as plain SVG text, for the social cards, which keep
+	 * only the <svg>; on the page they're HTML laid over it, so the names can be tooltips.
 	 */
-	let { seats, names, compare = {}, highlightLabel = '', majority, overhang = 0 } = $props();
+	let { seats, names, compare = {}, highlightLabel = '', majority, overhang = 0, svgBlocs = false } = $props();
 
 	// Left to right round the horseshoe. Sides are blocs, not a claim about who
 	// governs; Opportunity has no declared side, so it sits at the top.
@@ -153,32 +157,55 @@
 		{ key: 'middle', parties: [...MIDDLE, ...others].filter((p) => seats[p]?.total), label: '' },
 		{ key: 'right', parties: [...RIGHT].reverse().filter((p) => seats[p]?.total), label: 'right bloc' }
 	]);
+	/** "A, B and C" */
+	const listJoin = (/** @type {string[]} */ xs) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`;
+	const MAX_WIDTH = 304; // px, the chart's widest; also the font size's basis before it's measured
+	let chamberWidth = $state(0);
+	// Baseline of the first bloc line, two lines under "for majority".
+	const blocsY = $derived(geometry.cy - R0 + P * 5.2 + 32);
 </script>
 
 <figure>
-	<svg viewBox="0 0 {geometry.width} {geometry.height}" role="img"
-		aria-label="{total} seats: {order.map((p) => `${names[p]} ${seats[p].total}`).join(', ')}">
-		<line class="majority" x1={geometry.cx} x2={geometry.cx} y1={geometry.cy - R0 - P * (LANES - 0.4)} y2={geometry.cy - R0 + P * 1.6} />
-		<text class="maj" x={geometry.cx} y={geometry.cy - R0 + P * 2.6} text-anchor="middle">{total} seats</text>
-		{#if overhang}
-			<text x={geometry.cx} y={geometry.cy - R0 + P * 3.6} text-anchor="middle">({overhang} overhang)</text>
+	<div class="chamber" bind:clientWidth={chamberWidth}>
+		<svg viewBox="0 0 {geometry.width} {geometry.height}" role="img"
+			aria-label="{total} seats: {order.map((p) => `${names[p]} ${seats[p].total}`).join(', ')}">
+			<line class="majority" x1={geometry.cx} x2={geometry.cx} y1={geometry.cy - R0 - P * (LANES - 0.4)} y2={geometry.cy - R0 + P * 1.6} />
+			<text class="maj" x={geometry.cx} y={geometry.cy - R0 + P * 2.6} text-anchor="middle">{total} seats</text>
+			{#if overhang}
+				<text x={geometry.cx} y={geometry.cy - R0 + P * 3.6} text-anchor="middle">({overhang} overhang)</text>
+			{/if}
+			<text x={geometry.cx} y={geometry.cy - R0 + P * 5.2} text-anchor="middle">{majority} for<tspan x={geometry.cx} dy="12">majority</tspan></text>
+			{#if svgBlocs}
+				{#each blocs.filter((b) => b.label) as b, i (b.key)}
+					<text x={geometry.cx} y={blocsY + 12 * i} text-anchor="middle">{b.label} {blocTotal(b.parties)}</text>
+				{/each}
+			{/if}
+			{#each dots as d, i (i)}
+				{#if d.marked}
+					<circle class="halo" cx={d.x} cy={d.y} r={R + 2.2} />
+				{/if}
+				{#if d.electorate}
+					<circle cx={d.x} cy={d.y} r={R} fill={colour(d.party)}>
+						<title>{names[d.party]}: electorate seat</title>
+					</circle>
+				{:else}
+					<circle cx={d.x} cy={d.y} r={R - 1.6} fill="var(--surface)" stroke={colour(d.party)} stroke-width="3.2">
+						<title>{names[d.party]}: list seat</title>
+					</circle>
+				{/if}
+			{/each}
+		</svg>
+		{#if !svgBlocs}
+		<!-- HTML rather than SVG text so the bloc names can be tooltips; placed and sized to
+		     match the SVG text above it (first baseline at blocsY). -->
+		<div class="bloc-totals" style:top="{((blocsY - 9.5) / geometry.height) * 100}%"
+			style:font-size="{(10 * (chamberWidth || MAX_WIDTH)) / geometry.width}px">
+			{#each blocs.filter((b) => b.label) as b (b.key)}
+				<div><Term tip={b.parties.length ? listJoin(b.parties.map((p) => names[p])) : 'No parties with seats'}>{b.label}</Term> {blocTotal(b.parties)}</div>
+			{/each}
+		</div>
 		{/if}
-		<text x={geometry.cx} y={geometry.cy - R0 + P * 5.2} text-anchor="middle">{majority} for<tspan x={geometry.cx} dy="12">majority</tspan></text>
-		{#each dots as d, i (i)}
-			{#if d.marked}
-				<circle class="halo" cx={d.x} cy={d.y} r={R + 2.2} />
-			{/if}
-			{#if d.electorate}
-				<circle cx={d.x} cy={d.y} r={R} fill={colour(d.party)}>
-					<title>{names[d.party]}: electorate seat</title>
-				</circle>
-			{:else}
-				<circle cx={d.x} cy={d.y} r={R - 1.6} fill="var(--surface)" stroke={colour(d.party)} stroke-width="3.2">
-					<title>{names[d.party]}: list seat</title>
-				</circle>
-			{/if}
-		{/each}
-	</svg>
+	</div>
 	<div class="blocs">
 		{#each blocs as b (b.key)}
 			{#if b.parties.length}
@@ -186,7 +213,6 @@
 					{#each b.parties as p (p)}
 						<span class="party"><span class="swatch" style:background={colour(p)}></span>{names[p]} <strong>{seats[p].total}</strong></span>
 					{/each}
-					{#if b.label}<span class="muted">({b.label}: {blocTotal(b.parties)})</span>{/if}
 				</p>
 			{/if}
 		{/each}
@@ -202,7 +228,13 @@
 
 <style>
 	figure { margin: 0; }
-	svg { width: 100%; max-width: 304px; display: block; margin: 0 auto; }
+	.chamber { position: relative; max-width: 304px; margin: 0 auto; }
+	svg { width: 100%; display: block; }
+	.bloc-totals {
+		position: absolute; left: 0; right: 0; text-align: center; line-height: 1.2;
+		color: var(--text-2); pointer-events: none;
+	}
+	.bloc-totals :global(.term) { pointer-events: auto; }
 	.halo { fill: none; stroke: var(--text); stroke-width: 1.3; }
 	.majority { stroke: var(--text-3); stroke-dasharray: 3 3; }
 	svg text { font-size: 10px; }

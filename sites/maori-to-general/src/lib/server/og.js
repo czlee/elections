@@ -217,7 +217,7 @@ const margin = (/** @type {string} */ verb, /** @type {any} */ r) => `${verb} by
 function horseshoe(/** @type {ReturnType<typeof homeData>} */ d) {
 	const house = d.house.none;
 	const { body } = render(Parliament, {
-		props: { seats: d.seats, names: d.names, compare: d.compare, majority: Math.floor(house / 2) + 1, overhang: house - 120 }
+		props: { seats: d.seats, names: d.names, compare: d.compare, majority: Math.floor(house / 2) + 1, overhang: house - 120, svgBlocs: true }
 	});
 	const svg = body.match(/<svg[\s\S]*?<\/svg>/)?.[0];
 	if (!svg) throw new Error('no <svg> in Parliament output');
