@@ -23,14 +23,15 @@
 	const rows = $derived.by(() => {
 		const q = query.trim().toLowerCase();
 		const value = (/** @type {any} */ e) =>
-			e.omitted ? Infinity
-				: sortKey === 'needed' ? (needed(e) ?? Infinity)
-				: e[sortKey];
+			sortKey === 'needed' ? (needed(e) ?? Infinity) : e[sortKey];
 		return electorates
 			.filter((e) => roll === 'all' || e.roll === roll)
 			.filter((e) => !q || e.name.toLowerCase().includes(q) ||
 				(e.winner ?? '').toLowerCase().includes(q) || (e.second ?? '').toLowerCase().includes(q))
 			.toSorted((a, b) => {
+				// Omitted electorates have no projection, so they go last whichever way
+				// the column is sorted (except by name, which they have).
+				if (sortKey !== 'name' && a.omitted !== b.omitted) return a.omitted ? 1 : -1;
 				const va = value(a), vb = value(b);
 				const c = typeof va === 'string' ? va.localeCompare(vb) : va - vb;
 				return ascending ? c : -c;
@@ -42,7 +43,7 @@
 		if (sortKey === key) ascending = !ascending;
 		else { sortKey = key; ascending = true; }
 	}
-	const party = (/** @type {string | null} */ p) => (p ? names[p] ?? p : 'Ind./other');
+	const party = (/** @type {string | null} */ p) => (p ? names[p] ?? p : 'independent');
 	/** How much better (as a fraction) the runner-up needed to do in the special votes to tie, or null if no amount would do. */
 	function needed(/** @type {any} */ e) {
 		const b = e.breakeven;
@@ -116,12 +117,12 @@
 </div>
 
 <style>
-	.filters { display: flex; flex-wrap: wrap; gap: 0.6em; margin: 0.6em 0; }
-	input, select {
+	.filters { display: flex; flex-wrap: wrap; gap: 0.6em 1.2em; margin: 0.6em 0; align-items: center; }
+	input[type='search'], select {
 		font: inherit; font-size: 0.9rem; padding: 0.3em 0.5em; border: 1px solid var(--border);
 		border-radius: 4px; background: var(--surface); color: var(--text);
 	}
-	input { width: 18em; max-width: 100%; }
+	input[type='search'] { width: 18em; max-width: 100%; }
 	th button {
 		font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0;
 		cursor: pointer; text-align: inherit;

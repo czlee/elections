@@ -138,7 +138,7 @@
 			<li><span class="swatch" style:background={colour(p.id)}></span>{p.id ? names[p.id] ?? p.id : 'Other'} {p.n}</li>
 		{/each}
 		<li><span class="flip-key"></span>flips with specials</li>
-		<li><span class="omit-key"></span>not projected</li>
+		{#if electorates.some((e) => e.omitted)}<li><span class="omit-key"></span>not projected</li>{/if}
 	</ul>
 </figure>
 
