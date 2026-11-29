@@ -1,7 +1,7 @@
 <script>
-	import { colour } from '#lib/parties.js';
-	import { votes as fmtVotes } from '#lib/format.js';
-	import Term from '#lib/components/Term.svelte';
+	import { colour } from '$common/parties.js';
+	import { votes as fmtVotes } from '$common/format.js';
+	import Term from '$common/Term.svelte';
 	import { workings } from '#lib/workings.js';
 
 	/** @type {{data: any}} */

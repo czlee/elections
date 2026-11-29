@@ -2,9 +2,9 @@
 	import DeltaBars from '#lib/components/DeltaBars.svelte';
 	import MultiplierBars from '#lib/components/MultiplierBars.svelte';
 	import Sources from '#lib/components/Sources.svelte';
-	import { colour } from '#lib/parties.js';
+	import { colour } from '$common/parties.js';
 	import { link } from '#lib/link.js';
-	import { votes, pct, pp, mult, signed } from '#lib/format.js';
+	import { votes, pct, pp, mult, signed } from '$common/format.js';
 	import { overhangParties, overhangSentence, slChanges } from '#lib/seats.js';
 
 	let { data } = $props();

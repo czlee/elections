@@ -27,9 +27,9 @@ and the same for every block. With LANES = 4, P = 17, R0 = 2.6 * P, that is n mo
 
 LANES, P and R0 are read from the first file given, which must agree with the rest.
 
-    python3 scripts/horseshoe_lanes.py sites/*/src/lib/components/Parliament.svelte
+    python3 scripts/horseshoe_lanes.py sites/common/Parliament.svelte
         checks the table in each file (exit status 1 if one is out of date or missing)
-    python3 scripts/horseshoe_lanes.py --write sites/*/src/lib/components/Parliament.svelte
+    python3 scripts/horseshoe_lanes.py --write sites/common/Parliament.svelte
         rewrites the table in each (between the BEGIN and END generated lines)
 """
 

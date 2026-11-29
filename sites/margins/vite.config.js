@@ -15,7 +15,11 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 			adapter: adapter({ strict: true }),
+			// Code shared by all the sites (the horseshoe chart, party colours, card drawing...).
+			alias: { $common: '../common' },
 			paths: { base }
 		})
-	]
+	],
+	// Let the dev server serve sites/common/, which is outside this site's directory.
+	server: { fs: { allow: ['../common'] } }
 });

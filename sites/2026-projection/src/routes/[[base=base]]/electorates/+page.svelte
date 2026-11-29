@@ -1,6 +1,6 @@
 <script>
 	import ElectorateList from '#lib/components/ElectorateList.svelte';
-	import Term from '#lib/components/Term.svelte';
+	import Term from '$common/Term.svelte';
 
 	let { data } = $props();
 	const names = $derived(Object.fromEntries(data.parties.map((p) => [p.id, p.short])));

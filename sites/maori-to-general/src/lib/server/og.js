@@ -6,19 +6,12 @@
 // social platforms refetch it when the numbers or the design change.
 // Adapted from the 2026-projection site's og.js.
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { inflateSync } from 'node:zlib';
-import { render } from 'svelte/server';
 import { Resvg } from '@resvg/resvg-js';
-import Parliament from '#lib/components/Parliament.svelte';
-import { HOUSE_ORDER } from '#lib/parties.js';
-import { votes, points, candidateName } from '#lib/format.js';
+import { cardKit, COMMON_SOURCE } from '$common/og.js';
+import { votes, points, candidateName } from '$common/format.js';
 import { national, summaries } from '#lib/server/data.js';
 import appCss from '../../app.css?raw';
 import ogSource from './og.js?raw';
-import parliamentSource from '#lib/components/Parliament.svelte?raw';
 
 export const SITE_NAME = 'The 2026 election if there were no Māori electorates';
 /** Where the site is served; og:url and og:image must be absolute. */
@@ -94,7 +87,7 @@ export function cardData(/** @type {string | null} */ routeId, /** @type {string
 }
 
 /** Everything that draws a card, so a design change gives it a new URL too. */
-const LAYOUT = ogSource + parliamentSource + appCss;
+const LAYOUT = ogSource + COMMON_SOURCE + appCss;
 
 /** Title, description and image version for a page. */
 export function pageMeta(/** @type {string | null} */ routeId, /** @type {string | undefined} */ slug) {
@@ -124,113 +117,15 @@ export function pageMeta(/** @type {string | null} */ routeId, /** @type {string
 // ---------------------------------------------------------------------------
 // Rendering
 
-/** Light-theme colour tokens from app.css's first :root block. */
-const TOKENS = Object.fromEntries(
-	[...(appCss.match(/:root\s*\{([^}]*)\}/)?.[1] ?? '').matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{3,8})/g)].map((m) => [m[1], m[2]])
-);
-const T = (/** @type {string} */ name) => TOKENS[name] ?? '#000';
-const partyColour = (/** @type {string | null | undefined} */ id) =>
-	T(id && HOUSE_ORDER.includes(id) ? `party-${id}` : 'party-other');
+const { T, partyColour, text, textWidth, fit, horseshoe: drawHorseshoe, frame, png } = cardKit({ css: appCss, Resvg });
 
-/**
- * resvg reads TTF/OTF, not WOFF, so unwrap Fontsource's WOFF 1.0 files into
- * plain sfnt: the same tables, each zlib-inflated if it was compressed.
- */
-function woffToSfnt(/** @type {Buffer} */ woff) {
-	if (woff.readUInt32BE(0) !== 0x774f4646) throw new Error('not a WOFF 1.0 file');
-	const flavor = woff.readUInt32BE(4), numTables = woff.readUInt16BE(12);
-	const tables = [];
-	for (let i = 0; i < numTables; i++) {
-		const o = 44 + 20 * i;
-		const [offset, compLength, origLength] = [woff.readUInt32BE(o + 4), woff.readUInt32BE(o + 8), woff.readUInt32BE(o + 12)];
-		const raw = woff.subarray(offset, offset + compLength);
-		tables.push({ tag: woff.readUInt32BE(o), checksum: woff.readUInt32BE(o + 16),
-			data: compLength < origLength ? inflateSync(raw) : raw });
-	}
-	let entrySelector = 0;
-	while (2 ** (entrySelector + 1) <= numTables) entrySelector++;
-	const header = Buffer.alloc(12 + 16 * numTables);
-	header.writeUInt32BE(flavor, 0);
-	header.writeUInt16BE(numTables, 4);
-	header.writeUInt16BE(16 * 2 ** entrySelector, 6);
-	header.writeUInt16BE(entrySelector, 8);
-	header.writeUInt16BE(16 * numTables - 16 * 2 ** entrySelector, 10);
-	/** @type {Uint8Array[]} */
-	const chunks = [header];
-	let offset = header.length;
-	tables.forEach((t, i) => {
-		const o = 12 + 16 * i;
-		header.writeUInt32BE(t.tag, o);
-		header.writeUInt32BE(t.checksum, o + 4);
-		header.writeUInt32BE(offset, o + 8);
-		header.writeUInt32BE(t.data.length, o + 12);
-		const pad = (4 - (t.data.length % 4)) % 4;
-		chunks.push(t.data, Buffer.alloc(pad));
-		offset += t.data.length + pad;
-	});
-	return Buffer.concat(chunks);
-}
-
-/** @type {string[] | undefined} */
-let fonts;
-/**
- * Figtree as TTF files in a temporary directory. (resvg-js's Node build
- * ignores `fontBuffers`, and then loads the system fonts, so it gets paths.)
- */
-function loadFonts() {
-	if (fonts) return fonts;
-	// Builds run from the site's directory, where node_modules is.
-	const src = `${process.cwd()}/node_modules/@fontsource/figtree/files`;
-	const dir = mkdtempSync(join(tmpdir(), 'og-fonts-'));
-	return (fonts = ['latin', 'latin-ext'].flatMap((subset) => [400, 600, 700].map((w) => {
-		const file = join(dir, `figtree-${subset}-${w}.ttf`);
-		writeFileSync(file, woffToSfnt(readFileSync(`${src}/figtree-${subset}-${w}-normal.woff`)));
-		return file;
-	})));
-}
-
-const esc = (/** @type {string} */ s) =>
-	s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-/** A text element. */
-function text(/** @type {number} */ x, /** @type {number} */ y, /** @type {string} */ s,
-	{ size = 28, weight = 400, fill = T('text'), anchor = 'start', spacing = 0 } = {}) {
-	return `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}"${
-		spacing ? ` letter-spacing="${spacing}"` : ''}>${esc(s)}</text>`;
-}
-
-/** The rendered width of a line of text, measured by resvg with the card's font. */
-function textWidth(/** @type {string} */ s, /** @type {number} */ size, /** @type {number} */ weight) {
-	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="100" font-family="Figtree">` +
-		text(0, 60, s, { size, weight }) + '</svg>';
-	const box = new Resvg(svg, { font: { fontFiles: loadFonts(), loadSystemFonts: false, defaultFontFamily: 'Figtree' } }).getBBox();
-	return box ? box.width : s.length * 0.55 * size;
-}
-
-/** Shrinks a font size so roughly `chars` characters fit in `width` (Figtree averages ~0.55em, less for lower case). */
-const fit = (/** @type {string} */ s, /** @type {number} */ size, /** @type {number} */ width, em = 0.55) =>
-	Math.min(size, Math.floor(width / (em * s.length)));
 /** "would win by 140 (0.34 pp)", for an electorate card panel. */
 const margin = (/** @type {string} */ verb, /** @type {any} */ r) => `${verb} by ${votes(r.margin)} (${points(r.pct)})`;
 
-/** The site's horseshoe chart, as a standalone SVG fragment with literal colours. */
+/** The site's horseshoe chart, as drawn on a card. */
 function horseshoe(/** @type {ReturnType<typeof homeData>} */ d) {
 	const house = d.house.none;
-	const { body } = render(Parliament, {
-		props: { seats: d.seats, names: d.names, compare: d.compare, majority: Math.floor(house / 2) + 1, overhang: house - 120, svgBlocs: true }
-	});
-	const svg = body.match(/<svg[\s\S]*?<\/svg>/)?.[0];
-	if (!svg) throw new Error('no <svg> in Parliament output');
-	const style = `<style>
-		.hs .halo { fill: none; stroke: ${T('text')}; stroke-width: 1.3; }
-		.hs .majority { stroke: ${T('text-3')}; stroke-dasharray: 3 3; }
-		.hs text { font-size: 10px; fill: ${T('text-2')}; }
-		.hs .maj { font-size: 11px; font-weight: 600; fill: ${T('text')}; }
-	</style>`;
-	return svg
-		.replace(/<!--[\s\S]*?-->/g, '')
-		.replace(/var\(--([\w-]+)\)/g, (_, name) => T(name))
-		.replace(/>/, `>${style}`);
+	return drawHorseshoe({ seats: d.seats, names: d.names, compare: d.compare, majority: Math.floor(house / 2) + 1, overhang: house - 120 });
 }
 
 const kicker = (/** @type {string} */ s, y = 92) =>
@@ -295,18 +190,12 @@ function electorateSvg(/** @type {NonNullable<ReturnType<typeof electorateData>>
 /** The card as SVG markup. */
 export function cardSvg(/** @type {ReturnType<typeof cardData>} */ d) {
 	const inner = d.kind === 'electorate' ? electorateSvg(/** @type {any} */ (d)) : homeSvg(/** @type {any} */ (d));
-	return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD.width}" height="${CARD.height}" viewBox="0 0 ${CARD.width} ${CARD.height}" font-family="Figtree">` +
-		`<rect width="100%" height="100%" fill="${T('surface')}"/>` +
-		`<rect y="${CARD.height - 12}" width="100%" height="12" fill="${T('accent')}"/>` + inner + '</svg>';
+	return frame(CARD, inner);
 }
 
 /** The card as a PNG response. */
 export function cardPng(/** @type {ReturnType<typeof cardData>} */ d) {
-	const png = new Resvg(cardSvg(d), {
-		fitTo: { mode: 'width', value: CARD.width },
-		font: { fontFiles: loadFonts(), loadSystemFonts: false, defaultFontFamily: 'Figtree' }
-	}).render().asPng();
-	return new Response(new Uint8Array(png), { headers: { 'content-type': 'image/png' } });
+	return png(CARD, cardSvg(d));
 }
 
 /**

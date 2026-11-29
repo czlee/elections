@@ -1,8 +1,8 @@
 <script>
-	import { colour } from '#lib/parties.js';
-	import { candidateName, votes as fmtVotes } from '#lib/format.js';
+	import { colour } from '$common/parties.js';
+	import { candidateName, votes as fmtVotes } from '$common/format.js';
 	import { electorateUrl } from '#lib/elections.js';
-	import Term from '#lib/components/Term.svelte';
+	import Term from '$common/Term.svelte';
 
 	/** @type {{data: any, official: string, initial?: number}} */
 	let { data, official, initial = 10 } = $props();

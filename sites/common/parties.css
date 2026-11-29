@@ -1,0 +1,35 @@
+/* Party colours, shared by every site (see parties.js for how they were chosen).
+   Light theme first, then dark mode by preference unless the light theme is forced,
+   then dark mode when chosen. The social cards read the light values from the first block. */
+:root {
+	--party-te-pati-maori: #763037;
+	--party-green: #4cb35f;
+	--party-labour: #b8141b;
+	--party-top: #26a69a;
+	--party-nz-first: #4a4a48;
+	--party-national: #2563b8;
+	--party-act: #e0408f;
+	--party-other: #a3a29c;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		--party-te-pati-maori: #b44e57;
+		--party-green: #45ab59;
+		--party-labour: #b0241f;
+		--party-top: #24a99c;
+		--party-nz-first: #b8b8b2;
+		--party-national: #4a8ae0;
+		--party-act: #c42e7d;
+		--party-other: #6a6964;
+	}
+}
+:root[data-theme='dark'] {
+	--party-te-pati-maori: #b44e57;
+	--party-green: #45ab59;
+	--party-labour: #b0241f;
+	--party-top: #24a99c;
+	--party-nz-first: #b8b8b2;
+	--party-national: #4a8ae0;
+	--party-act: #c42e7d;
+	--party-other: #6a6964;
+}

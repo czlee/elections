@@ -3,8 +3,8 @@
 	// preliminary lead, + the winner's specials, − the runner-up's specials,
 	// = projected margin. Positive means the projected winner is ahead.
 	import { scaleLinear } from 'd3-scale';
-	import { colour } from '#lib/parties.js';
-	import { signed } from '#lib/format.js';
+	import { colour } from '$common/parties.js';
+	import { signed } from '$common/format.js';
 
 	/** @type {{lead: number, plus: number, minus: number, winner: string, second: string, winnerParty: string | null, secondParty: string | null}} */
 	let { lead, plus, minus, winner, second, winnerParty, secondParty } = $props();

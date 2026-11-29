@@ -1,7 +1,7 @@
 <script>
 	import { link } from '#lib/link.js';
-	import { colour } from '#lib/parties.js';
-	import { votes, points, mult, candidateName } from '#lib/format.js';
+	import { colour } from '$common/parties.js';
+	import { votes, points, mult, candidateName } from '$common/format.js';
 
 	/** @type {{electorates: any[], names: Record<string, string>}} */
 	let { electorates, names } = $props();

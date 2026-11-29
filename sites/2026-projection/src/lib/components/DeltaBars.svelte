@@ -1,8 +1,8 @@
 <script>
 	// Diverging bars of each party's change in share (percentage points), from 0.
 	import { scaleLinear } from 'd3-scale';
-	import { colour } from '#lib/parties.js';
-	import { pp, pct } from '#lib/format.js';
+	import { colour } from '$common/parties.js';
+	import { pp, pct } from '$common/format.js';
 
 	/** @type {{rows: {id: string, label: string, from: number, to: number}[]}} */
 	let { rows } = $props();

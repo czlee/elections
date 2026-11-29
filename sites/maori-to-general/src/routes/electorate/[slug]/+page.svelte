@@ -1,7 +1,7 @@
 <script>
 	import { link } from '#lib/link.js';
-	import { colour } from '#lib/parties.js';
-	import { votes, pct, points, signed, candidateName } from '#lib/format.js';
+	import { colour } from '$common/parties.js';
+	import { votes, pct, points, signed, candidateName } from '$common/format.js';
 
 	let { data } = $props();
 	const e = $derived(data.electorate);

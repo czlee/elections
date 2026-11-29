@@ -1,5 +1,5 @@
 <script>
-	import { colour } from '#lib/parties.js';
+	import { colour } from './parties.js';
 	import Term from './Term.svelte';
 
 	/**

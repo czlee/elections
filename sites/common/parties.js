@@ -3,7 +3,7 @@
 // TOP, NZ First, ACT, National). NZ First is charcoal (light grey in dark
 // mode): a neutral, so it fails the lightness band and chroma floor by design
 // and is always labelled; in dark mode it's in the CVD warning band against
-// TOP. ACT is pink. Colours are CSS variables (see app.css) so that dark mode
+// TOP. ACT is pink. Colours are CSS variables (see parties.css) so that dark mode
 // gets its own steps.
 
 /** Parties in horseshoe order, left to right. */

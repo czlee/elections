@@ -97,6 +97,8 @@ party and candidate; slow: Wayback Machine). See `sites/2026-projection-complica
 
 The visualisation site is in `sites/2026-projection/` (see `sites/2026-projection/README.md`); it's deployed to
 https://czlee.nz/elections/2026-projection/ by GitHub Actions on pushes to `main`.
+Code all four sites share (the horseshoe chart, party colours, base styles, formatting and the
+social-card drawing) is in `sites/common/`; see `sites/common/README.md`.
 
 Outputs are in `results/`. `project_electorates.py` reads the
 national projection's party votes for seat allocation, so run

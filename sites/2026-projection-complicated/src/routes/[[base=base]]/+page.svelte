@@ -1,9 +1,9 @@
 <script>
-	import Parliament from '#lib/components/Parliament.svelte';
+	import Parliament from '$common/Parliament.svelte';
 	import GeoMap from '#lib/components/GeoMap.svelte';
-	import { colour } from '#lib/parties.js';
+	import { colour } from '$common/parties.js';
 	import { link } from '#lib/link.js';
-	import { votes, points, signed, candidateName } from '#lib/format.js';
+	import { votes, points, signed, candidateName } from '$common/format.js';
 	import { overhangParties, overhangSentence } from '#lib/seats.js';
 	import { ENROLMENT_UNTIL, NO_ELECTORATES_REASON } from '#lib/bases.js';
 

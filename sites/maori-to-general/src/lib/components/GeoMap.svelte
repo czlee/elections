@@ -5,9 +5,9 @@
 	import { geoIdentity, geoPath } from 'd3-geo';
 	import { feature } from 'topojson-client';
 	import topo from '#lib/data/electorates-2025.topo.json';
-	import { colour } from '#lib/parties.js';
+	import { colour } from '$common/parties.js';
 	import { link } from '#lib/link.js';
-	import { points, candidateName } from '#lib/format.js';
+	import { points, candidateName } from '$common/format.js';
 
 	/** @type {{electorates: any[], names: Record<string, string>, view: 'counted' | 'none'}} */
 	let { electorates, names, view } = $props();

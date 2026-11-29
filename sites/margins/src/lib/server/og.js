@@ -6,20 +6,13 @@
 // social platforms refetch it when the numbers or the design change.
 // Adapted from the maori-to-general site's og.js.
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { inflateSync } from 'node:zlib';
 import { error } from '@sveltejs/kit';
-import { render } from 'svelte/server';
 import { Resvg } from '@resvg/resvg-js';
-import Parliament from '#lib/components/Parliament.svelte';
-import { HOUSE_ORDER } from '#lib/parties.js';
-import { votes, candidateName } from '#lib/format.js';
+import { cardKit, COMMON_SOURCE } from '$common/og.js';
+import { votes, candidateName } from '$common/format.js';
 import { DATA, ELECTIONS, partyKey, seatsOf } from '#lib/elections.js';
 import appCss from '../../app.css?raw';
 import ogSource from './og.js?raw';
-import parliamentSource from '#lib/components/Parliament.svelte?raw';
 
 export const SITE_NAME = 'New Zealand election margins';
 /** Where the site is served; og:url and og:image must be absolute. */
@@ -98,7 +91,7 @@ const sentence = (/** @type {NonNullable<ReturnType<typeof closestParty>>} */ c)
 		: `${votes(c.votes)} fewer party votes would cost ${c.name} a seat${c.other ? `, which would go to ${c.other}` : ''}`;
 
 /** Everything that draws a card, so a design change gives it a new URL too. */
-const LAYOUT = ogSource + parliamentSource + appCss;
+const LAYOUT = ogSource + COMMON_SOURCE + appCss;
 
 /** Title, description and image version for a page. */
 export function pageMeta(/** @type {string | undefined} */ election) {
@@ -122,122 +115,11 @@ export function pageMeta(/** @type {string | undefined} */ election) {
 // ---------------------------------------------------------------------------
 // Rendering
 
-/** Light-theme colour tokens from app.css's first :root block. */
-const TOKENS = Object.fromEntries(
-	[...(appCss.match(/:root\s*\{([^}]*)\}/)?.[1] ?? '').matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{3,8})/g)].map((m) => [m[1], m[2]])
-);
-const T = (/** @type {string} */ name) => TOKENS[name] ?? '#000';
-const partyColour = (/** @type {string | null | undefined} */ id) =>
-	T(id && HOUSE_ORDER.includes(id) ? `party-${id}` : 'party-other');
+const { T, partyColour, text, fitText, wrap, horseshoe: drawHorseshoe, frame, png } = cardKit({ css: appCss, Resvg });
 
-/**
- * resvg reads TTF/OTF, not WOFF, so unwrap Fontsource's WOFF 1.0 files into
- * plain sfnt: the same tables, each zlib-inflated if it was compressed.
- */
-function woffToSfnt(/** @type {Buffer} */ woff) {
-	if (woff.readUInt32BE(0) !== 0x774f4646) throw new Error('not a WOFF 1.0 file');
-	const flavor = woff.readUInt32BE(4), numTables = woff.readUInt16BE(12);
-	const tables = [];
-	for (let i = 0; i < numTables; i++) {
-		const o = 44 + 20 * i;
-		const [offset, compLength, origLength] = [woff.readUInt32BE(o + 4), woff.readUInt32BE(o + 8), woff.readUInt32BE(o + 12)];
-		const raw = woff.subarray(offset, offset + compLength);
-		tables.push({ tag: woff.readUInt32BE(o), checksum: woff.readUInt32BE(o + 16),
-			data: compLength < origLength ? inflateSync(raw) : raw });
-	}
-	let entrySelector = 0;
-	while (2 ** (entrySelector + 1) <= numTables) entrySelector++;
-	const header = Buffer.alloc(12 + 16 * numTables);
-	header.writeUInt32BE(flavor, 0);
-	header.writeUInt16BE(numTables, 4);
-	header.writeUInt16BE(16 * 2 ** entrySelector, 6);
-	header.writeUInt16BE(entrySelector, 8);
-	header.writeUInt16BE(16 * numTables - 16 * 2 ** entrySelector, 10);
-	/** @type {Uint8Array[]} */
-	const chunks = [header];
-	let offset = header.length;
-	tables.forEach((t, i) => {
-		const o = 12 + 16 * i;
-		header.writeUInt32BE(t.tag, o);
-		header.writeUInt32BE(t.checksum, o + 4);
-		header.writeUInt32BE(offset, o + 8);
-		header.writeUInt32BE(t.data.length, o + 12);
-		const pad = (4 - (t.data.length % 4)) % 4;
-		chunks.push(t.data, Buffer.alloc(pad));
-		offset += t.data.length + pad;
-	});
-	return Buffer.concat(chunks);
-}
-
-/** @type {string[] | undefined} */
-let fonts;
-/**
- * Figtree as TTF files in a temporary directory. (resvg-js's Node build
- * ignores `fontBuffers`, and then loads the system fonts, so it gets paths.)
- */
-function loadFonts() {
-	if (fonts) return fonts;
-	// Builds run from the site's directory, where node_modules is.
-	const src = `${process.cwd()}/node_modules/@fontsource/figtree/files`;
-	const dir = mkdtempSync(join(tmpdir(), 'og-fonts-'));
-	return (fonts = ['latin', 'latin-ext'].flatMap((subset) => [400, 600, 700].map((w) => {
-		const file = join(dir, `figtree-${subset}-${w}.ttf`);
-		writeFileSync(file, woffToSfnt(readFileSync(`${src}/figtree-${subset}-${w}-normal.woff`)));
-		return file;
-	})));
-}
-
-const esc = (/** @type {string} */ s) =>
-	s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-/** A text element. */
-function text(/** @type {number} */ x, /** @type {number} */ y, /** @type {string} */ s,
-	{ size = 28, weight = 400, fill = T('text'), anchor = 'start', spacing = 0 } = {}) {
-	return `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}"${
-		spacing ? ` letter-spacing="${spacing}"` : ''}>${esc(s)}</text>`;
-}
-
-/** The rendered width of a line of text, measured by resvg with the card's font. */
-function textWidth(/** @type {string} */ s, /** @type {number} */ size, /** @type {number} */ weight) {
-	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="100" font-family="Figtree">` +
-		text(0, 60, s, { size, weight }) + '</svg>';
-	const box = new Resvg(svg, { font: { fontFiles: loadFonts(), loadSystemFonts: false, defaultFontFamily: 'Figtree' } }).getBBox();
-	return box ? box.width : s.length * 0.55 * size;
-}
-
-/** The largest font size, up to `size`, at which `s` fits in `width`. */
-const fitText = (/** @type {string} */ s, /** @type {number} */ size, /** @type {number} */ width, weight = 400) =>
-	Math.min(size, Math.floor(size * width / textWidth(s, size, weight)));
-
-/** Breaks `s` into lines no wider than `width` at `size`, at spaces. */
-function wrap(/** @type {string} */ s, /** @type {number} */ size, /** @type {number} */ width, weight = 400) {
-	/** @type {string[]} */
-	const lines = [];
-	let line = '';
-	for (const word of s.split(' ')) {
-		const next = line ? `${line} ${word}` : word;
-		if (line && textWidth(next, size, weight) > width) { lines.push(line); line = word; } else line = next;
-	}
-	return line ? [...lines, line] : lines;
-}
-
-/** The site's horseshoe chart, as a standalone SVG fragment with literal colours. */
+/** The site's horseshoe chart, as drawn on a card. */
 function horseshoe(/** @type {NonNullable<ReturnType<typeof electionData>>} */ d) {
-	const { body } = render(Parliament, {
-		props: { seats: d.seats, names: d.names, majority: Math.floor(d.houseSize / 2) + 1, overhang: Math.max(0, d.houseSize - d.totalSeats), svgBlocs: true }
-	});
-	const svg = body.match(/<svg[\s\S]*?<\/svg>/)?.[0];
-	if (!svg) throw new Error('no <svg> in Parliament output');
-	const style = `<style>
-		.hs .halo { fill: none; stroke: ${T('text')}; stroke-width: 1.3; }
-		.hs .majority { stroke: ${T('text-3')}; stroke-dasharray: 3 3; }
-		.hs text { font-size: 10px; fill: ${T('text-2')}; }
-		.hs .maj { font-size: 11px; font-weight: 600; fill: ${T('text')}; }
-	</style>`;
-	return svg
-		.replace(/<!--[\s\S]*?-->/g, '')
-		.replace(/var\(--([\w-]+)\)/g, (_, name) => T(name))
-		.replace(/>/, `>${style}`);
+	return drawHorseshoe({ seats: d.seats, names: d.names, majority: Math.floor(d.houseSize / 2) + 1, overhang: Math.max(0, d.houseSize - d.totalSeats) });
 }
 
 const kicker = (/** @type {string} */ s, y = 92) =>
@@ -296,18 +178,12 @@ function homeSvg() {
 /** The card as SVG markup. */
 export function cardSvg(/** @type {ReturnType<typeof cardData>} */ d) {
 	const inner = d.kind === 'election' ? electionSvg(/** @type {any} */ (d)) : homeSvg();
-	return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD.width}" height="${CARD.height}" viewBox="0 0 ${CARD.width} ${CARD.height}" font-family="Figtree">` +
-		`<rect width="100%" height="100%" fill="${T('surface')}"/>` +
-		`<rect y="${CARD.height - 12}" width="100%" height="12" fill="${T('accent')}"/>` + inner + '</svg>';
+	return frame(CARD, inner);
 }
 
 /** The card as a PNG response. */
 export function cardPng(/** @type {ReturnType<typeof cardData>} */ d) {
-	const png = new Resvg(cardSvg(d), {
-		fitTo: { mode: 'width', value: CARD.width },
-		font: { fontFiles: loadFonts(), loadSystemFonts: false, defaultFontFamily: 'Figtree' }
-	}).render().asPng();
-	return new Response(new Uint8Array(png), { headers: { 'content-type': 'image/png' } });
+	return png(CARD, cardSvg(d));
 }
 
 /** The GET handler for the og.png endpoint next to a page. */
@@ -351,14 +227,7 @@ function squareElectionSvg(/** @type {NonNullable<ReturnType<typeof electionData
 
 /** An SVG card of `size` (inner markup `inner`, on the standard background with the accent bar) as a PNG response. */
 function sizedPng(/** @type {{width: number, height: number}} */ size, /** @type {string} */ inner) {
-	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size.width}" height="${size.height}" viewBox="0 0 ${size.width} ${size.height}" font-family="Figtree">` +
-		`<rect width="100%" height="100%" fill="${T('surface')}"/>` +
-		`<rect y="${size.height - 12}" width="100%" height="12" fill="${T('accent')}"/>` + inner + '</svg>';
-	const png = new Resvg(svg, {
-		fitTo: { mode: 'width', value: size.width },
-		font: { fontFiles: loadFonts(), loadSystemFonts: false, defaultFontFamily: 'Figtree' }
-	}).render().asPng();
-	return new Response(new Uint8Array(png), { headers: { 'content-type': 'image/png' } });
+	return png(size, frame(size, inner));
 }
 
 /** The square card for an election as a PNG response, or a 404 if there's no such election. */

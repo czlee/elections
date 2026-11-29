@@ -4,8 +4,8 @@
 	// with `domestic` and `overseas` values gets a pair of bars (domestic solid,
 	// overseas a lighter tint with an outline); a row with `value`, one bar.
 	import { scaleLinear } from 'd3-scale';
-	import { colour } from '#lib/parties.js';
-	import { mult } from '#lib/format.js';
+	import { colour } from '$common/parties.js';
+	import { mult } from '$common/format.js';
 
 	/** @typedef {{id: string, label: string, short?: string, party?: string | null, note?: string, value?: number, domestic?: number | null, overseas?: number | null}} Row */
 	/** @type {{rows: Row[]}} */

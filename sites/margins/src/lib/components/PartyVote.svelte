@@ -1,8 +1,8 @@
 <script>
-	import Parliament from '#lib/components/Parliament.svelte';
-	import { colour } from '#lib/parties.js';
+	import Parliament from '$common/Parliament.svelte';
+	import { colour } from '$common/parties.js';
 	import { partyKey, seatsOf } from '#lib/elections.js';
-	import { votes as fmtVotes, delta, pct } from '#lib/format.js';
+	import { votes as fmtVotes, delta, pct } from '$common/format.js';
 
 	/** @type {{data: any}} */
 	let { data } = $props();

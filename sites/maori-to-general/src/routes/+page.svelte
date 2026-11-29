@@ -1,10 +1,10 @@
 <script>
-	import Parliament from '#lib/components/Parliament.svelte';
+	import Parliament from '$common/Parliament.svelte';
 	import GeoMap from '#lib/components/GeoMap.svelte';
-	import Term from '#lib/components/Term.svelte';
-	import { colour } from '#lib/parties.js';
+	import Term from '$common/Term.svelte';
+	import { colour } from '$common/parties.js';
 	import { link } from '#lib/link.js';
-	import { votes, pct, points, signed, candidateName } from '#lib/format.js';
+	import { votes, pct, points, signed, candidateName } from '$common/format.js';
 
 	let { data } = $props();
 	const nat = $derived(data.national);

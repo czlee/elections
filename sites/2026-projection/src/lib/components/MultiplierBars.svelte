@@ -2,8 +2,8 @@
 	// Horizontal bars from 1 (no change) to each multiplier: above 1 means the
 	// party did better among special votes than in the preliminary count.
 	import { scaleLinear } from 'd3-scale';
-	import { colour } from '#lib/parties.js';
-	import { mult } from '#lib/format.js';
+	import { colour } from '$common/parties.js';
+	import { mult } from '$common/format.js';
 
 	/** @type {{rows: {id: string, label: string, short?: string, value: number, party?: string | null, note?: string}[]}} */
 	let { rows } = $props();
