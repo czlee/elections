@@ -644,7 +644,7 @@ saved (the script was a one-off in a job scratch directory).
     `PYTHONHASHSEED`s.
 - `export_boundaries.py` (13 November 2026, needs the venv and the site's
   npm packages): 2025 electorate boundaries for the site's map
-  (`sites/2026-projection/src/lib/data/electorates-2025.topo.json`), simplified by mapshaper
+  (`sites/common/data/electorates-2025.topo.json`), simplified by mapshaper
   with shared borders kept. Datafinder has no clipped electorate layer (the
   user looked, 13 November 2026), so electorates are intersected with a clipped
   land layer (any `data/statsnz/*clipped*` folder, e.g. Regional Council 2025

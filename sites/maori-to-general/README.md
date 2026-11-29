@@ -18,8 +18,8 @@ python3 scripts/maori-to-general/maori_to_general.py            # prints the res
 python3 scripts/maori-to-general/export_maori_site_data.py      # writes this site's JSON
 ```
 
-`src/lib/data/electorates-2025.topo.json` is a copy of the projection site's
-map (`../../scripts/export_boundaries.py`).
+The map's boundaries are shared with the projection sites, in
+`../common/data/electorates-2025.topo.json` (from `../../scripts/export_boundaries.py`).
 
 ## Social previews
 

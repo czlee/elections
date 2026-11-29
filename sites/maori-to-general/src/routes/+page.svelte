@@ -1,6 +1,6 @@
 <script>
 	import Parliament from '$common/Parliament.svelte';
-	import GeoMap from '#lib/components/GeoMap.svelte';
+	import GeoMap from '$common/GeoMap.svelte';
 	import Term from '$common/Term.svelte';
 	import { colour } from '$common/parties.js';
 	import { link } from '#lib/link.js';
@@ -294,7 +294,16 @@
 	Seats with the narrowest new margins:
 	{#each data.electorates.toSorted((/** @type {any} */ a, /** @type {any} */ b) => a.margin_pct - b.margin_pct).slice(0, 5) as e, i (i)}{i > 0 ? ', ' : ''}<a href={link(`/electorate/${e.slug}/`)}>{e.name}</a> ({points(e.margin_pct, 1)}){/each}.
 </p>
-<GeoMap electorates={data.electorates} {names} {view} />
+<GeoMap
+	electorates={data.electorates} {names}
+	leader={(e) => view === 'counted'
+		? { party: e.prelim_winner_party, who: e.prelim_winner, margin: e.prelim_margin_pct }
+		: { party: e.winner_party, who: e.winner, margin: e.margin_pct }}
+	describe={(e, l, party) => `${candidateName(l.who)} (${party}) ${view === 'none' ? 'would win' : 'leads'} by ${points(l.margin)}${e.flips ? (view === 'none' ? ` · would flip from ${names[e.prelim_winner_party] ?? 'other'}` : ' · would flip without Māori electorates') : ''}`}
+	href={(e) => link(`/electorate/${e.slug}/`)}
+	flipLabel="would flip"
+	ariaLabel="Map of general electorates by {view === 'counted' ? 'preliminary' : 'no-Māori-electorates'} leader"
+/>
 <p class="muted small">
 	Click an electorate for its working, or <a href={link('/electorates/')}>see all electorates in a table →</a>
 </p>

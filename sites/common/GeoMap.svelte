@@ -1,19 +1,37 @@
 <script>
-	// Map of the 2026 general electorates (2025 boundaries, clipped to land by
-	// export_boundaries.py), coloured by leading party, with insets for the
-	// cities. The Māori electorates aren't shown: in this scenario they don't exist.
+	// Map of the 2026 electorates (2025 boundaries, clipped to land by
+	// scripts/export_boundaries.py), coloured by leading party, with insets for
+	// the cities and, if `maori` is set, a separate map of the seven Māori
+	// electorates, which overlap the general ones.
+	//
+	// The map doesn't know about the site's views: `leader(e)` says who's
+	// leading an electorate in whatever the page is showing, and `describe`
+	// gives the hover caption, so a page can have as many views as it likes.
+	// Electorates with `omitted` set (no projection) are drawn faded, with the
+	// preliminary leader's colour, and `flips` ones are hatched.
 	import { geoIdentity, geoPath } from 'd3-geo';
 	import { feature } from 'topojson-client';
-	import topo from '#lib/data/electorates-2025.topo.json';
-	import { colour } from '$common/parties.js';
-	import { link } from '#lib/link.js';
-	import { points, candidateName } from '$common/format.js';
+	import topo from './data/electorates-2025.topo.json';
+	import { colour } from './parties.js';
 
-	/** @type {{electorates: any[], names: Record<string, string>, view: 'counted' | 'none'}} */
-	let { electorates, names, view } = $props();
+	/** @typedef {{party: string | null, who: string, margin: number}} Leader */
+	/**
+	 * @type {{
+	 *   electorates: any[],
+	 *   names: Record<string, string>,
+	 *   leader: (e: any) => Leader,
+	 *   describe: (e: any, leader: Leader, party: string) => string,
+	 *   href: (e: any) => string,
+	 *   flipLabel: string,
+	 *   ariaLabel: string,
+	 *   maori?: boolean
+	 * }}
+	 */
+	let { electorates, names, leader: siteLeader, describe, href, flipLabel, ariaLabel, maori: showMaori = false } = $props();
 
 	const t = /** @type {any} */ (topo);
 	const general = /** @type {any} */ (feature(t, t.objects.general)).features;
+	const maori = /** @type {any} */ (feature(t, t.objects.maori)).features;
 
 	// Inset areas in NZTM metres: [x0, y0, x1, y1].
 	const INSETS = [
@@ -31,7 +49,7 @@
 		return { path: geoPath(projection), projection };
 	};
 
-	const MAIN_W = 300, MAIN_H = 420, INSET = 150;
+	const MAIN_W = 300, MAIN_H = 420, INSET = 150, MAORI_W = 150, MAORI_H = 210;
 	const main = projected({ type: 'FeatureCollection', features: general }, MAIN_W, MAIN_H);
 	const insets = INSETS.map((i) => {
 		const p = projected(boxFeature(i.box), INSET, INSET);
@@ -44,13 +62,14 @@
 		});
 		return { ...i, path: p.path, features: inBox, rect: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } };
 	});
+	const maoriMap = projected({ type: 'FeatureCollection', features: maori }, MAORI_W, MAORI_H);
 
 	const byName = $derived(Object.fromEntries(electorates.map((e) => [e.name, e])));
 	function leader(/** @type {any} */ e) {
 		if (!e) return null;
-		return view === 'counted'
-			? { party: e.prelim_winner_party, who: e.prelim_winner, margin: e.prelim_margin_pct }
-			: { party: e.winner_party, who: e.winner, margin: e.margin_pct };
+		// An omitted electorate has no margin, and `describe` isn't called for it.
+		if (e.omitted) return { party: e.winner_party, who: e.winner_label, margin: NaN };
+		return siteLeader(e);
 	}
 	const fill = (/** @type {string} */ name) => colour(leader(byName[name])?.party);
 
@@ -60,7 +79,8 @@
 		const l = leader(e);
 		if (!e || !l) return null;
 		const party = l.party ? names[l.party] ?? l.party : 'independent';
-		return { name: e.name, text: ` ${candidateName(l.who)} (${party}) ${view === 'none' ? 'would win' : 'leads'} by ${points(l.margin)}${e.flips ? (view === 'none' ? ` · would flip from ${names[e.prelim_winner_party] ?? 'other'}` : ' · would flip without Māori electorates') : ''}` };
+		if (e.omitted) return { name: e.name, text: ` not projected (preliminary leader ${party})` };
+		return { name: e.name, text: ` ${describe(e, l, party)}` };
 	});
 	const parties = $derived(
 		[...new Set(electorates.map((e) => leader(e)?.party))]
@@ -76,8 +96,8 @@
 {#snippet shapes(/** @type {any[]} */ features, /** @type {any} */ path)}
 	{#each features as f (f.properties.name)}
 		{@const e = byName[f.properties.name]}
-		<a href={link(`/electorate/${e?.slug}/`)} aria-label={f.properties.name} {...hover(f.properties.name)}>
-			<path d={path(f)} fill={fill(f.properties.name)}>
+		<a href={e && href(e)} aria-label={f.properties.name} {...hover(f.properties.name)}>
+			<path d={path(f)} fill={fill(f.properties.name)} class:omitted={e?.omitted}>
 				<title>{f.properties.name}</title>
 			</path>
 			{#if e?.flips}
@@ -95,9 +115,9 @@
 
 <figure>
 	<p class="caption" class:idle={!hoveredInfo} aria-live="polite">{#if hoveredInfo}<span><strong>{hoveredInfo.name}:</strong>{hoveredInfo.text}</span>{:else}Hover over or tap an electorate.{/if}</p>
-	<div class="maps">
+	<div class="maps" class:with-maori={showMaori}>
 		<div class="main">
-			<svg viewBox="0 0 {MAIN_W} {MAIN_H}" role="img" aria-label="Map of general electorates by {view === 'counted' ? 'preliminary' : 'no-Māori-electorates'} leader">
+			<svg viewBox="0 0 {MAIN_W} {MAIN_H}" role="img" aria-label={ariaLabel}>
 				<defs>
 					<pattern id="flip-hatch" patternUnits="userSpaceOnUse" width="3.5" height="3.5" patternTransform="rotate(45)">
 						<rect width="1.6" height="3.5" class="hatch-stripe" />
@@ -121,12 +141,21 @@
 				</div>
 			{/each}
 		</div>
+		{#if showMaori}
+			<div class="maori">
+				<svg viewBox="0 0 {MAORI_W} {MAORI_H}" role="img" aria-label="Māori electorates">
+					{@render shapes(maori, maoriMap.path)}
+				</svg>
+				<span class="label small">Māori electorates</span>
+			</div>
+		{/if}
 	</div>
 	<ul class="legend small">
 		{#each parties as p (p.id)}
 			<li><span class="swatch" style:background={colour(p.id)}></span>{p.id ? names[p.id] ?? p.id : 'Other'} {p.n}</li>
 		{/each}
-		<li><span class="flip-key"></span>would flip</li>
+		<li><span class="flip-key"></span>{flipLabel}</li>
+		{#if electorates.some((e) => e.omitted)}<li><span class="omit-key"></span>not projected</li>{/if}
 	</ul>
 </figure>
 
@@ -136,16 +165,23 @@
 		display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
 		grid-template-areas: 'main side'; gap: 0.8em; align-items: start;
 	}
+	.maps.with-maori {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 0.55fr);
+		grid-template-areas: 'main side maori';
+	}
 	.main { grid-area: main; }
 	.side { grid-area: side; }
+	.maori { grid-area: maori; }
 	@media (max-width: 700px) {
 		.maps { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'main' 'side'; }
+		.maps.with-maori { grid-template-columns: minmax(0, 1fr) minmax(0, 0.55fr); grid-template-areas: 'main maori' 'side side'; }
 	}
 	.side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5em; }
 	.inset { position: relative; }
 	svg { width: 100%; display: block; height: auto; }
 	path { stroke: var(--surface); stroke-width: 0.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 	path.hover-outline { fill: none; stroke: var(--highlight); stroke-width: 2; pointer-events: none; }
+	path.omitted { opacity: 0.45; }
 	path.hatch { stroke: none; pointer-events: none; }
 	.hatch-stripe { fill: var(--surface); opacity: 0.6; }
 	.inset-box { fill: none; stroke: var(--text-3); stroke-width: 0.8; vector-effect: non-scaling-stroke; }
@@ -159,11 +195,12 @@
 	.caption.idle { color: var(--text-2); }
 	.caption strong { color: var(--text-2); }
 	.legend { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.15em 0.9em; }
-	.flip-key {
+	.flip-key, .omit-key {
 		display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.35em; vertical-align: -0.05em;
 		background: var(--text-3); border-radius: 2px;
 	}
 	.flip-key {
 		background: repeating-linear-gradient(-45deg, var(--text-3) 0 2px, color-mix(in srgb, var(--text-3) 40%, var(--surface)) 2px 4px);
 	}
+	.omit-key { opacity: 0.45; }
 </style>

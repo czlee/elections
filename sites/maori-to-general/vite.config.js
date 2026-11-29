@@ -16,7 +16,13 @@ export default defineConfig({
 			},
 			adapter: adapter({ strict: true }),
 			// Code shared by all the sites (the horseshoe chart, party colours, card drawing...).
-			alias: { $common: '../common' },
+			// sites/common/ has no node_modules, so the packages its map imports resolve
+			// to this site's (for both the build and svelte-check).
+			alias: {
+				$common: '../common',
+				'd3-geo': 'node_modules/d3-geo',
+				'topojson-client': 'node_modules/topojson-client'
+			},
 			paths: { base }
 		})
 	],

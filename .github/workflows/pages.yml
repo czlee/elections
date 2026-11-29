@@ -8,8 +8,9 @@
 # The landing page at https://czlee.nz/elections/ is sites/index.html, with its own copy of the font in
 # sites/fonts/; the assemble step copies both into the Pages tree.
 #
-# The sites' data (sites/*/src/lib/data/) is committed: CI doesn't rerun the
-# Python pipeline, which needs Stats NZ data and a slow Wayback scrape.
+# The sites' data (sites/*/src/lib/data/, and the map boundaries in
+# sites/common/data/) is committed: CI doesn't rerun the Python pipeline,
+# which needs Stats NZ data and a slow Wayback scrape.
 name: Deploy site
 
 on:
