@@ -117,7 +117,7 @@ export function pageMeta(/** @type {string | null} */ routeId, /** @type {string
 // ---------------------------------------------------------------------------
 // Rendering
 
-const { T, partyColour, text, textWidth, fit, horseshoe: drawHorseshoe, frame, png } = cardKit({ css: appCss, Resvg });
+const { T, partyColour, text, textWidth, fitText, horseshoe: drawHorseshoe, frame, png } = cardKit({ css: appCss, Resvg });
 
 /** "would win by 140 (0.34 pp)", for an electorate card panel. */
 const margin = (/** @type {string} */ verb, /** @type {any} */ r) => `${verb} by ${votes(r.margin)} (${points(r.pct)})`;
@@ -139,7 +139,7 @@ function homeSvg(/** @type {ReturnType<typeof homeData>} */ d) {
 	out.push(text(72, 150, '2026 election if there', { size: 48, weight: 700 }));
 	out.push(text(72, 208, 'were no Māori electorates', { size: 48, weight: 700 }));
 	const headline = `${d.flips.length} of ${d.general} electorates would flip`;
-	out.push(text(72, 296, headline, { size: fit(headline, 44, 620, 0.5), weight: 700, fill: T('accent') }));
+	out.push(text(72, 296, headline, { size: fitText(headline, 44, 620, 700), weight: 700, fill: T('accent') }));
 	const from = new Set(d.flips.map((f) => f.from)), to = new Set(d.flips.map((f) => f.to));
 	let y = 296;
 	if (from.size === 1 && to.size === 1) {
@@ -166,7 +166,7 @@ function homeSvg(/** @type {ReturnType<typeof homeData>} */ d) {
 
 function electorateSvg(/** @type {NonNullable<ReturnType<typeof electorateData>>} */ d) {
 	const out = [kicker('2026 election · if there were no Māori electorates · general electorate')];
-	out.push(text(72, 180, d.name, { size: fit(d.name, 80, 1056), weight: 700 }));
+	out.push(text(72, 180, d.name, { size: fitText(d.name, 80, 1056, 700), weight: 700 }));
 	const { counted: a, none: b } = d;
 	const badge = d.flips ? `Would flip from ${a.leader.party} to ${b.leader.party}` : `${b.leader.party} would hold`;
 	const bw = Math.ceil(textWidth(badge, 28, 600)) + 48;
@@ -175,10 +175,10 @@ function electorateSvg(/** @type {NonNullable<ReturnType<typeof electorateData>>
 	const panel = (/** @type {number} */ x, /** @type {string} */ label, /** @type {any} */ r, /** @type {string} */ verb, strong = false) => [
 		`<rect x="${x}" y="300" width="500" height="210" rx="14" fill="${strong ? '#ffffff' : T('surface-2')}" stroke="${T('border')}"/>`,
 		`<rect x="${x}" y="300" width="10" height="210" rx="5" fill="${partyColour(r.leader.id)}"/>`,
-		text(x + 36, 348, label.toUpperCase(), { size: fit(label, 20, 440, 0.66), weight: 600, fill: T('text-3'), spacing: 1.5 }),
-		text(x + 36, 400, r.leader.name, { size: fit(r.leader.name, 40, 440), weight: 700 }),
+		text(x + 36, 348, label.toUpperCase(), { size: fitText(label.toUpperCase(), 20, 440, 600, 1.5), weight: 600, fill: T('text-3'), spacing: 1.5 }),
+		text(x + 36, 400, r.leader.name, { size: fitText(r.leader.name, 40, 440, 700), weight: 700 }),
 		text(x + 36, 442, r.leader.party, { size: 28, weight: 600, fill: partyColour(r.leader.id) === T('party-other') ? T('text-2') : partyColour(r.leader.id) }),
-		text(x + 36, 486, margin(verb, r), { size: fit(margin(verb, r), 28, 440, 0.46), fill: T('text-2') })
+		text(x + 36, 486, margin(verb, r), { size: fitText(margin(verb, r), 28, 440), fill: T('text-2') })
 	].join('');
 	out.push(panel(72, 'As counted', a, 'leads'));
 	out.push(`<path d="M586 405h22m-9-10l10 10-10 10" fill="none" stroke="${T('text-3')}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`);

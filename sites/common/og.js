@@ -114,20 +114,21 @@ export function cardKit({ css, Resvg }) {
 	}
 
 	/** The rendered width of a line of text, measured by resvg with the card's font. */
-	function textWidth(/** @type {string} */ s, /** @type {number} */ size, /** @type {number} */ weight) {
-		const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="100" font-family="Figtree">` +
-			text(0, 60, s, { size, weight }) + '</svg>';
+	function textWidth(/** @type {string} */ s, /** @type {number} */ size, /** @type {number} */ weight, spacing = 0) {
+		const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="4000" height="100" font-family="Figtree">` +
+			text(0, 60, s, { size, weight, spacing }) + '</svg>';
 		const box = new Resvg(svg, resvgOptions()).getBBox();
-		return box ? box.width : s.length * 0.55 * size;
+		return box ? box.width : s.length * (0.55 * size + spacing);
 	}
 
-	/** Shrinks a font size so roughly `chars` characters fit in `width` (Figtree averages ~0.55em, less for lower case). */
-	const fit = (/** @type {string} */ s, /** @type {number} */ size, /** @type {number} */ width, em = 0.55) =>
-		Math.min(size, Math.floor(width / (em * s.length)));
-
-	/** The largest font size, up to `size`, at which `s` fits in `width`. */
-	const fitText = (/** @type {string} */ s, /** @type {number} */ size, /** @type {number} */ width, weight = 400) =>
-		Math.min(size, Math.floor(size * width / textWidth(s, size, weight)));
+	/**
+	 * The largest font size, up to `size`, at which `s` fits in `width`. Glyph widths scale with the
+	 * font size but letter spacing doesn't, so the spacing is taken off the width first.
+	 */
+	function fitText(/** @type {string} */ s, /** @type {number} */ size, /** @type {number} */ width, weight = 400, spacing = 0) {
+		const room = width - spacing * s.length;
+		return Math.min(size, Math.floor(size * room / textWidth(s, size, weight)));
+	}
 
 	/** Breaks `s` into lines no wider than `width` at `size`, at spaces. */
 	function wrap(/** @type {string} */ s, /** @type {number} */ size, /** @type {number} */ width, weight = 400) {
@@ -173,5 +174,5 @@ export function cardKit({ css, Resvg }) {
 		return new Response(new Uint8Array(out), { headers: { 'content-type': 'image/png' } });
 	}
 
-	return { T, partyColour, text, textWidth, fit, fitText, wrap, horseshoe, frame, png };
+	return { T, partyColour, text, textWidth, fitText, wrap, horseshoe, frame, png };
 }
