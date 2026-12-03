@@ -19,9 +19,9 @@ export const colour = (party) =>
 	party && HOUSE_ORDER.includes(party) ? `var(--party-${party})` : 'var(--party-other)';
 
 /**
- * @typedef {{id: string | null, short: string, plural?: boolean, prose?: string}} Party
+ * @typedef {{id: string | null, short: string, plural?: boolean, prose?: string, adjective?: string}} Party
  * short: the name in tables, charts and legends ("Green"). plural: whether short is a plural noun.
- * prose: the name in running text, if not short.
+ * prose: the name in running text, if not short. adjective: the name before a noun, if not short.
  */
 
 /**

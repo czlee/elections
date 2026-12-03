@@ -1,3 +1,6 @@
+import { party } from '$common/parties.js';
+import { prose, possessive, verb, it, its } from '$common/grammar.js';
+
 /**
  * Parties whose seats are their electorates in both counts (they won more
  * electorates than their Sainte-Laguë share: overhang), where the share or
@@ -27,19 +30,20 @@ export function overhangParties(nat) {
 /**
  * One sentence on how the overhang absorbs an overhang party's changes.
  * @param {ReturnType<typeof overhangParties>[number]} a
- * @param {string} name the party's short name
  */
-export function overhangSentence(a, name) {
+export function overhangSentence(a) {
+	const p = party(a.id);
+	const whose = possessive(p, prose(p, true));
 	const share =
 		a.slFrom === a.slTo
-			? `${name}’s Sainte-Laguë share stays at ${a.slTo}`
-			: `${name}’s Sainte-Laguë share ${a.slTo < a.slFrom ? 'drops' : 'rises'} from ${a.slFrom} to ${a.slTo}`;
+			? `${whose} Sainte-Laguë share stays at ${a.slTo}`
+			: `${whose} Sainte-Laguë share ${a.slTo < a.slFrom ? 'drops' : 'rises'} from ${a.slFrom} to ${a.slTo}`;
 	if (a.elecFrom === a.elecTo) {
-		return `${share}, but it keeps its ${a.elecTo} seats because it won ${a.elecTo} electorates: the overhang ${
-			a.slTo < a.slFrom ? 'grows' : 'shrinks'} instead.`;
+		return `${share}, but ${it(p)} ${verb(p, 'keeps', 'keep')} ${its(p)} ${a.elecTo} seats because ${it(p)} won ${
+			a.elecTo} electorates: the overhang ${a.slTo < a.slFrom ? 'grows' : 'shrinks'} instead.`;
 	}
-	return `${share}, but its seats follow its electorates, which are more than its share either way: it wins ${
-		a.elecTo} electorates, ${a.elecTo < a.elecFrom ? 'down' : 'up'} from ${a.elecFrom}.`;
+	return `${share}, but ${its(p)} seats follow ${its(p)} electorates, which are more than ${its(p)} share either way: ${
+		it(p)} ${verb(p, 'wins', 'win')} ${a.elecTo} electorates, ${a.elecTo < a.elecFrom ? 'down' : 'up'} from ${a.elecFrom}.`;
 }
 
 /**

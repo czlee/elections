@@ -2,7 +2,8 @@
 	import DeltaBars from '#lib/components/DeltaBars.svelte';
 	import MultiplierBars from '#lib/components/MultiplierBars.svelte';
 	import Sources from '#lib/components/Sources.svelte';
-	import { colour } from '$common/parties.js';
+	import { colour, party } from '$common/parties.js';
+	import { prose, verb } from '$common/grammar.js';
 	import { link } from '#lib/link.js';
 	import { votes, pct, pp, mult, signed } from '$common/format.js';
 	import { overhangParties, overhangSentence, slChanges } from '#lib/seats.js';
@@ -30,7 +31,12 @@
 		return new Set(rows.filter((r) => has('prelim', r) !== has('projected', r)).map((r) => `${r.party}#${r.seat}`));
 	});
 	const sl = $derived(slChanges(n));
-	const overhangNotes = $derived(overhangParties(n).map((a) => overhangSentence(a, names[a.id])));
+	const overhangNotes = $derived(overhangParties(n).map((a) => overhangSentence(a)));
+	/** "Te Pāti Māori wins 6 electorates against a Sainte-Laguë share of 4 (+2)", for a party with an overhang. */
+	const overhangPhrase = (/** @type {any[]} */ [p, d]) => {
+		const P = party(p);
+		return `${prose(P)} ${verb(P, 'wins', 'win')} ${n.seats.projected[p].electorate} electorates against a Sainte-Laguë share of ${n.entitlement.projected[p]} (+${d})`;
+	};
 	const lastIn =(/** @type {any[]} */ l) => l.filter((r) => r.allocated).at(-1);
 	const firstOut = (/** @type {any[]} */ l) => l.find((r) => !r.allocated);
 </script>
@@ -286,7 +292,7 @@
 <p>
 	A party keeps every electorate it wins, even beyond its share of the 120, and the House grows to
 	fit. In the projected final,
-	{overhang('projected').map(([p, d]) => `${names[p]} wins ${n.seats.projected[p].electorate} electorates against a Sainte-Laguë share of ${n.entitlement.projected[p]} (+${d})`).join('; ')}.
+	{overhang('projected').map(overhangPhrase).join('; ')}.
 	{overhangNotes.join(' ')}
 	{#if n.house.projected === n.house.prelim}So the House has {n.house.projected} seats in both counts.
 	{:else}So the House has {n.house.prelim} seats in the preliminary count and {n.house.projected} in the

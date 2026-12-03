@@ -6,7 +6,7 @@ of names) the party appears under in that election's data, and `part_of`
 gives, for each year, the party_id of an umbrella party whose votes included
 this party's (e.g. Vision New Zealand was part of Freedoms NZ in 2023).
 
-The optional plural and prose_name keys are for the sites' running text
+The optional plural, prose_name and adjective keys are for the sites' running text
 (write_site_table() exports them, with short_name, for the sites to look up by
 party_id).
 
@@ -33,6 +33,7 @@ class PartyNames:
         self.short_names = {}  # party_id -> short name, for display
         self.plural = set()    # party_ids whose short name is plural ("Greens")
         self.prose_names = {}  # party_id -> name in running text, if not the short name ("the Greens")
+        self.adjectives = {}   # party_id -> name before a noun, if not the short name ("a Green hold")
         with open(filename, "rb") as f:
             data = tomllib.load(f)
         for party_id, entry in data.items():
@@ -47,6 +48,8 @@ class PartyNames:
                     self.plural.add(party_id)
                 elif key == "prose_name":
                     self.prose_names[party_id] = value
+                elif key == "adjective":
+                    self.adjectives[party_id] = value
                 elif key == "part_of":
                     for election, umbrella in value.items():
                         if umbrella not in data:
@@ -86,7 +89,7 @@ class PartyNames:
         return None
 
     def site_table(self):
-        """{party_id: {"short", and "plural"/"prose" if set}}, for the sites to look names up by id."""
+        """{party_id: {"short", and "plural"/"prose"/"adjective" if set}}, for the sites to look names up by id."""
         table = {}
         for party_id in sorted(self.short_names):
             entry = {"short": self.short_names[party_id]}
@@ -94,6 +97,8 @@ class PartyNames:
                 entry["plural"] = True
             if party_id in self.prose_names:
                 entry["prose"] = self.prose_names[party_id]
+            if party_id in self.adjectives:
+                entry["adjective"] = self.adjectives[party_id]
             table[party_id] = entry
         return table
 

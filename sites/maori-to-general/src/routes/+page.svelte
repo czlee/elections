@@ -2,7 +2,8 @@
 	import Parliament from '$common/Parliament.svelte';
 	import GeoMap from '$common/GeoMap.svelte';
 	import Term from '$common/Term.svelte';
-	import { colour } from '$common/parties.js';
+	import { colour, party } from '$common/parties.js';
+	import { prose } from '$common/grammar.js';
 	import { link } from '#lib/link.js';
 	import { votes, pct, points, signed, candidateName } from '$common/format.js';
 
@@ -23,6 +24,10 @@
 
 	const names = $derived(Object.fromEntries(nat.parties.map((/** @type {any} */ p) => [p.id, p.short])));
 	const name = (/** @type {string | null} */ id) => (id ? names[id] ?? id : 'Independent');
+	/** A party's record (for grammar.js), with the name this page shows for it. */
+	const rec = (/** @type {string | null} */ id) => party(id, name(id));
+	/** A party in a sentence ("the Greens"). */
+	const inProse = (/** @type {string | null} */ id) => prose(rec(id));
 	const rows = $derived(
 		nat.parties
 			.filter((/** @type {any} */ p) => nat.seats.counted[p.id]?.total || nat.seats[noKey][p.id]?.total)
@@ -78,9 +83,9 @@
 			.filter((/** @type {any} */ x) => x.extra > 0 && rows.find((/** @type {any} */ r) => r.id === x.id)[v].list === 0);
 	/** "Neither X nor Y would have an overhang": the parties with an overhang as counted, if there's none without Māori electorates. */
 	const noOverhang = $derived.by(() => {
-		const was = overhang('counted').map((/** @type {any} */ x) => name(x.id));
+		const was = overhang('counted').map((/** @type {any} */ x) => rec(x.id));
 		if (!was.length || overhang('none').length) return '';
-		return was.length === 1 ? `${was[0]} would not have an overhang.` : `Neither ${was.join(' nor ')} would have an overhang.`;
+		return was.length === 1 ? `${prose(was[0], true)} would not have an overhang.` : `Neither ${was.map((p) => prose(p)).join(' nor ')} would have an overhang.`;
 	});
 	const winsOf = (/** @type {'counted' | 'none'} */ v, /** @type {string} */ id) => nat.seats[v][id]?.electorate ?? 0;
 	/** A share as a percentage with at most one decimal, e.g. 12.3% or 50%. */
@@ -107,7 +112,7 @@
 		return [
 			{ a: 2, who: 'TPM+: Te Pāti Māori, Te Tai Tokerau and Tākuta Ferris', parties: ['te-pati-maori'], to: 'labour', votes: sum(nat.moved.filter((/** @type {any} */ m) => m.how === 'to Labour')) },
 			...big.map((/** @type {any} */ m) => ({ a: 3, who: name(m.party), parties: [m.party], to: m.party, votes: m.votes })),
-			{ a: 3, who: `Green, where there was no Green candidate`, parties: ['green'], to: 'labour', votes: toBloc },
+			{ a: 3, who: `${name('green')}, where there was no Green candidate`, parties: ['green'], to: 'labour', votes: toBloc },
 			{ a: 3, who: `${small.map((/** @type {any} */ m) => name(m.party)).join(', ')}`, parties: small.map((/** @type {any} */ m) => m.party), to: 'own', votes: sum(small) },
 			{ a: 4, who: 'Independents; parties with no candidate or bloc', parties: [null], to: null, votes: sum(nat.moved.filter((/** @type {any} */ m) => m.how.startsWith('discarded'))) }
 		];
@@ -130,8 +135,8 @@
 </p>
 <p class="lede">
 	Under the <a href="#assumptions">assumptions</a>, <strong>{flips.length} of the {nat.general_electorates} general electorates would flip</strong>
-	from {name(flipGroups[0].from)} to {name(flipGroups[0].to)}, for a net gain of {labourGain}
-	electorate{labourGain === 1 ? '' : 's'} for {name('labour')}. {noOverhang} Overall seats:
+	from {inProse(flipGroups[0].from)} to {inProse(flipGroups[0].to)}, for a net gain of {labourGain}
+	electorate{labourGain === 1 ? '' : 's'} for {inProse('labour')}. {noOverhang} Overall seats:
 	<strong
 		>{#each headlineChanges as r, i (r.id)}{i > 0 ? ', ' : ''}<span
 				class="party-change" style:--c={colour(r.id)}>{r.short} {signed(r.change)}</span
@@ -139,9 +144,9 @@
 	>.
 </p>
 <p class="lede">
-	If the 5% threshold is waived for {name('te-pati-maori')} (per the 1986
+	If the 5% threshold is waived for {inProse('te-pati-maori')} (per the 1986
 	<a href="https://elections.nz/democracy-in-nz/what-is-new-zealands-system-of-government/report-of-the-royal-commission-on-the-electoral-system" target="_blank" rel="noopener">Royal Commission</a><sup><a href="#fn-waiver" id="fnref-waiver">1</a></sup>), they keep
-	{waivedTpm} list seat{waivedTpm === 1 ? '' : 's'}; otherwise, that seat goes to {name(seatGoesTo)}.
+	{waivedTpm} list seat{waivedTpm === 1 ? '' : 's'}; otherwise, that seat goes to {inProse(seatGoesTo)}.
 	<a href="#threshold">You can switch this below.</a>
 </p>
 
@@ -210,7 +215,7 @@
 		<li>
 			The narrowest electorates are sensitive to the assumptions above:
 			{#each close as e, i (e.slug)}{i > 0 ? ', ' : ''}<a href={link(`/electorate/${e.slug}/`)}>{e.name}</a>
-				({e.flips ? 'would flip to' : 'would stay'} {name(e.winner_party)} by {votes(e.margin)})
+				({e.flips ? 'would flip to' : 'would stay'} {inProse(e.winner_party)} by {votes(e.margin)})
 			{/each}.
 		</li>
 	</ul>
@@ -299,7 +304,7 @@
 	leader={(e) => view === 'counted'
 		? { party: e.prelim_winner_party, who: e.prelim_winner, margin: e.prelim_margin_pct }
 		: { party: e.winner_party, who: e.winner, margin: e.margin_pct }}
-	describe={(e, l, party) => `${candidateName(l.who)} (${party}) ${view === 'none' ? 'would win' : 'leads'} by ${points(l.margin)}${e.flips ? (view === 'none' ? ` · would flip from ${names[e.prelim_winner_party] ?? 'other'}` : ' · would flip without Māori electorates') : ''}`}
+	describe={(e, l, party) => `${candidateName(l.who)} (${party}) ${view === 'none' ? 'would win' : 'leads'} by ${points(l.margin)}${e.flips ? (view === 'none' ? ` · would flip from ${names[e.prelim_winner_party] ? inProse(e.prelim_winner_party) : 'other'}` : ' · would flip without Māori electorates') : ''}`}
 	href={(e) => link(`/electorate/${e.slug}/`)}
 	flipLabel="would flip"
 	ariaLabel="Map of general electorates by {view === 'counted' ? 'preliminary' : 'no-Māori-electorates'} leader"

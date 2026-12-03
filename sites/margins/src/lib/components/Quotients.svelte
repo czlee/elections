@@ -1,5 +1,6 @@
 <script>
-	import { colour } from '$common/parties.js';
+	import { colour, party } from '$common/parties.js';
+	import { prose, possessive, verb, its } from '$common/grammar.js';
 	import { votes as fmtVotes } from '$common/format.js';
 	import Term from '$common/Term.svelte';
 	import { workings } from '#lib/workings.js';
@@ -118,19 +119,21 @@
 		{@const gain = w.direction === 'gain'}
 		{@const barRank = data.ladder.find((/** @type {any} */ r) => r.id === w.bar.id && r.seat === w.bar.seat)?.rank}
 		{@const expected = gain ? first : first + 1}
-		<h4>Votes to {gain ? 'gain' : 'lose'} for {p.name} to {gain ? 'gain' : 'lose'} a seat: {fmtVotes(w.change)}</h4>
+		{@const P = party(p.id, p.party)}
+		{@const B = party(w.bar.id)}
+		<h4>Votes to {gain ? 'gain' : 'lose'} for {prose(P)} to {gain ? 'gain' : 'lose'} a seat: {fmtVotes(w.change)}</h4>
 		<ul>
-			<li>{p.name}’s {ordinal(w.seat)} quotient {gain ? 'would be' : 'is'} {fmtVotes(p.votes)} ÷ {w.divisor} = {dec.format(p.votes / w.divisor)}.</li>
+			<li>{possessive(P, prose(P, true))} {ordinal(w.seat)} quotient {gain ? 'would be' : 'is'} {fmtVotes(p.votes)} ÷ {w.divisor} = {dec.format(p.votes / w.divisor)}.</li>
 			<li>
-				{#if barRank === expected}The current {ordinal(barRank)} quotient{:else}The next quotient that isn’t {p.name}’s{/if}
-				is {w.bar.name}’s, on {dec.format(w.bar.votes / w.bar.divisor)}.
+				{#if barRank === expected}The current {ordinal(barRank)} quotient{:else}The next quotient that isn’t {possessive(P)}{/if}
+				is {possessive(B)}, on {dec.format(w.bar.votes / w.bar.divisor)}.
 			</li>
 			<li>
-				For {p.name} to {gain ? `gain a seat from ${w.bar.name}, its ${ordinal(w.seat)} quotient would have to rise above`
-					: `lose a seat to ${w.bar.name}, its ${ordinal(w.seat)} quotient would have to sink below`} that.
+				For {prose(P)} to {gain ? `gain a seat from ${prose(B)}, ${its(P)} ${ordinal(w.seat)} quotient would have to rise above`
+					: `lose a seat to ${prose(B)}, ${its(P)} ${ordinal(w.seat)} quotient would have to sink below`} that.
 			</li>
 			<li>
-				This happens when {gain ? 'its party vote rises above' : 'its party vote falls below'}
+				This happens when {its(P)} party vote {gain ? 'rises above' : 'falls below'}
 				{dec.format(w.bar.votes / w.bar.divisor)} × {w.divisor} = {dec.format(w.product)}, i.e. {gain ? `to ${fmtVotes(w.target)} or more` : `to ${fmtVotes(w.target)} or fewer`}.
 			</li>
 			<li>{gain ? `${fmtVotes(w.target)} − ${fmtVotes(p.votes)}` : `${fmtVotes(p.votes)} − ${fmtVotes(w.target)}`} = <strong>{fmtVotes(w.change)}</strong></li>
@@ -145,7 +148,8 @@
 				{/if}
 			{:else}
 				<h4>Votes to lose</h4>
-				<p class="muted">{shownParty.name} has no seat to lose from its party vote.</p>
+				{@const P = party(shownParty.id, shownParty.party)}
+				<p class="muted">{prose(P, true)} {verb(P, 'has', 'have')} no seat to lose from {its(P)} party vote.</p>
 			{/if}
 		{:else}
 			<p class="muted small">Hover over a “Last in” or “Next out” quotient to see the working for “votes to lose” or “votes to gain”.</p>

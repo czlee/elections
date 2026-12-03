@@ -1,7 +1,8 @@
 <script>
 	import Parliament from '$common/Parliament.svelte';
 	import GeoMap from '$common/GeoMap.svelte';
-	import { colour } from '$common/parties.js';
+	import { colour, party } from '$common/parties.js';
+	import { prose } from '$common/grammar.js';
 	import { link } from '#lib/link.js';
 	import { votes, points, signed, candidateName } from '$common/format.js';
 	import { overhangParties, overhangSentence } from '#lib/seats.js';
@@ -60,7 +61,7 @@
 	const gains = $derived(rows.filter((r) => r.change > 0));
 	const losses = $derived(rows.filter((r) => r.change < 0));
 	const overhangNotes = $derived([
-		...overhangParties(nat).map((a) => overhangSentence(a, names[a.id])),
+		...overhangParties(nat).map((a) => overhangSentence(a)),
 		...(nat.house.prelim !== nat.house.projected
 			? [`The House goes from ${nat.house.prelim} to ${nat.house.projected} seats.`]
 			: [])
@@ -86,8 +87,8 @@
 				>{/each}{/each}</strong
 	>.
 	{#each flips as f, i (i)}{i > 0 ? ' ' : ''}<a href={link(`/electorate/${f.slug}/`)}>{f.name}</a> flips from
-		{f.prelim_winner_party ? names[f.prelim_winner_party] : 'other'} to
-		{f.winner_party ? names[f.winner_party] : 'other'}.
+		{f.prelim_winner_party ? prose(party(f.prelim_winner_party)) : 'other'} to
+		{f.winner_party ? prose(party(f.winner_party)) : 'other'}.
 	{/each}
 	{overhangNotes.join(' ')}
 	National, ACT and NZ First go from {govtSeats('prelim')}{nat.house.prelim !== nat.house.projected

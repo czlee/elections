@@ -9,6 +9,8 @@ import { Resvg } from '@resvg/resvg-js';
 import { cardKit, COMMON_SOURCE } from '$common/og.js';
 import { DEFAULT_BASE, baseOf } from '#lib/bases.js';
 import { votes, points, candidateName } from '$common/format.js';
+import { party as partyOf } from '$common/parties.js';
+import { prose, adjective } from '$common/grammar.js';
 import { national, electorates } from '#lib/server/data.js';
 import appCss from '../../app.css?raw';
 import ogSource from './og.js?raw';
@@ -38,10 +40,10 @@ function homeData(/** @type {string} */ base) {
 		.map((/** @type {string} */ id) => ({ id, name: names[id], change: n.seats.projected[id].total - n.seats.prelim[id].total }))
 		.filter((/** @type {any} */ c) => c.change)
 		.sort((/** @type {any} */ a, /** @type {any} */ b) => b.change - a.change);
-	const party = (/** @type {string | null} */ p) => (p ? names[p] ?? p : 'independent');
+	const inProse = (/** @type {string | null} */ p) => (p ? prose(partyOf(p, names[p] ?? p)) : 'independent');
 	const flips = electorates(base).filter((e) => e.flips).map((e) => {
 		const rows = Object.fromEntries(e.candidate.rows.map((/** @type {any} */ r) => [r.key, r]));
-		return { name: e.name, from: party(rows[e.prelim_winner].party), to: party(rows[e.winner].party) };
+		return { name: e.name, from: inProse(rows[e.prelim_winner].party), to: inProse(rows[e.winner].party) };
 	});
 	const seats = (/** @type {'prelim' | 'projected'} */ v) => Object.fromEntries(ids.map((/** @type {string} */ id) =>
 		[id, { total: n.seats[v][id].total, electorate: n.seats[v][id].electorate }]));
@@ -73,16 +75,19 @@ function electorateData(/** @type {string} */ base, /** @type {string} */ slug) 
 	const e = electorates(base).find((x) => x.slug === slug);
 	if (!e) return null;
 	const names = partyNames(national(base));
-	const party = (/** @type {string | null} */ p) => (p ? names[p] ?? p : 'Independent');
+	// party: the short name, for "(Labour)"; p: the record, for sentences.
+	const party = (/** @type {string | null} */ p) => partyOf(p, p ? names[p] ?? p : 'Independent');
 	const common = { kind: 'electorate', base, name: e.name, roll: e.roll };
 	if (e.omitted) {
 		const label = e.winner_label.replace(/ \(.*\)$/, '');
-		return { ...common, omitted: true, leader: { name: candidateName(label), party: party(e.winner_party), id: e.winner_party } };
+		const p = party(e.winner_party);
+		return { ...common, omitted: true, leader: { name: candidateName(label), party: p.short, p, id: e.winner_party } };
 	}
 	const rows = Object.fromEntries(e.candidate.rows.map((/** @type {any} */ r) => [r.key, r]));
 	const who = (/** @type {string} */ key) => {
 		const r = rows[key];
-		return { name: r.candidate ? candidateName(r.candidate) : r.label, party: party(r.party), id: r.party };
+		const p = party(r.party);
+		return { name: r.candidate ? candidateName(r.candidate) : r.label, party: p.short, p, id: r.party };
 	};
 	return {
 		...common, omitted: false, flips: e.flips,
@@ -98,10 +103,10 @@ function electorateSummary(/** @type {NonNullable<ReturnType<typeof electorateDa
 	const { prelim: a, projected: b } = /** @type {any} */ (d);
 	const lead = `${b.leader.name} leads ${b.second.name} by ${votes(b.margin)} votes (${points(b.pct)})`;
 	if (d.flips) {
-		return `Projected to flip from ${a.leader.party} to ${b.leader.party}: ${lead}, after ${a.leader.name} led by ${votes(a.margin)} in the preliminary count.`;
+		return `Projected to flip from ${prose(a.leader.p)} to ${prose(b.leader.p)}: ${lead}, after ${a.leader.name} led by ${votes(a.margin)} in the preliminary count.`;
 	}
 	const dir = Math.round(b.margin) > a.margin ? 'up from' : Math.round(b.margin) < a.margin ? 'down from' : 'the same as';
-	return `Projected hold for ${b.leader.party}: ${lead}, ${dir} ${votes(a.margin)} in the preliminary count.`;
+	return `Projected hold for ${prose(b.leader.p)}: ${lead}, ${dir} ${votes(a.margin)} in the preliminary count.`;
 }
 
 /**
@@ -216,7 +221,8 @@ function electorateSvg(/** @type {NonNullable<ReturnType<typeof electorateData>>
 		out.push(text(72, 372, `Held at the preliminary leader, ${d.leader.name} (${d.leader.party}).`, { size: 30, fill: T('text-2') }));
 	} else {
 		const { prelim: a, projected: b } = /** @type {any} */ (d);
-		const badge = d.flips ? `Projected to flip from ${a.leader.party} to ${b.leader.party}` : `Projected ${b.leader.party} hold`;
+		// The badge is a label, so short names ("Labour to Greens"), as in the panels.
+		const badge = d.flips ? `Projected to flip from ${a.leader.party} to ${b.leader.party}` : `Projected ${adjective(b.leader.p)} hold`;
 		const bw = Math.ceil(textWidth(badge, 28, 600)) + 48;
 		out.push(`<rect x="72" y="214" width="${bw}" height="50" rx="25" fill="${d.flips ? partyColour(b.leader.id) : T('surface-2')}"/>`);
 		out.push(text(96, 248, badge, { size: 28, weight: 600, fill: d.flips ? '#ffffff' : T('text') }));

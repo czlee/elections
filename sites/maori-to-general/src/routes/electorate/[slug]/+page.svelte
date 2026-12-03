@@ -1,6 +1,7 @@
 <script>
 	import { link } from '#lib/link.js';
-	import { colour } from '$common/parties.js';
+	import { colour, party as partyOf } from '$common/parties.js';
+	import { prose } from '$common/grammar.js';
 	import { votes, pct, points, signed, candidateName } from '$common/format.js';
 
 	let { data } = $props();
@@ -41,7 +42,7 @@
 	<strong>{who(W)}</strong> ({party(W.party)}) {e.flips ? 'would overtake' : 'would hold on'},
 	winning by <strong>{votes(e.margin_new)}</strong> votes ({points(e.margin_new_pct)}) over
 	{who(S)} ({party(S.party)}).
-	{#if e.flips}<span class="badge flip">would flip from {party(e.winner_prelim)}</span>{/if}
+	{#if e.flips}<span class="badge flip">would flip from {prose(partyOf(e.winner_prelim, party(e.winner_prelim)))}</span>{/if}
 </p>
 
 <div class="callout">

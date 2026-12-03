@@ -7,8 +7,9 @@
 # there. List several names when different sources spell it differently.
 #
 # Optional, for the sites' running text: plural = true if the short name is
-# plural ("the Greens’ seats", "the Greens gain"), and prose_name for the name
-# in a sentence when it isn't the short name ("the Greens").
+# plural ("the Greens’ seats", "the Greens gain"), prose_name for the name in a
+# sentence when it isn't the short name ("the Greens"), and adjective for the
+# name before a noun when it isn't the short name ("a Green hold").
 #
 # The sites read these from sites/common/data/parties.json, keyed by party_id.
 # Every site export rewrites it; after editing this file, `python3

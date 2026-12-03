@@ -1,6 +1,7 @@
 <script>
 	import Parliament from '$common/Parliament.svelte';
-	import { colour } from '$common/parties.js';
+	import { colour, party } from '$common/parties.js';
+	import { prose, verb } from '$common/grammar.js';
 	import { partyKey, seatsOf } from '#lib/elections.js';
 	import { votes as fmtVotes, delta, pct } from '$common/format.js';
 
@@ -64,7 +65,11 @@
 		return out;
 	}
 
-	const verb = (/** @type {any} */ s) => (s.direction === 'lose' || s.direction === 'drop below' ? 'loses' : 'gains');
+	/** "If {party} gains/loses ... votes": the verb, agreeing with the party's name. */
+	const action = (/** @type {any} */ p, /** @type {any} */ s) => {
+		const P = party(p.id, p.party);
+		return s.direction === 'lose' || s.direction === 'drop below' ? verb(P, 'loses', 'lose') : verb(P, 'gains', 'gain');
+	};
 	const anyOverhangOnly = $derived(rows.some((r) => r.s?.overhang_only || (r.s && changes(r.p, r.s).some((c) => c.overhang))));
 </script>
 
@@ -145,7 +150,7 @@
 	<aside class="right">
 		<div class="chart-title" aria-live="polite">
 			{#if active}
-				<h3>If {active.p.name} {verb(active.s)} {fmtVotes(active.s.votes)} votes</h3>
+				<h3>If {prose(party(active.p.id, active.p.party))} {action(active.p, active.s)} {fmtVotes(active.s.votes)} votes</h3>
 				{#if mode === 'threshold'}
 					<p class="muted small">{active.s.direction === 'reach' ? `reaching the ${100 * data.threshold}% threshold` : `dropping below the ${100 * data.threshold}% threshold`}</p>
 				{/if}

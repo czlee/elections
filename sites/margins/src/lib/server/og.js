@@ -10,6 +10,8 @@ import { error } from '@sveltejs/kit';
 import { Resvg } from '@resvg/resvg-js';
 import { cardKit, COMMON_SOURCE } from '$common/og.js';
 import { votes, candidateName } from '$common/format.js';
+import { party } from '$common/parties.js';
+import { prose, possessive } from '$common/grammar.js';
 import { DATA, ELECTIONS, partyKey, seatsOf } from '#lib/elections.js';
 import appCss from '../../app.css?raw';
 import ogSource from './og.js?raw';
@@ -43,9 +45,10 @@ function closestParty(/** @type {any} */ d, /** @type {'gain' | 'lose'} */ dir) 
 	if (!best) return null;
 	// Who gets the seat a party loses, or loses the seat a party gains (the other side of the same swap).
 	const other = changedParties(d.house, best.house).filter((c) => c.id !== partyKey(best.p) && c.change * (best.dir === 'gain' ? -1 : 1) > 0);
-	const names = Object.fromEntries([...d.parties, ...d.house.parties].map((/** @type {any} */ p) => [partyKey(p), p.name]));
-	return { id: partyKey(best.p), name: best.p.name, dir: /** @type {'gain' | 'lose'} */ (best.dir), votes: best.votes,
-		other: other.length === 1 ? names[other[0].id] ?? null : null };
+	const known = new Map([...d.parties, ...d.house.parties].map((/** @type {any} */ p) => [partyKey(p), p]));
+	const o = other.length === 1 ? known.get(other[0].id) : undefined;
+	return { id: partyKey(best.p), name: best.p.name, party: party(best.p.id, best.p.party),
+		dir: /** @type {'gain' | 'lose'} */ (best.dir), votes: best.votes, other: o ? party(o.id, o.party) : null };
 }
 
 /** The closest loss and the closest gain (either may be missing). */
@@ -85,10 +88,11 @@ export function cardData(/** @type {string | undefined} */ election) {
 	return (election ? electionData(election) : electionData('2026')) || homeData();
 }
 
+// Card images use short names ("give Greens a seat"); the page description uses prose names ("the Greens").
 const sentence = (/** @type {NonNullable<ReturnType<typeof closestParty>>} */ c) =>
 	c.dir === 'gain'
-		? `${votes(c.votes)} more party votes would give ${c.name} an extra seat${c.other ? `, taking one from ${c.other}` : ''}`
-		: `${votes(c.votes)} fewer party votes would cost ${c.name} a seat${c.other ? `, which would go to ${c.other}` : ''}`;
+		? `${votes(c.votes)} more party votes would give ${prose(c.party)} an extra seat${c.other ? `, taking one from ${prose(c.other)}` : ''}`
+		: `${votes(c.votes)} fewer party votes would cost ${prose(c.party)} a seat${c.other ? `, which would go to ${prose(c.other)}` : ''}`;
 
 /** Everything that draws a card, so a design change gives it a new URL too. */
 const LAYOUT = ogSource + COMMON_SOURCE + appCss;
@@ -144,8 +148,8 @@ function electionSvg(/** @type {NonNullable<ReturnType<typeof electionData>>} */
 		const head = `${c.name}: ${votes(c.votes)} votes`;
 		out.push(text(110, y + 52, head, { size: fitText(head, 46, 480, 700), weight: 700, fill: T('text') }));
 		const rest = c.dir === 'gain'
-			? `more party votes would give ${c.name} an extra seat${c.other ? `, at ${c.other}’s expense` : ''}`
-			: `fewer party votes would cost ${c.name} a seat${c.other ? `, which would go to ${c.other}` : ''}`;
+			? `more party votes would give ${c.party.short} an extra seat${c.other ? `, at ${possessive(c.other, c.other.short)} expense` : ''}`
+			: `fewer party votes would cost ${c.party.short} a seat${c.other ? `, which would go to ${c.other.short}` : ''}`;
 		const lines = wrap(rest, 26, 560);
 		lines.forEach((l, i) => out.push(text(72, y + 90 + i * 32, l, { size: 26, fill: T('text-2') })));
 		y += 90 + lines.length * 32 + 36;
@@ -210,8 +214,8 @@ function squareElectionSvg(/** @type {NonNullable<ReturnType<typeof electionData
 		const head = `${c.name}: ${votes(c.votes)} votes`;
 		out.push(text(116, y + 62, head, { size: fitText(head, 54, 880, 700), weight: 700, fill: T('text') }));
 		const rest = c.dir === 'gain'
-			? `more party votes would give ${c.name} an extra seat${c.other ? `, at ${c.other}’s expense` : ''}`
-			: `fewer party votes would cost ${c.name} a seat${c.other ? `, which would go to ${c.other}` : ''}`;
+			? `more party votes would give ${c.party.short} an extra seat${c.other ? `, at ${possessive(c.other, c.other.short)} expense` : ''}`
+			: `fewer party votes would cost ${c.party.short} a seat${c.other ? `, which would go to ${c.other.short}` : ''}`;
 		const lines = wrap(rest, 26, 936);
 		lines.forEach((l, i) => out.push(text(72, y + 102 + i * 32, l, { size: 26, fill: T('text-2') })));
 		y += 102 + lines.length * 32 + 30;
@@ -257,8 +261,8 @@ function storyElectionSvg(/** @type {NonNullable<ReturnType<typeof electionData>
 		const head = `${c.name}: ${votes(c.votes)} votes`;
 		out.push(text(118, y + 70, head, { size: fitText(head, 60, 880, 700), weight: 700, fill: T('text') }));
 		const rest = c.dir === 'gain'
-			? `more party votes would give ${c.name} an extra seat${c.other ? `, at ${c.other}’s expense` : ''}`
-			: `fewer party votes would cost ${c.name} a seat${c.other ? `, which would go to ${c.other}` : ''}`;
+			? `more party votes would give ${c.party.short} an extra seat${c.other ? `, at ${possessive(c.other, c.other.short)} expense` : ''}`
+			: `fewer party votes would cost ${c.party.short} a seat${c.other ? `, which would go to ${c.other.short}` : ''}`;
 		const lines = wrap(rest, 30, 936);
 		lines.forEach((l, i) => out.push(text(72, y + 116 + i * 38, l, { size: 30, fill: T('text-2') })));
 		y += 116 + lines.length * 38 + 40;

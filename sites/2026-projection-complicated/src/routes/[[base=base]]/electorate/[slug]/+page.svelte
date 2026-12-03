@@ -3,7 +3,8 @@
 	import MultiplierBars from '#lib/components/MultiplierBars.svelte';
 	import Term from '$common/Term.svelte';
 	import { link } from '#lib/link.js';
-	import { colour } from '$common/parties.js';
+	import { colour, party as partyOf } from '$common/parties.js';
+	import { prose, its } from '$common/grammar.js';
 	import { votes, pct, pp, points, mult, signed, candidateName } from '$common/format.js';
 
 	let { data } = $props();
@@ -19,6 +20,8 @@
 	const W = $derived(byKey[e.winner]);
 	const S = $derived(byKey[e.second]);
 	const party = (/** @type {string | null} */ p) => (p ? names[p] ?? p : 'independent');
+	/** The party in a sentence ("the Greens"); "independent" for none. */
+	const inProse = (/** @type {string | null} */ p) => (p ? prose(partyOf(p, names[p] ?? p)) : 'independent');
 	const who = (/** @type {any} */ r) => (r.candidate ? candidateName(r.candidate) : r.label);
 	const holds = $derived(!e.omitted && !e.flips);
 	// Party-vote rows (base year) behind candidates that use their party's party-vote multiplier.
@@ -34,7 +37,7 @@
 	function source(/** @type {any} */ r) {
 		if (r.link === 'party vote') return `No ${base} candidate, uses party-vote multipliers`;
 		if (!r.link) return r.party ? `No ${base} counterpart, uses multipliers of 1` : 'Independent, uses multipliers of 1';
-		return r.link !== r.party ? `As ${party(r.link)} in ${base}` : '';
+		return r.link !== r.party ? `As ${inProse(r.link)} in ${base}` : '';
 	}
 	const srcLinks = (/** @type {any} */ s) => [
 		{ label: 'official', url: s.links.final_base.url },
@@ -74,7 +77,7 @@
 		<strong>{who(W)}</strong> ({party(W.party)}) {holds ? 'holds on' : 'overtakes'},
 		projected to win by <strong>{votes(e.margin)}</strong> votes ({points(e.margin_pct)}) over
 		{who(S)} ({party(S.party)}).
-		{#if e.flips}<span class="badge flip">flips from {party(byKey[e.prelim_winner].party)}</span>{/if}
+		{#if e.flips}<span class="badge flip">flips from {inProse(byKey[e.prelim_winner].party)}</span>{/if}
 	</p>
 
 	<div class="callout">
@@ -256,9 +259,9 @@
 	{#if fallback.length}
 		<h3>Party-vote multipliers, for candidates with no {base} counterpart</h3>
 		<p>
-			{fallback.map((/** @type {any} */ r) => r.label).join(', ')}
+			{fallback.map((/** @type {any} */ r, /** @type {number} */ i) => prose(partyOf(r.party, r.label), i === 0)).join(', ')}
 			had no {base} candidate here, so
-			{fallback.length === 1 ? 'its candidate uses' : 'their candidates use'} the party’s
+			{fallback.length === 1 ? `${its(partyOf(fallback[0].party, fallback[0].label))} candidate uses` : 'their candidates use'} the party’s
 			<em>party-vote</em> multipliers in this area, worked out the same way from the notional {base}
 			party vote:
 		</p>

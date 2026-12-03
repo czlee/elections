@@ -9,6 +9,8 @@ import { createHash } from 'node:crypto';
 import { Resvg } from '@resvg/resvg-js';
 import { cardKit, COMMON_SOURCE } from '$common/og.js';
 import { votes, points, candidateName } from '$common/format.js';
+import { party as partyOf } from '$common/parties.js';
+import { prose } from '$common/grammar.js';
 import { national, summaries } from '#lib/server/data.js';
 import appCss from '../../app.css?raw';
 import ogSource from './og.js?raw';
@@ -25,6 +27,8 @@ const minus = (/** @type {number} */ n) => (n > 0 ? `+${n}` : `−${-n}`);
 const cap = (/** @type {string} */ s) => s[0].toUpperCase() + s.slice(1);
 const names = Object.fromEntries(national.parties.map((/** @type {any} */ p) => [p.id, p.short]));
 const party = (/** @type {string | null} */ p) => (p ? names[p] ?? p : 'Independent');
+/** A party's record (for grammar.js), with the name the cards show for it. */
+const rec = (/** @type {string | null} */ p) => partyOf(p, party(p));
 
 /** Everything the home card (and the home-ish pages' descriptions) shows. */
 function homeData() {
@@ -38,7 +42,7 @@ function homeData() {
 		.sort((/** @type {any} */ a, /** @type {any} */ b) =>
 			Number(b.change > 0) - Number(a.change > 0) || (a.change > 0 ? b.change - a.change : a.change - b.change));
 	const flips = summaries().filter((e) => e.flips)
-		.map((e) => ({ name: e.name, from: party(e.prelim_winner_party), to: party(e.winner_party) }));
+		.map((e) => ({ name: e.name, from: rec(e.prelim_winner_party), to: rec(e.winner_party) }));
 	const seats = (/** @type {'counted' | 'none'} */ v) => Object.fromEntries(ids.map((/** @type {string} */ id) =>
 		[id, { total: total(v, id), electorate: n.seats[v][id]?.electorate ?? 0 }]));
 	return {
@@ -53,7 +57,7 @@ function homeData() {
 function homeSummary(/** @type {ReturnType<typeof homeData>} */ d) {
 	const gains = d.changes.filter((c) => c.change > 0), losses = d.changes.filter((c) => c.change < 0);
 	const fmt = (/** @type {any[]} */ cs) => cs.map((c) => `${c.name} ${minus(c.change)}`).join(', ');
-	const from = new Set(d.flips.map((f) => f.from)), to = new Set(d.flips.map((f) => f.to));
+	const from = new Set(d.flips.map((f) => prose(f.from))), to = new Set(d.flips.map((f) => prose(f.to)));
 	const dir = from.size === 1 && to.size === 1 ? ` from ${[...from][0]} to ${[...to][0]}` : '';
 	const gain = d.labourGain > 0 ? `, for a net gain of ${d.labourGain} for Labour` : '';
 	const seats = d.changes.length ? ` Overall seats: ${[fmt(gains), fmt(losses)].filter(Boolean).join('; ')}.` : '';
@@ -64,7 +68,8 @@ function homeSummary(/** @type {ReturnType<typeof homeData>} */ d) {
 function electorateData(/** @type {string} */ slug) {
 	const e = summaries().find((x) => x.slug === slug);
 	if (!e) return null;
-	const who = (/** @type {string} */ name, /** @type {string | null} */ id) => ({ name: candidateName(name), party: party(id), id });
+	// party: the short name, for the panels; p: the record, for sentences.
+	const who = (/** @type {string} */ name, /** @type {string | null} */ id) => ({ name: candidateName(name), party: party(id), p: rec(id), id });
 	return {
 		kind: 'electorate', name: e.name, flips: e.flips,
 		counted: { leader: who(e.prelim_winner, e.prelim_winner_party), second: who(e.prelim_second, e.prelim_second_party),
@@ -77,8 +82,8 @@ function electorateSummary(/** @type {NonNullable<ReturnType<typeof electorateDa
 	const { counted: a, none: b } = d;
 	const lead = `${b.leader.name} would win by ${votes(b.margin)} votes (${points(b.pct)}) over ${b.second.name}`;
 	return d.flips
-		? `Would flip from ${a.leader.party} to ${b.leader.party} if there were no Māori electorates: ${lead}, after ${a.leader.name} led by ${votes(a.margin)} in the preliminary count.`
-		: `${b.leader.party} would hold if there were no Māori electorates: ${lead}, against a lead of ${votes(a.margin)} in the preliminary count.`;
+		? `Would flip from ${prose(a.leader.p)} to ${prose(b.leader.p)} if there were no Māori electorates: ${lead}, after ${a.leader.name} led by ${votes(a.margin)} in the preliminary count.`
+		: `${prose(b.leader.p, true)} would hold if there were no Māori electorates: ${lead}, against a lead of ${votes(a.margin)} in the preliminary count.`;
 }
 
 /** The card for a route: the home card for every page but an electorate's. */
@@ -140,7 +145,7 @@ function homeSvg(/** @type {ReturnType<typeof homeData>} */ d) {
 	out.push(text(72, 208, 'were no Māori electorates', { size: 48, weight: 700 }));
 	const headline = `${d.flips.length} of ${d.general} electorates would flip`;
 	out.push(text(72, 296, headline, { size: fitText(headline, 44, 620, 700), weight: 700, fill: T('accent') }));
-	const from = new Set(d.flips.map((f) => f.from)), to = new Set(d.flips.map((f) => f.to));
+	const from = new Set(d.flips.map((f) => f.from.short)), to = new Set(d.flips.map((f) => f.to.short));
 	let y = 296;
 	if (from.size === 1 && to.size === 1) {
 		y += 40;
@@ -168,6 +173,7 @@ function electorateSvg(/** @type {NonNullable<ReturnType<typeof electorateData>>
 	const out = [kicker('2026 election · if there were no Māori electorates · general electorate')];
 	out.push(text(72, 180, d.name, { size: fitText(d.name, 80, 1056, 700), weight: 700 }));
 	const { counted: a, none: b } = d;
+	// The badge is a label, so short names ("Greens would hold"), as in the panels.
 	const badge = d.flips ? `Would flip from ${a.leader.party} to ${b.leader.party}` : `${b.leader.party} would hold`;
 	const bw = Math.ceil(textWidth(badge, 28, 600)) + 48;
 	out.push(`<rect x="72" y="214" width="${bw}" height="50" rx="25" fill="${d.flips ? partyColour(b.leader.id) : T('surface-2')}"/>`);
