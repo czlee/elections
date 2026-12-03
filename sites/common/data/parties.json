@@ -9,7 +9,7 @@
  "democracynz": {"short": "DemocracyNZ"},
  "free-palestine": {"short": "Free Palestine"},
  "freedoms-nz": {"short": "Freedoms NZ"},
- "green": {"short": "Green"},
+ "green": {"short": "Greens", "plural": true, "prose": "the Greens", "adjective": "Green"},
  "heartland": {"short": "HeartlandNZ"},
  "internet": {"short": "Internet"},
  "labour": {"short": "Labour"},

@@ -77,7 +77,10 @@ short_name = "Freedoms NZ"
 2023 = "Freedoms NZ"
 
 [green]
-short_name = "Green"
+short_name = "Greens"
+plural = true
+prose_name = "the Greens"
+adjective = "Green"
 2017 = "Green Party"
 2020 = "Green Party"
 2023 = "Green Party"
