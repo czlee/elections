@@ -1,3 +1,5 @@
+import { shortName } from '$common/parties.js';
+
 /** The data (margins.json from scripts/margins/margins.py) for every election, keyed by its directory name. */
 const files = /** @type {Record<string, any>} */ (
 	import.meta.glob('./data/*.json', { eager: true, import: 'default' })
@@ -5,8 +7,26 @@ const files = /** @type {Record<string, any>} */ (
 
 /** @type {Record<string, any>} */
 export const DATA = Object.fromEntries(
-	Object.entries(files).map(([path, d]) => [path.replace(/^.*\/(.*)\.json$/, '$1'), d])
+	Object.entries(files).map(([path, d]) => [path.replace(/^.*\/(.*)\.json$/, '$1'), withNames(d)])
 );
+
+/**
+ * margins.json has party ids only (and "party", the official name); fill in the short names the pages
+ * show, from sites/common/data/parties.json. An independent (null id) is shown by its "party".
+ * @param {any} d
+ */
+function withNames(d) {
+	const named = (/** @type {any} */ p) => { p.name = shortName(p.id, p.party); };
+	const houses = [d.house, ...d.parties.flatMap((/** @type {any} */ p) => [p.gain, p.lose, p.threshold].map((s) => s?.house))];
+	for (const h of houses) h?.parties.forEach(named);
+	d.parties.forEach(named);
+	d.ladder.forEach(named);
+	for (const e of d.electorates) {
+		e.winner_party_name = shortName(e.winner_party_id, e.winner_party);
+		e.runner_up_party_name = shortName(e.runner_up_party_id, e.runner_up_party);
+	}
+	return d;
+}
 
 /** Election pages, oldest first. A "-prelim" directory is that election's preliminary count. */
 export const ELECTIONS = Object.keys(DATA)

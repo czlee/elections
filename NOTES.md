@@ -17,16 +17,16 @@ older entries below that mention `results/` for a downloaded file mean `data/ele
 
 **Reproducing the committed site data (26 November 2026).** Regenerating a site's JSON from the scripts
 (`--outdir` to a temporary directory, then compare with `sites/<site>/src/lib/data/`) gives the committed
-files, with two known differences, both in the main site (`sites/2026-projection`):
+files, apart from the `generated` date (the day the script ran). (Until 3 December 2026 the main site's
+2017 and 2023 `electorates.json` also had a dead `rows[].base.candidates`; regenerating them dropped it.)
 
-- Every file has a `generated` date, which is the day the script ran.
-- The 2017 and 2023 `electorates.json` committed there still have `rows[].base.candidates` (the sorted
-  names of the base-year candidates of the matched party in the overlapping base electorates), which the
-  exporter stopped writing in `f277284`. The site doesn't read it (the electorate page's base-year table
-  uses `base_rows.rows[].candidates`, with population shares), so it's left as dead data; regenerating
-  those two files would drop it. The 2020 base has no electorates file.
-
-The complicated site's data matches exactly, apart from `generated`.
+**Party names aren't in the site data (3 December 2026).** The exports write party ids (the section names
+in `scripts/party_names.toml`), not display names; `scripts/parties.py` writes the names to
+`sites/common/data/parties.json` (every export does this too), and each site's data loader fills them in
+by id. Renaming a party for display is an edit to the TOML and `python3 scripts/parties.py`, with no
+site data to regenerate. The Māori-to-general site's small 2026 parties that stood only electorate
+candidates aren't in the TOML (adding them would change the projections, which treat unknown parties'
+candidates as "other"), so their names, and Tākuta Ferris's, are in its `national.json` `extra_names`.
 
 ## Tooling
 
@@ -776,7 +776,7 @@ mind, but fine as it's consistent across bases).
   no `/2026/`; `DEFAULT_ID` in `lib/elections.js`; the other elections stay at `/<id>/`) and so the home social
   card the 2026 card (`cardData()` in `lib/server/og.js`). The home URL's cached preview needs a
   rescrape (Facebook Sharing Debugger, LinkedIn Post Inspector). `margins.py` now also writes each party's `id`
-  (party_id) and the electorate parties' short names, which the site uses for colours. The layout is the first
+  (party_id), which the site uses for colours (and, since 3 December 2026, to look up display names). The layout is the first
   pass (green-tinted background; the party-vote table beside a horseshoe that previews each scenario), and the
   closest-electorates and quotient sections are static. The description below is the original plan.
 - **Site plan (original; Sonnet is enough).** A SvelteKit site like the others (copy

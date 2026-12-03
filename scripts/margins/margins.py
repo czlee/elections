@@ -347,33 +347,34 @@ def write_html(filename, title, updated, party_rows, elec_rows, label, shown, la
         f.write("\n".join(out))
 
 
-def composition(entitlements, electorates, other, label, pid):
+def composition(entitlements, electorates, other, pid):
     """The House if parties had these Sainte-Laguë entitlements (and the same electorates): a list of
-    {"party", "id", "name", "entitlement", "electorates", "seats", "list"} for each party with a seat, and the
+    {"party", "id", "entitlement", "electorates", "seats", "list"} for each party with a seat, and the
     House size."""
     parties = []
     for p in set(entitlements) | set(electorates):
         e, won = entitlements.get(p, 0), electorates.get(p, 0)
         if e or won:
-            parties.append({"party": p, "id": pid(p), "name": label(p), "entitlement": e, "electorates": won,
+            parties.append({"party": p, "id": pid(p), "entitlement": e, "electorates": won,
                             "seats": max(e, won), "list": max(e, won) - won})
     parties.sort(key=lambda r: (-r["seats"], r["party"]))
     return {"parties": parties, "other_electorates": other, "house": sum(r["seats"] for r in parties) + other}
 
 
-def build_json(election, updated, party_rows, elec_rows, label, pid, ladder, to_allocate, electorates, other, near):
+def build_json(election, updated, party_rows, elec_rows, pid, ladder, to_allocate, electorates, other, near):
     """Everything the page shows, for a site to present. Each scenario (the party gaining or losing a seat
     on the party vote, or crossing the 5% threshold) has the votes it takes and the whole resulting House,
     so a site can show it without knowing the electoral rules. Parties have an "id" (the stable party_id from
-    party_names.toml, null if it has none) so a site can colour them."""
+    party_names.toml, null if it has none) for a site to colour them and look up their display names in
+    sites/common/data/parties.json; an independent has a null id and its "party" is "Independent"."""
     def scenario(row, direction, votes, after, extra=None):
-        result = {"direction": direction, "votes": votes, "house": composition(after, electorates, other, label, pid)}
+        result = {"direction": direction, "votes": votes, "house": composition(after, electorates, other, pid)}
         result.update(extra or {})
         return result
 
     parties = []
     for r in party_rows:
-        entry = {"party": r["party"], "id": pid(r["party"]), "name": label(r["party"]), "votes": r["votes"], "share": r["share"],
+        entry = {"party": r["party"], "id": pid(r["party"]), "votes": r["votes"], "share": r["share"],
                  "qualified": r["qualified"], "entitlement": r["seats"], "electorates": r["electorates"],
                  "overhang": r["overhang"],
                  "last": None if r["last_divisor"] is None else
@@ -393,12 +394,11 @@ def build_json(election, updated, party_rows, elec_rows, label, pid, ladder, to_
     base = {r["party"]: r["seats"] for r in party_rows}
     return {"election": election, "updated": updated, "generated": datetime.date.today().isoformat(),
             "total_seats": seats.TOTAL_SEATS, "threshold": seats.THRESHOLD, "near": near,
-            "to_allocate": to_allocate, "house": composition(base, electorates, other, label, pid),
+            "to_allocate": to_allocate, "house": composition(base, electorates, other, pid),
             "parties": parties,
-            "ladder": [dict(r, id=pid(r["party"]), name=label(r["party"])) for r in ladder],
-            "electorates": [dict(r, winner_party_id=pid(r["winner_party"]), winner_party_name=label(r["winner_party"]),
-                                 runner_up_party_id=pid(r["runner_up_party"]),
-                                 runner_up_party_name=label(r["runner_up_party"])) for r in elec_rows]}
+            "ladder": [dict(r, id=pid(r["party"])) for r in ladder],
+            "electorates": [dict(r, winner_party_id=pid(r["winner_party"]),
+                                 runner_up_party_id=pid(r["runner_up_party"])) for r in elec_rows]}
 
 
 def write_csv(filename, rows, columns):
@@ -416,6 +416,7 @@ def main(election, shown, outdir, near):
             sys.exit("no data/elections/{0}/{1}: run `python3 scripts/download.py --election {0}` first "
                      "(or with --base <URL>, see README.md)".format(election, name))
     names = PartyNames()
+    names.write_site_table()
     votes = party_totals(read_csv(election, "party_votes.csv"))
     results = electorate_results(read_csv(election, "candidate_votes.csv"))
     electorates, other = count_electorates(results, votes)
@@ -437,7 +438,7 @@ def main(election, shown, outdir, near):
     write_html(os.path.join(outdir, "index.html"), "Election {0}: margins".format(election), updated, party_rows,
                elec_rows, label, shown, ladder, to_allocate, near)
     with open(os.path.join(outdir, "margins.json"), "w", encoding="utf-8") as f:
-        json.dump(build_json(election, updated, party_rows, elec_rows, label, pid, ladder, to_allocate,
+        json.dump(build_json(election, updated, party_rows, elec_rows, pid, ladder, to_allocate,
                              electorates, other, near), f, ensure_ascii=False, indent=1)
     write_csv(os.path.join(outdir, "parties.csv"), party_rows,
               ["party", "votes", "share", "seats", "electorates", "overhang", "last_quotient", "last_divisor",

@@ -156,7 +156,7 @@ def read_roll(base):
 def national(cn, ce=None):
     """`ce` is project_electorates.compute()'s output, or None for a base
     without electorate projections."""
-    names, base = cn["names"], cn["base"]
+    base = cn["base"]
     final_2026 = cn["final_2026"]
     if ce:
         # Seats as the site shows them: preliminary votes with preliminary
@@ -188,7 +188,7 @@ def national(cn, ce=None):
     for p in sorted(cn["prelim_2026"], key=lambda p: -final_2026[p]):
         link = cn["links"][p]
         parties.append({
-            "id": p, "short": names.short_names[p], "name": cn["display_names"][p].strip(), "link": link,
+            "id": p, "name": cn["display_names"][p].strip(), "link": link,
             "prelim": cn["prelim_2026"][p], "prelim_share": cn["prelim_share_2026"][p],
             "multiplier": cn["multipliers"][p], "special_share": cn["special_share_2026"][p],
             "specials": cn["specials_2026"][p], "final": final_2026[p],
@@ -197,7 +197,7 @@ def national(cn, ce=None):
     base_parties = []
     for p in sorted(cn["final_base"], key=lambda p: -cn["final_base"][p]):
         base_parties.append({
-            "id": p, "short": names.short_names[p], "prelim": cn["prelim_base"][p], "final": cn["final_base"][p],
+            "id": p, "prelim": cn["prelim_base"][p], "final": cn["final_base"][p],
             "specials": cn["specials_base"][p], "prelim_share": cn["prelim_share_base"][p],
             "special_share": cn["special_share_base"][p], "multiplier": cn["multipliers_base"][p],
         })
@@ -234,7 +234,7 @@ def candidate_names(filename, election, names):
 
 def rows_for(kind, elec_id, d, ce, names_2023):
     """One row per 2026 key, with every step of the projection."""
-    names, labels = ce["names"], ce["labels"]
+    labels = ce["labels"]
     prelim, final = d["prelim_2026"], d["final"]
     total_prelim, total_final = sum(prelim.values()), sum(final.values())
     n_prelim_total = sum(d["prelim_n"].values())
@@ -243,7 +243,6 @@ def rows_for(kind, elec_id, d, ce, names_2023):
     for key in sorted(prelim, key=lambda k: -final[k]):
         link = d["links"][key]
         row = {"key": key_id(key), "party": None if isinstance(key, tuple) else key,
-               "party_short": None if isinstance(key, tuple) else names.short_names[key],
                "link": link, "prelim": prelim[key], "prelim_share": prelim[key] / total_prelim,
                "multiplier": d["multipliers"][key], "specials": d["specials"][key],
                "special_share": d["specials"][key] / d["volume"],
@@ -251,8 +250,8 @@ def rows_for(kind, elec_id, d, ce, names_2023):
         if kind == "candidate":
             row["candidate"] = ce["names_2026"][(elec_id, key)]
             row["label"] = labels[(elec_id, key)]
-        else:
-            row["label"] = names.short_names[key]
+        elif isinstance(key, tuple):
+            row["label"] = key[1]
         if link and link != "party vote":
             np_, nf = d["prelim_n"][link], d["final_n"].get(link, 0)
             row["base"] = {"key": link, "prelim": np_, "final": nf, "specials": nf - np_,
@@ -264,7 +263,6 @@ def rows_for(kind, elec_id, d, ce, names_2023):
 def base_rows(kind, elec_id, d, ce, names_2023):
     """The notional base-year count for every key in the area (including ones
     with no 2026 counterpart), with each key's multiplier."""
-    names = ce["names"]
     prelim_n, final_n = d["prelim_n"], d["final_n"]
     total_p = sum(prelim_n.values())
     total_s = sum(final_n.values()) - total_p
@@ -274,10 +272,11 @@ def base_rows(kind, elec_id, d, ce, names_2023):
     for key in sorted(set(prelim_n) | set(final_n), key=lambda k: (-final_n.get(k, 0), key_id(k))):
         p, f = prelim_n.get(key, 0), final_n.get(key, 0)
         row = {"key": key_id(key), "party": None if isinstance(key, tuple) else key,
-               "label": key[1] if isinstance(key, tuple) else names.short_names[key],
                "prelim": p, "final": f, "specials": f - p,
                "prelim_share": p / total_p, "special_share": (f - p) / total_s,
                "multiplier": ((f - p) / total_s) / (p / total_p) if p > 0 else None}
+        if isinstance(key, tuple):
+            row["label"] = key[1]  # a party's row has no label: the site looks up its name by id
         if kind == "candidate" and not isinstance(key, tuple):
             # Each 2023 candidate of this party in the area, with the share of the
             # 2026 electorate's population their electorate contributes.
@@ -409,6 +408,7 @@ def main():
     else:
         nat, elecs = national(cn), None
     check(nat, elecs)
+    cn["names"].write_site_table()  # the sites look party names up there by id
     outdir = os.path.join(args.outdir, nat["base"])
     os.makedirs(outdir, exist_ok=True)
     outputs = [("national.json", nat)] + ([("electorates.json", elecs)] if elecs is not None else [])

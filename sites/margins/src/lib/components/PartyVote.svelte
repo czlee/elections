@@ -33,7 +33,7 @@
 			.sort((/** @type {any} */ a, /** @type {any} */ b) => (a.s?.votes ?? Infinity) - (b.s?.votes ?? Infinity));
 	});
 
-	const key = (/** @type {any} */ p) => p.party;
+	const key = (/** @type {any} */ p) => p.id;
 	const activeKey = $derived(hovered ?? pinned);
 	const active = $derived(rows.find((r) => key(r.p) === activeKey && r.s) ?? null);
 
@@ -49,16 +49,16 @@
 
 	/** Other parties' entitlement changes in a scenario, "*" for those that only move overhang. */
 	function changes(/** @type {any} */ p, /** @type {any} */ s) {
-		const before = new Map(data.house.parties.map((/** @type {any} */ h) => [h.party, h]));
+		const before = new Map(data.house.parties.map((/** @type {any} */ h) => [h.id, h]));
 		const out = [];
 		for (const h of s.house.parties) {
-			if (h.party === p.party) continue;
-			const b = /** @type {any} */ (before.get(h.party));
+			if (h.id === p.id) continue;
+			const b = /** @type {any} */ (before.get(h.id));
 			const d = h.entitlement - (b?.entitlement ?? 0);
 			if (d) out.push({ id: partyKey(h), name: h.name, d, overhang: h.seats === (b?.seats ?? 0) });
 		}
 		for (const b of data.house.parties) {
-			if (b.party === p.party || s.house.parties.some((/** @type {any} */ h) => h.party === b.party)) continue;
+			if (b.id === p.id || s.house.parties.some((/** @type {any} */ h) => h.id === b.id)) continue;
 			if (b.entitlement) out.push({ id: partyKey(b), name: b.name, d: -b.entitlement, overhang: false });
 		}
 		return out;

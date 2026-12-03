@@ -2,9 +2,20 @@
 // prerendered page gets just the data it needs.
 import nationalData from '../data/national.json';
 import electorateData from '../data/electorates.json';
+import { shortName } from '$common/parties.js';
 
-/** @type {any} */
-export const national = nationalData;
+/**
+ * The data has party ids only; names come from sites/common/data/parties.json, or for the parties
+ * that aren't in it (small ones, and Tākuta Ferris), from the data's extra_names.
+ * @type {any}
+ */
+export const national = {
+	...nationalData,
+	parties: nationalData.parties.map((/** @type {string} */ id) => ({
+		id,
+		short: shortName(id, /** @type {Record<string, string>} */ (nationalData.extra_names)[id])
+	}))
+};
 /** @type {any[]} */
 export const electorates = electorateData;
 

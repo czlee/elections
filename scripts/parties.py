@@ -6,15 +6,22 @@ of names) the party appears under in that election's data, and `part_of`
 gives, for each year, the party_id of an umbrella party whose votes included
 this party's (e.g. Vision New Zealand was part of Freedoms NZ in 2023).
 
+The optional plural and prose_name keys are for the sites' running text
+(write_site_table() exports them, with short_name, for the sites to look up by
+party_id).
+
 Every name in the data must be in the file, so a new election makes you decide
 explicitly how its parties link to earlier ones.
 """
+import json
 import os
 import re
 import tomllib
 from collections import Counter
 
 PARTY_NAMES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "party_names.toml")
+SITE_TABLE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                               "sites", "common", "data", "parties.json")
 
 
 class PartyNames:
@@ -24,6 +31,8 @@ class PartyNames:
         self.ids = {}       # (election, name) -> party_id
         self.part_of = {}   # (election, party_id) -> umbrella party_id
         self.short_names = {}  # party_id -> short name, for display
+        self.plural = set()    # party_ids whose short name is plural ("Greens")
+        self.prose_names = {}  # party_id -> name in running text, if not the short name ("the Greens")
         with open(filename, "rb") as f:
             data = tomllib.load(f)
         for party_id, entry in data.items():
@@ -32,6 +41,12 @@ class PartyNames:
             for key, value in entry.items():
                 if key == "short_name":
                     self.short_names[party_id] = value
+                elif key == "plural":
+                    if value is not True:
+                        raise ValueError("{0}: plural must be true if given, in {1}".format(party_id, filename))
+                    self.plural.add(party_id)
+                elif key == "prose_name":
+                    self.prose_names[party_id] = value
                 elif key == "part_of":
                     for election, umbrella in value.items():
                         if umbrella not in data:
@@ -69,3 +84,29 @@ class PartyNames:
         if umbrella in totals:
             return umbrella
         return None
+
+    def site_table(self):
+        """{party_id: {"short", and "plural"/"prose" if set}}, for the sites to look names up by id."""
+        table = {}
+        for party_id in sorted(self.short_names):
+            entry = {"short": self.short_names[party_id]}
+            if party_id in self.plural:
+                entry["plural"] = True
+            if party_id in self.prose_names:
+                entry["prose"] = self.prose_names[party_id]
+            table[party_id] = entry
+        return table
+
+    def write_site_table(self, filename=SITE_TABLE_FILE):
+        """Writes site_table() as sites/common/data/parties.json. Every site export calls this, so the
+        sites' names can't fall behind party_names.toml."""
+        table = self.site_table()
+        with open(filename, "w", encoding="utf-8") as f:  # one party per line
+            f.write("{\n" + ",\n".join(" {0}: {1}".format(json.dumps(k), json.dumps(v, ensure_ascii=False))
+                                          for k, v in table.items()) + "\n}\n")
+
+
+if __name__ == "__main__":
+    # python3 scripts/parties.py: rewrite sites/common/data/parties.json after editing party_names.toml.
+    PartyNames().write_site_table()
+    print("wrote", os.path.relpath(SITE_TABLE_FILE))

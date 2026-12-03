@@ -29,6 +29,7 @@ OUTDIR = "sites/maori-to-general/src/lib/data"
 SHARES = [0, 0.25, 0.5, 0.75, 1]
 RESULTS = "https://www.electionresults.govt.nz/"
 LABOUR, TPM = "Labour Party", "Te Pāti Māori"
+FERRIS_ID = "takuta-ferris"
 
 
 def slugify(name):
@@ -55,11 +56,17 @@ def winner_of(votes):
 
 def main():
     pn = PartyNames()
-    unlisted = {}  # parties in the 2026 data that party_names.toml doesn't know (small ones)
+    pn.write_site_table()  # the site looks party names up there by id
+
+    # Parties that only stood electorate candidates (small ones) aren't in party_names.toml; they get
+    # an id from their name, and the site takes their names from extra_names.
+    unlisted = {}
 
     def pid(party):
         if party == m.INDEPENDENT:
             return None
+        if party == m.FERRIS:
+            return FERRIS_ID
         try:
             return pn.party_id("2026", party)
         except KeyError:
@@ -169,18 +176,18 @@ def main():
                             "labour": won[LABOUR], "national": won["National Party"]})
         seen |= set(fl)
 
-    parties_extra = {pid(m.FERRIS): "Tākuta Ferris (independent)"}
     maori_summary = [
         {"party": pid(party), "how": how, "votes": v}
         for (party, how), v in sorted(log.items(), key=lambda x: -x[1])]
-    parties = {}
-    for p in set(party_votes) | {party for rs in rows.values() for _, party, _ in rs}:
-        if p != m.INDEPENDENT:
-            parties[pid(p)] = pn.short_names.get(pid(p)) or unlisted[pid(p)]
+    parties = {pid(p) for p in set(party_votes) | {party for rs in rows.values() for _, party, _ in rs}
+               if p != m.INDEPENDENT}
+    # Names the site can't find in sites/common/data/parties.json: those parties, and Ferris (not a party).
+    extra_names = dict(sorted(unlisted.items()), **{FERRIS_ID: "Tākuta Ferris (independent)"})
+    parties |= set(extra_names)
     maori_total = sum(sum(t.values()) for _, _, t in places)
-    parties.update(parties_extra)
     national = {
-        "parties": [{"id": i, "short": s} for i, s in sorted(parties.items(), key=lambda x: x[1])],
+        "parties": sorted(parties, key=lambda i: extra_names.get(i) or pn.short_names[i]),
+        "extra_names": extra_names,
         "seats": {"counted": seats_c, "none": seats_n, "none_no_waiver": seats_nw},
         "waived": sorted(pid(p) for p in m.THRESHOLD_WAIVED),
         "entitlement": {"counted": ent_c, "none": ent_n, "none_no_waiver": ent_nw},

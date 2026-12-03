@@ -6,6 +6,14 @@
 # names) the party appears under in that election's data, exactly as spelt
 # there. List several names when different sources spell it differently.
 #
+# Optional, for the sites' running text: plural = true if the short name is
+# plural ("the Greens’ seats", "the Greens gain"), and prose_name for the name
+# in a sentence when it isn't the short name ("the Greens").
+#
+# The sites read these from sites/common/data/parties.json, keyed by party_id.
+# Every site export rewrites it; after editing this file, `python3
+# scripts/parties.py` rewrites it on its own.
+#
 # part_of = { YEAR = "party_id" } means the party's votes counted under an
 # umbrella party in that election, so it has no votes of its own then.
 #

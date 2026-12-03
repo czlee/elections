@@ -5,6 +5,11 @@
 // and is always labelled; in dark mode it's in the CVD warning band against
 // TOP. ACT is pink. Colours are CSS variables (see parties.css) so that dark mode
 // gets its own steps.
+//
+// Party names come from data/parties.json, which scripts/parties.py writes from
+// scripts/party_names.toml (every site export rewrites it). The sites' data has
+// party ids only, and each site's data loader fills in names from here.
+import table from './data/parties.json';
 
 /** Parties in horseshoe order, left to right. */
 export const HOUSE_ORDER = ['labour', 'green', 'te-pati-maori', 'top', 'nz-first', 'act', 'national'];
@@ -12,3 +17,28 @@ export const HOUSE_ORDER = ['labour', 'green', 'te-pati-maori', 'top', 'nz-first
 /** @param {string | null | undefined} party */
 export const colour = (party) =>
 	party && HOUSE_ORDER.includes(party) ? `var(--party-${party})` : 'var(--party-other)';
+
+/**
+ * @typedef {{id: string | null, short: string, plural?: boolean, prose?: string}} Party
+ * short: the name in tables, charts and legends ("Green"). plural: whether short is a plural noun.
+ * prose: the name in running text, if not short.
+ */
+
+/**
+ * A party's display record, by id. A party that isn't in party_names.toml gets `fallback` (or its
+ * id) as its name, as does a null id (an independent: pass the name to show).
+ * @param {string | null | undefined} id
+ * @param {string} [fallback]
+ * @returns {Party}
+ */
+export function party(id, fallback) {
+	const entry = id ? /** @type {Record<string, Omit<Party, 'id'>>} */ (table)[id] : undefined;
+	return { id: id ?? null, ...(entry ?? { short: fallback ?? id ?? 'Independent' }) };
+}
+
+/**
+ * A party's short name, by id (see party()).
+ * @param {string | null | undefined} id
+ * @param {string} [fallback]
+ */
+export const shortName = (id, fallback) => party(id, fallback).short;

@@ -8,7 +8,7 @@
  */
 
 /**
- * @typedef {{ party: string, id: string | null, name: string, seat: number, votes: number, divisor: number }} Quotient
+ * @typedef {{ id: string | null, name: string, seat: number, votes: number, divisor: number }} Quotient
  * @typedef {{
  *   direction: 'gain' | 'lose', n: number, seat: number, divisor: number, rank: number, others: number,
  *   bar: Quotient, product: number, threshold: number, target: number, change: number
@@ -20,9 +20,9 @@ function othersQuotients(/** @type {any} */ data, /** @type {any} */ p) {
 	/** @type {Quotient[]} */
 	const qs = [];
 	for (const o of data.parties) {
-		if (!o.qualified || o.party === p.party) continue;
+		if (!o.qualified || o.id === p.id) continue;
 		for (let s = 1; s <= data.to_allocate; s++) {
-			qs.push({ party: o.party, id: o.id, name: o.name, seat: s, votes: o.votes, divisor: 2 * s - 1 });
+			qs.push({ id: o.id, name: o.name, seat: s, votes: o.votes, divisor: 2 * s - 1 });
 		}
 	}
 	return qs.sort((a, b) => b.votes * a.divisor - a.votes * b.divisor);

@@ -16,13 +16,15 @@ the defaults. Code here doesn't import from a site's `#lib/`.
 |---|---|---|
 | `Parliament.svelte` | The horseshoe chart | Props (seats, names, majority, ...) |
 | `Term.svelte` | A term with a hover/tap tooltip | — |
-| `parties.js`, `parties.css` | Party order and colours (light and dark) | — |
+| `parties.js`, `parties.css` | Party order and colours (light and dark); `party(id)` and `shortName(id)` for display names | — |
+| `data/parties.json` | Party display names by party_id (`short`, and `plural`/`prose` where set), written by `scripts/parties.py` from `scripts/party_names.toml`. Every site export rewrites it; run `python3 scripts/parties.py` after editing the TOML | Each site's data loader (`server/data.js`, or `elections.js` on the margins site) fills names in by id: the exported data has party ids, not names |
 | `base.css` | Layout and typography | Theme colours (`--surface`, `--text`, `--accent`, ...) in the site's `app.css`, which imports this; `--measure` (text column width, default `72ch`) can be overridden there too |
 | `format.js` | Number and candidate-name formatting | — |
 | `GeoMap.svelte`, `data/electorates-2025.topo.json` | The electorate map (the three sites with electorates), and the boundaries it draws, from `scripts/export_boundaries.py` | Props: `leader(e)` (who leads in whatever the page is showing, so a page can have any number of views), `describe` (the hover caption), `href`, `flipLabel`, `ariaLabel`, and `maori` for the Māori electorates panel |
 | `og.js` | Social card drawing: colour tokens, fonts, text measuring and fitting, the horseshoe as SVG, PNG output | The site's `src/lib/server/og.js` has the card layouts and wording, and calls `cardKit({ css, Resvg })` |
 
-A change here changes every site (and, since the card-image URLs hash `COMMON_SOURCE`, gives every
+A change here changes every site (and, since the card-image URLs hash `COMMON_SOURCE`, which includes
+`data/parties.json`, gives every
 site's social cards new URLs, so platforms fetch them afresh once). CI checks the horseshoe's
 generated lane table with `python3 scripts/horseshoe_lanes.py sites/common/Parliament.svelte`.
 

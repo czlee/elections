@@ -15,9 +15,10 @@ import { HOUSE_ORDER } from './parties.js';
 import partiesCss from './parties.css?raw';
 import ogSource from './og.js?raw';
 import parliamentSource from './Parliament.svelte?raw';
+import partyTable from './data/parties.json?raw';
 
-/** The shared code that draws a card, for a site to fold into its card-image hash. */
-export const COMMON_SOURCE = ogSource + parliamentSource + partiesCss;
+/** The shared code (and party names) that draw a card, for a site to fold into its card-image hash. */
+export const COMMON_SOURCE = ogSource + parliamentSource + partiesCss + partyTable;
 
 /**
  * resvg reads TTF/OTF, not WOFF, so unwrap Fontsource's WOFF 1.0 files into

@@ -1,7 +1,7 @@
 {
  "election": "2026",
  "updated": "2026-11-27T00:00:00",
- "generated": "2026-11-27",
+ "generated": "2026-12-03",
  "total_seats": 120,
  "threshold": 0.05,
  "near": 0.01,
@@ -11,7 +11,6 @@
    {
     "party": "National Party",
     "id": "national",
-    "name": "National",
     "entitlement": 34,
     "electorates": 40,
     "seats": 40,
@@ -20,7 +19,6 @@
    {
     "party": "Labour Party",
     "id": "labour",
-    "name": "Labour",
     "entitlement": 36,
     "electorates": 22,
     "seats": 36,
@@ -29,7 +27,6 @@
    {
     "party": "Green Party",
     "id": "green",
-    "name": "Green",
     "entitlement": 17,
     "electorates": 3,
     "seats": 17,
@@ -38,7 +35,6 @@
    {
     "party": "ACT New Zealand",
     "id": "act",
-    "name": "ACT",
     "entitlement": 13,
     "electorates": 1,
     "seats": 13,
@@ -47,7 +43,6 @@
    {
     "party": "New Zealand First Party",
     "id": "nz-first",
-    "name": "NZ First",
     "entitlement": 12,
     "electorates": 0,
     "seats": 12,
@@ -56,7 +51,6 @@
    {
     "party": "Opportunity Party",
     "id": "top",
-    "name": "Opportunity",
     "entitlement": 7,
     "electorates": 0,
     "seats": 7,
@@ -65,7 +59,6 @@
    {
     "party": "Te Pāti Māori",
     "id": "te-pati-maori",
-    "name": "Te Pāti Māori",
     "entitlement": 1,
     "electorates": 5,
     "seats": 5,
@@ -79,7 +72,6 @@
   {
    "party": "Labour Party",
    "id": "labour",
-   "name": "Labour",
    "votes": 863238,
    "share": 0.29881303891806194,
    "qualified": true,
@@ -102,7 +94,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 34,
        "electorates": 40,
        "seats": 40,
@@ -111,7 +102,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 37,
        "electorates": 22,
        "seats": 37,
@@ -120,7 +110,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 17,
        "electorates": 3,
        "seats": 17,
@@ -129,7 +118,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 13,
        "electorates": 1,
        "seats": 13,
@@ -138,7 +126,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -147,7 +134,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -156,7 +142,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -176,7 +161,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 35,
        "electorates": 40,
        "seats": 40,
@@ -185,7 +169,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 35,
        "electorates": 22,
        "seats": 35,
@@ -194,7 +177,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 17,
        "electorates": 3,
        "seats": 17,
@@ -203,7 +185,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 13,
        "electorates": 1,
        "seats": 13,
@@ -212,7 +193,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 12,
        "electorates": 0,
        "seats": 12,
@@ -221,7 +201,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -230,7 +209,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -247,7 +225,6 @@
   {
    "party": "National Party",
    "id": "national",
-   "name": "National",
    "votes": 819012,
    "share": 0.2835040448061366,
    "qualified": true,
@@ -270,7 +247,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 35,
        "electorates": 40,
        "seats": 40,
@@ -279,7 +255,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 36,
        "electorates": 22,
        "seats": 36,
@@ -288,7 +263,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 17,
        "electorates": 3,
        "seats": 17,
@@ -297,7 +271,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 13,
        "electorates": 1,
        "seats": 13,
@@ -306,7 +279,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -315,7 +287,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -324,7 +295,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -344,7 +314,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 33,
        "electorates": 40,
        "seats": 40,
@@ -353,7 +322,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 37,
        "electorates": 22,
        "seats": 37,
@@ -362,7 +330,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 17,
        "electorates": 3,
        "seats": 17,
@@ -371,7 +338,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 13,
        "electorates": 1,
        "seats": 13,
@@ -380,7 +346,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 12,
        "electorates": 0,
        "seats": 12,
@@ -389,7 +354,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -398,7 +362,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -415,7 +378,6 @@
   {
    "party": "Green Party",
    "id": "green",
-   "name": "Green",
    "votes": 406356,
    "share": 0.14066163820706223,
    "qualified": true,
@@ -438,7 +400,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 34,
        "electorates": 40,
        "seats": 40,
@@ -447,7 +408,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 36,
        "electorates": 22,
        "seats": 36,
@@ -456,7 +416,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 18,
        "electorates": 3,
        "seats": 18,
@@ -465,7 +424,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 13,
        "electorates": 1,
        "seats": 13,
@@ -474,7 +432,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -483,7 +440,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -492,7 +448,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -512,7 +467,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 35,
        "electorates": 40,
        "seats": 40,
@@ -521,7 +475,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 36,
        "electorates": 22,
        "seats": 36,
@@ -530,7 +483,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 16,
        "electorates": 3,
        "seats": 16,
@@ -539,7 +491,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 13,
        "electorates": 1,
        "seats": 13,
@@ -548,7 +499,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 12,
        "electorates": 0,
        "seats": 12,
@@ -557,7 +507,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -566,7 +515,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -583,7 +531,6 @@
   {
    "party": "ACT New Zealand",
    "id": "act",
-   "name": "ACT",
    "votes": 304521,
    "share": 0.1054110748418943,
    "qualified": true,
@@ -606,7 +553,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 34,
        "electorates": 40,
        "seats": 40,
@@ -615,7 +561,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 36,
        "electorates": 22,
        "seats": 36,
@@ -624,7 +569,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 17,
        "electorates": 3,
        "seats": 17,
@@ -633,7 +577,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 14,
        "electorates": 1,
        "seats": 14,
@@ -642,7 +585,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -651,7 +593,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -660,7 +601,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -680,7 +620,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 35,
        "electorates": 40,
        "seats": 40,
@@ -689,7 +628,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 36,
        "electorates": 22,
        "seats": 36,
@@ -698,7 +636,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 17,
        "electorates": 3,
        "seats": 17,
@@ -707,7 +644,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 12,
        "electorates": 1,
        "seats": 12,
@@ -716,7 +652,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 12,
        "electorates": 0,
        "seats": 12,
@@ -725,7 +660,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -734,7 +668,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -751,7 +684,6 @@
   {
    "party": "New Zealand First Party",
    "id": "nz-first",
-   "name": "NZ First",
    "votes": 277565,
    "share": 0.0960801553537864,
    "qualified": true,
@@ -774,7 +706,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 34,
        "electorates": 40,
        "seats": 40,
@@ -783,7 +714,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 35,
        "electorates": 22,
        "seats": 35,
@@ -792,7 +722,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 17,
        "electorates": 3,
        "seats": 17,
@@ -801,7 +730,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 13,
        "electorates": 1,
        "seats": 13,
@@ -810,7 +738,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 13,
        "electorates": 0,
        "seats": 13,
@@ -819,7 +746,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -828,7 +754,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -848,7 +773,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 35,
        "electorates": 40,
        "seats": 40,
@@ -857,7 +781,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 36,
        "electorates": 22,
        "seats": 36,
@@ -866,7 +789,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 17,
        "electorates": 3,
        "seats": 17,
@@ -875,7 +797,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 13,
        "electorates": 1,
        "seats": 13,
@@ -884,7 +805,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -893,7 +813,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -902,7 +821,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -922,7 +840,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 40,
        "electorates": 22,
        "seats": 40,
@@ -931,7 +848,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 38,
        "electorates": 40,
        "seats": 40,
@@ -940,7 +856,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 19,
        "electorates": 3,
        "seats": 19,
@@ -949,7 +864,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 14,
        "electorates": 1,
        "seats": 14,
@@ -958,7 +872,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 8,
        "electorates": 0,
        "seats": 8,
@@ -967,7 +880,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -983,7 +895,6 @@
   {
    "party": "Opportunity Party",
    "id": "top",
-   "name": "Opportunity",
    "votes": 175093,
    "share": 0.06060909207342612,
    "qualified": true,
@@ -1006,7 +917,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 34,
        "electorates": 40,
        "seats": 40,
@@ -1015,7 +925,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 36,
        "electorates": 22,
        "seats": 36,
@@ -1024,7 +933,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 17,
        "electorates": 3,
        "seats": 17,
@@ -1033,7 +941,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 13,
        "electorates": 1,
        "seats": 13,
@@ -1042,7 +949,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -1051,7 +957,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 8,
        "electorates": 0,
        "seats": 8,
@@ -1060,7 +965,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -1080,7 +984,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 35,
        "electorates": 40,
        "seats": 40,
@@ -1089,7 +992,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 36,
        "electorates": 22,
        "seats": 36,
@@ -1098,7 +1000,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 17,
        "electorates": 3,
        "seats": 17,
@@ -1107,7 +1008,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 13,
        "electorates": 1,
        "seats": 13,
@@ -1116,7 +1016,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 12,
        "electorates": 0,
        "seats": 12,
@@ -1125,7 +1024,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 6,
        "electorates": 0,
        "seats": 6,
@@ -1134,7 +1032,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -1154,7 +1051,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 37,
        "electorates": 40,
        "seats": 40,
@@ -1163,7 +1059,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 38,
        "electorates": 22,
        "seats": 38,
@@ -1172,7 +1067,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 18,
        "electorates": 3,
        "seats": 18,
@@ -1181,7 +1075,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 14,
        "electorates": 1,
        "seats": 14,
@@ -1190,7 +1083,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 12,
        "electorates": 0,
        "seats": 12,
@@ -1199,7 +1091,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -1215,7 +1106,6 @@
   {
    "party": "Te Pāti Māori",
    "id": "te-pati-maori",
-   "name": "Te Pāti Māori",
    "votes": 18310,
    "share": 0.006338074485355967,
    "qualified": true,
@@ -1238,7 +1128,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 34,
        "electorates": 40,
        "seats": 40,
@@ -1247,7 +1136,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 36,
        "electorates": 22,
        "seats": 36,
@@ -1256,7 +1144,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 17,
        "electorates": 3,
        "seats": 17,
@@ -1265,7 +1152,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 13,
        "electorates": 1,
        "seats": 13,
@@ -1274,7 +1160,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -1283,7 +1168,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -1292,7 +1176,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 2,
        "electorates": 5,
        "seats": 5,
@@ -1312,7 +1195,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 35,
        "electorates": 40,
        "seats": 40,
@@ -1321,7 +1203,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 36,
        "electorates": 22,
        "seats": 36,
@@ -1330,7 +1211,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 17,
        "electorates": 3,
        "seats": 17,
@@ -1339,7 +1219,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 13,
        "electorates": 1,
        "seats": 13,
@@ -1348,7 +1227,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 12,
        "electorates": 0,
        "seats": 12,
@@ -1357,7 +1235,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -1366,7 +1243,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 0,
        "electorates": 5,
        "seats": 5,
@@ -1383,7 +1259,6 @@
   {
    "party": "Aotearoa Legalise Cannabis Party",
    "id": "alcp",
-   "name": "Legalise Cannabis",
    "votes": 6230,
    "share": 0.0021565376321009107,
    "qualified": false,
@@ -1400,7 +1275,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 33,
        "electorates": 40,
        "seats": 40,
@@ -1409,7 +1283,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 34,
        "electorates": 22,
        "seats": 34,
@@ -1418,7 +1291,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 16,
        "electorates": 3,
        "seats": 16,
@@ -1427,7 +1299,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 12,
        "electorates": 1,
        "seats": 12,
@@ -1436,7 +1307,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -1445,7 +1315,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -1454,7 +1323,6 @@
       {
        "party": "Aotearoa Legalise Cannabis Party",
        "id": "alcp",
-       "name": "Legalise Cannabis",
        "entitlement": 6,
        "electorates": 0,
        "seats": 6,
@@ -1463,7 +1331,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -1484,7 +1351,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 33,
        "electorates": 40,
        "seats": 40,
@@ -1493,7 +1359,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 34,
        "electorates": 22,
        "seats": 34,
@@ -1502,7 +1367,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 16,
        "electorates": 3,
        "seats": 16,
@@ -1511,7 +1375,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 12,
        "electorates": 1,
        "seats": 12,
@@ -1520,7 +1383,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -1529,7 +1391,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -1538,7 +1399,6 @@
       {
        "party": "Aotearoa Legalise Cannabis Party",
        "id": "alcp",
-       "name": "Legalise Cannabis",
        "entitlement": 6,
        "electorates": 0,
        "seats": 6,
@@ -1547,7 +1407,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -1563,7 +1422,6 @@
   {
    "party": "Animal Justice Party Aotearoa New Zealand",
    "id": "animal-justice",
-   "name": "Animal Justice",
    "votes": 3136,
    "share": 0.0010855380440238293,
    "qualified": false,
@@ -1580,7 +1438,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 33,
        "electorates": 40,
        "seats": 40,
@@ -1589,7 +1446,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 34,
        "electorates": 22,
        "seats": 34,
@@ -1598,7 +1454,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 16,
        "electorates": 3,
        "seats": 16,
@@ -1607,7 +1462,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 12,
        "electorates": 1,
        "seats": 12,
@@ -1616,7 +1470,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -1625,7 +1478,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -1634,7 +1486,6 @@
       {
        "party": "Animal Justice Party Aotearoa New Zealand",
        "id": "animal-justice",
-       "name": "Animal Justice",
        "entitlement": 6,
        "electorates": 0,
        "seats": 6,
@@ -1643,7 +1494,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -1664,7 +1514,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 33,
        "electorates": 40,
        "seats": 40,
@@ -1673,7 +1522,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 34,
        "electorates": 22,
        "seats": 34,
@@ -1682,7 +1530,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 16,
        "electorates": 3,
        "seats": 16,
@@ -1691,7 +1538,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 12,
        "electorates": 1,
        "seats": 12,
@@ -1700,7 +1546,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -1709,7 +1554,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -1718,7 +1562,6 @@
       {
        "party": "Animal Justice Party Aotearoa New Zealand",
        "id": "animal-justice",
-       "name": "Animal Justice",
        "entitlement": 6,
        "electorates": 0,
        "seats": 6,
@@ -1727,7 +1570,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -1743,7 +1585,6 @@
   {
    "party": "NZ Outdoors & Freedom Party",
    "id": "nz-outdoors",
-   "name": "Outdoors & Freedom",
    "votes": 2991,
    "share": 0.0010353457556362478,
    "qualified": false,
@@ -1760,7 +1601,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 33,
        "electorates": 40,
        "seats": 40,
@@ -1769,7 +1609,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 34,
        "electorates": 22,
        "seats": 34,
@@ -1778,7 +1617,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 16,
        "electorates": 3,
        "seats": 16,
@@ -1787,7 +1625,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 12,
        "electorates": 1,
        "seats": 12,
@@ -1796,7 +1633,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -1805,7 +1641,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -1814,7 +1649,6 @@
       {
        "party": "NZ Outdoors & Freedom Party",
        "id": "nz-outdoors",
-       "name": "Outdoors & Freedom",
        "entitlement": 6,
        "electorates": 0,
        "seats": 6,
@@ -1823,7 +1657,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -1844,7 +1677,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 33,
        "electorates": 40,
        "seats": 40,
@@ -1853,7 +1685,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 34,
        "electorates": 22,
        "seats": 34,
@@ -1862,7 +1693,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 16,
        "electorates": 3,
        "seats": 16,
@@ -1871,7 +1701,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 12,
        "electorates": 1,
        "seats": 12,
@@ -1880,7 +1709,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -1889,7 +1717,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -1898,7 +1725,6 @@
       {
        "party": "NZ Outdoors & Freedom Party",
        "id": "nz-outdoors",
-       "name": "Outdoors & Freedom",
        "entitlement": 6,
        "electorates": 0,
        "seats": 6,
@@ -1907,7 +1733,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -1923,7 +1748,6 @@
   {
    "party": "Conservative Party NZ",
    "id": "conservative",
-   "name": "Conservative",
    "votes": 2246,
    "share": 0.0007774612394379849,
    "qualified": false,
@@ -1940,7 +1764,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 33,
        "electorates": 40,
        "seats": 40,
@@ -1949,7 +1772,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 34,
        "electorates": 22,
        "seats": 34,
@@ -1958,7 +1780,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 16,
        "electorates": 3,
        "seats": 16,
@@ -1967,7 +1788,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 12,
        "electorates": 1,
        "seats": 12,
@@ -1976,7 +1796,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -1985,7 +1804,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -1994,7 +1812,6 @@
       {
        "party": "Conservative Party NZ",
        "id": "conservative",
-       "name": "Conservative",
        "entitlement": 6,
        "electorates": 0,
        "seats": 6,
@@ -2003,7 +1820,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -2024,7 +1840,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 33,
        "electorates": 40,
        "seats": 40,
@@ -2033,7 +1848,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 34,
        "electorates": 22,
        "seats": 34,
@@ -2042,7 +1856,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 16,
        "electorates": 3,
        "seats": 16,
@@ -2051,7 +1864,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 12,
        "electorates": 1,
        "seats": 12,
@@ -2060,7 +1872,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -2069,7 +1880,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -2078,7 +1888,6 @@
       {
        "party": "Conservative Party NZ",
        "id": "conservative",
-       "name": "Conservative",
        "entitlement": 6,
        "electorates": 0,
        "seats": 6,
@@ -2087,7 +1896,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -2103,7 +1911,6 @@
   {
    "party": "Women’s Rights Party",
    "id": "womens-rights",
-   "name": "Women’s Rights",
    "votes": 2231,
    "share": 0.0007722689337427178,
    "qualified": false,
@@ -2120,7 +1927,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 33,
        "electorates": 40,
        "seats": 40,
@@ -2129,7 +1935,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 34,
        "electorates": 22,
        "seats": 34,
@@ -2138,7 +1943,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 16,
        "electorates": 3,
        "seats": 16,
@@ -2147,7 +1951,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 12,
        "electorates": 1,
        "seats": 12,
@@ -2156,7 +1959,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -2165,7 +1967,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -2174,7 +1975,6 @@
       {
        "party": "Women’s Rights Party",
        "id": "womens-rights",
-       "name": "Women’s Rights",
        "entitlement": 6,
        "electorates": 0,
        "seats": 6,
@@ -2183,7 +1983,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -2204,7 +2003,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 33,
        "electorates": 40,
        "seats": 40,
@@ -2213,7 +2011,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 34,
        "electorates": 22,
        "seats": 34,
@@ -2222,7 +2019,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 16,
        "electorates": 3,
        "seats": 16,
@@ -2231,7 +2027,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 12,
        "electorates": 1,
        "seats": 12,
@@ -2240,7 +2035,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -2249,7 +2043,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -2258,7 +2051,6 @@
       {
        "party": "Women’s Rights Party",
        "id": "womens-rights",
-       "name": "Women’s Rights",
        "entitlement": 6,
        "electorates": 0,
        "seats": 6,
@@ -2267,7 +2059,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -2283,7 +2074,6 @@
   {
    "party": "New Zealand Loyal",
    "id": "nz-loyal",
-   "name": "NZ Loyal",
    "votes": 2043,
    "share": 0.0007071920356953709,
    "qualified": false,
@@ -2300,7 +2090,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 33,
        "electorates": 40,
        "seats": 40,
@@ -2309,7 +2098,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 34,
        "electorates": 22,
        "seats": 34,
@@ -2318,7 +2106,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 16,
        "electorates": 3,
        "seats": 16,
@@ -2327,7 +2114,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 12,
        "electorates": 1,
        "seats": 12,
@@ -2336,7 +2122,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -2345,7 +2130,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -2354,7 +2138,6 @@
       {
        "party": "New Zealand Loyal",
        "id": "nz-loyal",
-       "name": "NZ Loyal",
        "entitlement": 6,
        "electorates": 0,
        "seats": 6,
@@ -2363,7 +2146,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -2384,7 +2166,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 33,
        "electorates": 40,
        "seats": 40,
@@ -2393,7 +2174,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 34,
        "electorates": 22,
        "seats": 34,
@@ -2402,7 +2182,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 16,
        "electorates": 3,
        "seats": 16,
@@ -2411,7 +2190,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 12,
        "electorates": 1,
        "seats": 12,
@@ -2420,7 +2198,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -2429,7 +2206,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -2438,7 +2214,6 @@
       {
        "party": "New Zealand Loyal",
        "id": "nz-loyal",
-       "name": "NZ Loyal",
        "entitlement": 6,
        "electorates": 0,
        "seats": 6,
@@ -2447,7 +2222,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -2463,7 +2237,6 @@
   {
    "party": "Vision New Zealand",
    "id": "vision-nz",
-   "name": "Vision NZ",
    "votes": 1963,
    "share": 0.0006794997386539467,
    "qualified": false,
@@ -2480,7 +2253,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 33,
        "electorates": 40,
        "seats": 40,
@@ -2489,7 +2261,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 34,
        "electorates": 22,
        "seats": 34,
@@ -2498,7 +2269,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 16,
        "electorates": 3,
        "seats": 16,
@@ -2507,7 +2277,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 12,
        "electorates": 1,
        "seats": 12,
@@ -2516,7 +2285,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -2525,7 +2293,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -2534,7 +2301,6 @@
       {
        "party": "Vision New Zealand",
        "id": "vision-nz",
-       "name": "Vision NZ",
        "entitlement": 6,
        "electorates": 0,
        "seats": 6,
@@ -2543,7 +2309,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -2564,7 +2329,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 33,
        "electorates": 40,
        "seats": 40,
@@ -2573,7 +2337,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 34,
        "electorates": 22,
        "seats": 34,
@@ -2582,7 +2345,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 16,
        "electorates": 3,
        "seats": 16,
@@ -2591,7 +2353,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 12,
        "electorates": 1,
        "seats": 12,
@@ -2600,7 +2361,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -2609,7 +2369,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -2618,7 +2377,6 @@
       {
        "party": "Vision New Zealand",
        "id": "vision-nz",
-       "name": "Vision NZ",
        "entitlement": 6,
        "electorates": 0,
        "seats": 6,
@@ -2627,7 +2385,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -2643,7 +2400,6 @@
   {
    "party": "Te Tai Tokerau Party",
    "id": "te-tai-tokerau",
-   "name": "Te Tai Tokerau",
    "votes": 1554,
    "share": 0.0005379228700296654,
    "qualified": false,
@@ -2660,7 +2416,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 33,
        "electorates": 40,
        "seats": 40,
@@ -2669,7 +2424,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 34,
        "electorates": 22,
        "seats": 34,
@@ -2678,7 +2432,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 16,
        "electorates": 3,
        "seats": 16,
@@ -2687,7 +2440,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 12,
        "electorates": 1,
        "seats": 12,
@@ -2696,7 +2448,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -2705,7 +2456,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -2714,7 +2464,6 @@
       {
        "party": "Te Tai Tokerau Party",
        "id": "te-tai-tokerau",
-       "name": "Te Tai Tokerau",
        "entitlement": 6,
        "electorates": 0,
        "seats": 6,
@@ -2723,7 +2472,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -2744,7 +2492,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 33,
        "electorates": 40,
        "seats": 40,
@@ -2753,7 +2500,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 34,
        "electorates": 22,
        "seats": 34,
@@ -2762,7 +2508,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 16,
        "electorates": 3,
        "seats": 16,
@@ -2771,7 +2516,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 12,
        "electorates": 1,
        "seats": 12,
@@ -2780,7 +2524,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -2789,7 +2532,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -2798,7 +2540,6 @@
       {
        "party": "Te Tai Tokerau Party",
        "id": "te-tai-tokerau",
-       "name": "Te Tai Tokerau",
        "entitlement": 6,
        "electorates": 0,
        "seats": 6,
@@ -2807,7 +2548,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -2823,7 +2563,6 @@
   {
    "party": "Alliance Party",
    "id": "alliance",
-   "name": "Alliance",
    "votes": 1322,
    "share": 0.00045761520860953517,
    "qualified": false,
@@ -2840,7 +2579,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 33,
        "electorates": 40,
        "seats": 40,
@@ -2849,7 +2587,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 34,
        "electorates": 22,
        "seats": 34,
@@ -2858,7 +2595,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 16,
        "electorates": 3,
        "seats": 16,
@@ -2867,7 +2603,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 12,
        "electorates": 1,
        "seats": 12,
@@ -2876,7 +2611,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -2885,7 +2619,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -2894,7 +2627,6 @@
       {
        "party": "Alliance Party",
        "id": "alliance",
-       "name": "Alliance",
        "entitlement": 6,
        "electorates": 0,
        "seats": 6,
@@ -2903,7 +2635,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -2924,7 +2655,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 33,
        "electorates": 40,
        "seats": 40,
@@ -2933,7 +2663,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 34,
        "electorates": 22,
        "seats": 34,
@@ -2942,7 +2671,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 16,
        "electorates": 3,
        "seats": 16,
@@ -2951,7 +2679,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 12,
        "electorates": 1,
        "seats": 12,
@@ -2960,7 +2687,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -2969,7 +2695,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -2978,7 +2703,6 @@
       {
        "party": "Alliance Party",
        "id": "alliance",
-       "name": "Alliance",
        "entitlement": 6,
        "electorates": 0,
        "seats": 6,
@@ -2987,7 +2711,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -3003,7 +2726,6 @@
   {
    "party": "Free Palestine",
    "id": "free-palestine",
-   "name": "Free Palestine",
    "votes": 1079,
    "share": 0.0003734998563462091,
    "qualified": false,
@@ -3020,7 +2742,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 33,
        "electorates": 40,
        "seats": 40,
@@ -3029,7 +2750,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 34,
        "electorates": 22,
        "seats": 34,
@@ -3038,7 +2758,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 16,
        "electorates": 3,
        "seats": 16,
@@ -3047,7 +2766,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 12,
        "electorates": 1,
        "seats": 12,
@@ -3056,7 +2774,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -3065,7 +2782,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -3074,7 +2790,6 @@
       {
        "party": "Free Palestine",
        "id": "free-palestine",
-       "name": "Free Palestine",
        "entitlement": 6,
        "electorates": 0,
        "seats": 6,
@@ -3083,7 +2798,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -3104,7 +2818,6 @@
       {
        "party": "National Party",
        "id": "national",
-       "name": "National",
        "entitlement": 33,
        "electorates": 40,
        "seats": 40,
@@ -3113,7 +2826,6 @@
       {
        "party": "Labour Party",
        "id": "labour",
-       "name": "Labour",
        "entitlement": 34,
        "electorates": 22,
        "seats": 34,
@@ -3122,7 +2834,6 @@
       {
        "party": "Green Party",
        "id": "green",
-       "name": "Green",
        "entitlement": 16,
        "electorates": 3,
        "seats": 16,
@@ -3131,7 +2842,6 @@
       {
        "party": "ACT New Zealand",
        "id": "act",
-       "name": "ACT",
        "entitlement": 12,
        "electorates": 1,
        "seats": 12,
@@ -3140,7 +2850,6 @@
       {
        "party": "New Zealand First Party",
        "id": "nz-first",
-       "name": "NZ First",
        "entitlement": 11,
        "electorates": 0,
        "seats": 11,
@@ -3149,7 +2858,6 @@
       {
        "party": "Opportunity Party",
        "id": "top",
-       "name": "Opportunity",
        "entitlement": 7,
        "electorates": 0,
        "seats": 7,
@@ -3158,7 +2866,6 @@
       {
        "party": "Free Palestine",
        "id": "free-palestine",
-       "name": "Free Palestine",
        "entitlement": 6,
        "electorates": 0,
        "seats": 6,
@@ -3167,7 +2874,6 @@
       {
        "party": "Te Pāti Māori",
        "id": "te-pati-maori",
-       "name": "Te Pāti Māori",
        "entitlement": 1,
        "electorates": 5,
        "seats": 5,
@@ -3188,8 +2894,7 @@
    "seat": 34,
    "quotient": 12884.149253731342,
    "allocated": true,
-   "id": "labour",
-   "name": "Labour"
+   "id": "labour"
   },
   {
    "rank": 114,
@@ -3197,8 +2902,7 @@
    "seat": 33,
    "quotient": 12600.184615384615,
    "allocated": true,
-   "id": "national",
-   "name": "National"
+   "id": "national"
   },
   {
    "rank": 115,
@@ -3206,8 +2910,7 @@
    "seat": 35,
    "quotient": 12510.695652173914,
    "allocated": true,
-   "id": "labour",
-   "name": "Labour"
+   "id": "labour"
   },
   {
    "rank": 116,
@@ -3215,8 +2918,7 @@
    "seat": 17,
    "quotient": 12313.818181818182,
    "allocated": true,
-   "id": "green",
-   "name": "Green"
+   "id": "green"
   },
   {
    "rank": 117,
@@ -3224,8 +2926,7 @@
    "seat": 34,
    "quotient": 12224.059701492537,
    "allocated": true,
-   "id": "national",
-   "name": "National"
+   "id": "national"
   },
   {
    "rank": 118,
@@ -3233,8 +2934,7 @@
    "seat": 13,
    "quotient": 12180.84,
    "allocated": true,
-   "id": "act",
-   "name": "ACT"
+   "id": "act"
   },
   {
    "rank": 119,
@@ -3242,8 +2942,7 @@
    "seat": 36,
    "quotient": 12158.281690140846,
    "allocated": true,
-   "id": "labour",
-   "name": "Labour"
+   "id": "labour"
   },
   {
    "rank": 120,
@@ -3251,8 +2950,7 @@
    "seat": 12,
    "quotient": 12068.04347826087,
    "allocated": true,
-   "id": "nz-first",
-   "name": "NZ First"
+   "id": "nz-first"
   },
   {
    "rank": 121,
@@ -3260,8 +2958,7 @@
    "seat": 35,
    "quotient": 11869.739130434782,
    "allocated": false,
-   "id": "national",
-   "name": "National"
+   "id": "national"
   },
   {
    "rank": 122,
@@ -3269,8 +2966,7 @@
    "seat": 37,
    "quotient": 11825.17808219178,
    "allocated": false,
-   "id": "labour",
-   "name": "Labour"
+   "id": "labour"
   },
   {
    "rank": 123,
@@ -3278,8 +2974,7 @@
    "seat": 8,
    "quotient": 11672.866666666667,
    "allocated": false,
-   "id": "top",
-   "name": "Opportunity"
+   "id": "top"
   },
   {
    "rank": 124,
@@ -3287,8 +2982,7 @@
    "seat": 18,
    "quotient": 11610.171428571428,
    "allocated": false,
-   "id": "green",
-   "name": "Green"
+   "id": "green"
   },
   {
    "rank": 125,
@@ -3296,8 +2990,7 @@
    "seat": 36,
    "quotient": 11535.38028169014,
    "allocated": false,
-   "id": "national",
-   "name": "National"
+   "id": "national"
   },
   {
    "rank": 126,
@@ -3305,8 +2998,7 @@
    "seat": 38,
    "quotient": 11509.84,
    "allocated": false,
-   "id": "labour",
-   "name": "Labour"
+   "id": "labour"
   },
   {
    "rank": 127,
@@ -3314,8 +3006,7 @@
    "seat": 14,
    "quotient": 11278.555555555555,
    "allocated": false,
-   "id": "act",
-   "name": "ACT"
+   "id": "act"
   },
   {
    "rank": 128,
@@ -3323,8 +3014,7 @@
    "seat": 37,
    "quotient": 11219.342465753425,
    "allocated": false,
-   "id": "national",
-   "name": "National"
+   "id": "national"
   }
  ],
  "electorates": [
@@ -3340,9 +3030,7 @@
    "margin": 81,
    "margin_pct": 0.17706079087153256,
    "winner_party_id": "labour",
-   "winner_party_name": "Labour",
-   "runner_up_party_id": "national",
-   "runner_up_party_name": "National"
+   "runner_up_party_id": "national"
   },
   {
    "id": 12,
@@ -3356,9 +3044,7 @@
    "margin": 173,
    "margin_pct": 0.48007548007548007,
    "winner_party_id": "labour",
-   "winner_party_name": "Labour",
-   "runner_up_party_id": "national",
-   "runner_up_party_name": "National"
+   "runner_up_party_id": "national"
   },
   {
    "id": 46,
@@ -3372,9 +3058,7 @@
    "margin": 459,
    "margin_pct": 1.4932170857867855,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 69,
@@ -3388,9 +3072,7 @@
    "margin": 583,
    "margin_pct": 1.7288929747041903,
    "winner_party_id": "te-pati-maori",
-   "winner_party_name": "Te Pāti Māori",
-   "runner_up_party_id": "green",
-   "runner_up_party_name": "Green"
+   "runner_up_party_id": "green"
   },
   {
    "id": 63,
@@ -3404,9 +3086,7 @@
    "margin": 685,
    "margin_pct": 1.5716055614188043,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 29,
@@ -3420,9 +3100,7 @@
    "margin": 1083,
    "margin_pct": 2.5223588596981554,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 27,
@@ -3436,9 +3114,7 @@
    "margin": 1128,
    "margin_pct": 3.0984754841367943,
    "winner_party_id": "labour",
-   "winner_party_name": "Labour",
-   "runner_up_party_id": "national",
-   "runner_up_party_name": "National"
+   "runner_up_party_id": "national"
   },
   {
    "id": 15,
@@ -3452,9 +3128,7 @@
    "margin": 1485,
    "margin_pct": 3.226857887874837,
    "winner_party_id": "labour",
-   "winner_party_name": "Labour",
-   "runner_up_party_id": "national",
-   "runner_up_party_name": "National"
+   "runner_up_party_id": "national"
   },
   {
    "id": 58,
@@ -3468,9 +3142,7 @@
    "margin": 1610,
    "margin_pct": 3.2301426479144513,
    "winner_party_id": "green",
-   "winner_party_name": "Green",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 20,
@@ -3484,9 +3156,7 @@
    "margin": 1701,
    "margin_pct": 3.380701580045712,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 13,
@@ -3500,9 +3170,7 @@
    "margin": 2270,
    "margin_pct": 6.228050921861282,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 10,
@@ -3516,9 +3184,7 @@
    "margin": 2592,
    "margin_pct": 6.254373476823589,
    "winner_party_id": "act",
-   "winner_party_name": "ACT",
-   "runner_up_party_id": "national",
-   "runner_up_party_name": "National"
+   "runner_up_party_id": "national"
   },
   {
    "id": 24,
@@ -3532,9 +3198,7 @@
    "margin": 2626,
    "margin_pct": 6.602303012017901,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 71,
@@ -3548,9 +3212,7 @@
    "margin": 2636,
    "margin_pct": 7.8201020529251215,
    "winner_party_id": "te-pati-maori",
-   "winner_party_name": "Te Pāti Māori",
-   "runner_up_party_id": "green",
-   "runner_up_party_name": "Green"
+   "runner_up_party_id": "green"
   },
   {
    "id": 70,
@@ -3564,9 +3226,7 @@
    "margin": 2773,
    "margin_pct": 8.91124108233177,
    "winner_party_id": "labour",
-   "winner_party_name": "Labour",
-   "runner_up_party_id": "green",
-   "runner_up_party_name": "Green"
+   "runner_up_party_id": "green"
   },
   {
    "id": 64,
@@ -3580,9 +3240,7 @@
    "margin": 2823,
    "margin_pct": 7.133471471167939,
    "winner_party_id": "labour",
-   "winner_party_name": "Labour",
-   "runner_up_party_id": "national",
-   "runner_up_party_name": "National"
+   "runner_up_party_id": "national"
   },
   {
    "id": 2,
@@ -3596,9 +3254,7 @@
    "margin": 3020,
    "margin_pct": 5.789322342566855,
    "winner_party_id": "labour",
-   "winner_party_name": "Labour",
-   "runner_up_party_id": "national",
-   "runner_up_party_name": "National"
+   "runner_up_party_id": "national"
   },
   {
    "id": 66,
@@ -3612,9 +3268,7 @@
    "margin": 3117,
    "margin_pct": 9.474452111006414,
    "winner_party_id": "labour",
-   "winner_party_name": "Labour",
-   "runner_up_party_id": "te-pati-maori",
-   "runner_up_party_name": "Te Pāti Māori"
+   "runner_up_party_id": "te-pati-maori"
   },
   {
    "id": 32,
@@ -3628,9 +3282,7 @@
    "margin": 3205,
    "margin_pct": 8.211632077888803,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 4,
@@ -3644,9 +3296,7 @@
    "margin": 3346,
    "margin_pct": 7.997131931166348,
    "winner_party_id": "labour",
-   "winner_party_name": "Labour",
-   "runner_up_party_id": "national",
-   "runner_up_party_name": "National"
+   "runner_up_party_id": "national"
   },
   {
    "id": 56,
@@ -3660,9 +3310,7 @@
    "margin": 3350,
    "margin_pct": 8.496499949274627,
    "winner_party_id": "labour",
-   "winner_party_name": "Labour",
-   "runner_up_party_id": "national",
-   "runner_up_party_name": "National"
+   "runner_up_party_id": "national"
   },
   {
    "id": 36,
@@ -3676,9 +3324,7 @@
    "margin": 3500,
    "margin_pct": 8.650946660734588,
    "winner_party_id": "labour",
-   "winner_party_name": "Labour",
-   "runner_up_party_id": "national",
-   "runner_up_party_name": "National"
+   "runner_up_party_id": "national"
   },
   {
    "id": 1,
@@ -3692,9 +3338,7 @@
    "margin": 4723,
    "margin_pct": 12.117091692749757,
    "winner_party_id": "green",
-   "winner_party_name": "Green",
-   "runner_up_party_id": "national",
-   "runner_up_party_name": "National"
+   "runner_up_party_id": "national"
   },
   {
    "id": 68,
@@ -3708,9 +3352,7 @@
    "margin": 4798,
    "margin_pct": 14.90525007766387,
    "winner_party_id": "te-pati-maori",
-   "winner_party_name": "Te Pāti Māori",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 45,
@@ -3724,9 +3366,7 @@
    "margin": 5189,
    "margin_pct": 12.389570698629482,
    "winner_party_id": "labour",
-   "winner_party_name": "Labour",
-   "runner_up_party_id": "national",
-   "runner_up_party_name": "National"
+   "runner_up_party_id": "national"
   },
   {
    "id": 42,
@@ -3740,9 +3380,7 @@
    "margin": 5531,
    "margin_pct": 15.3506702561683,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 8,
@@ -3756,9 +3394,7 @@
    "margin": 5573,
    "margin_pct": 14.933411934939308,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 59,
@@ -3772,9 +3408,7 @@
    "margin": 5589,
    "margin_pct": 10.387703516467177,
    "winner_party_id": "green",
-   "winner_party_name": "Green",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 47,
@@ -3788,9 +3422,7 @@
    "margin": 5924,
    "margin_pct": 13.663622105360274,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 25,
@@ -3804,9 +3436,7 @@
    "margin": 6018,
    "margin_pct": 14.774624373956595,
    "winner_party_id": "labour",
-   "winner_party_name": "Labour",
-   "runner_up_party_id": "national",
-   "runner_up_party_name": "National"
+   "runner_up_party_id": "national"
   },
   {
    "id": 40,
@@ -3820,9 +3450,7 @@
    "margin": 6393,
    "margin_pct": 14.411307229323054,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 61,
@@ -3836,9 +3464,7 @@
    "margin": 7084,
    "margin_pct": 17.4573055028463,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 60,
@@ -3852,9 +3478,7 @@
    "margin": 7218,
    "margin_pct": 17.199637802030214,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 16,
@@ -3868,9 +3492,7 @@
    "margin": 7220,
    "margin_pct": 17.278514334944717,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 28,
@@ -3884,9 +3506,7 @@
    "margin": 7378,
    "margin_pct": 18.125537403267412,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 14,
@@ -3900,9 +3520,7 @@
    "margin": 7638,
    "margin_pct": 22.958999639293015,
    "winner_party_id": "labour",
-   "winner_party_name": "Labour",
-   "runner_up_party_id": "national",
-   "runner_up_party_name": "National"
+   "runner_up_party_id": "national"
   },
   {
    "id": 30,
@@ -3916,9 +3534,7 @@
    "margin": 8107,
    "margin_pct": 19.311576941400666,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 11,
@@ -3932,9 +3548,7 @@
    "margin": 8555,
    "margin_pct": 24.009317467444994,
    "winner_party_id": "labour",
-   "winner_party_name": "Labour",
-   "runner_up_party_id": "national",
-   "runner_up_party_name": "National"
+   "runner_up_party_id": "national"
   },
   {
    "id": 18,
@@ -3948,9 +3562,7 @@
    "margin": 8629,
    "margin_pct": 21.001265576323988,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 33,
@@ -3964,9 +3576,7 @@
    "margin": 8685,
    "margin_pct": 20.048476454293628,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 57,
@@ -3980,9 +3590,7 @@
    "margin": 9000,
    "margin_pct": 20.156323486596044,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 37,
@@ -3996,9 +3604,7 @@
    "margin": 9022,
    "margin_pct": 26.37780311668567,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 67,
@@ -4012,9 +3618,7 @@
    "margin": 9350,
    "margin_pct": 30.159344558415587,
    "winner_party_id": "te-pati-maori",
-   "winner_party_name": "Te Pāti Māori",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 7,
@@ -4028,9 +3632,7 @@
    "margin": 9524,
    "margin_pct": 23.53115580372585,
    "winner_party_id": "labour",
-   "winner_party_name": "Labour",
-   "runner_up_party_id": "green",
-   "runner_up_party_name": "Green"
+   "runner_up_party_id": "green"
   },
   {
    "id": 51,
@@ -4044,9 +3646,7 @@
    "margin": 9596,
    "margin_pct": 25.068575459129026,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 52,
@@ -4060,9 +3660,7 @@
    "margin": 10050,
    "margin_pct": 27.288278258980693,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 5,
@@ -4076,9 +3674,7 @@
    "margin": 10336,
    "margin_pct": 23.9853340449725,
    "winner_party_id": "labour",
-   "winner_party_name": "Labour",
-   "runner_up_party_id": "national",
-   "runner_up_party_name": "National"
+   "runner_up_party_id": "national"
   },
   {
    "id": 17,
@@ -4092,9 +3688,7 @@
    "margin": 10365,
    "margin_pct": 28.422957742616614,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 38,
@@ -4108,9 +3702,7 @@
    "margin": 11535,
    "margin_pct": 27.773096092263984,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 50,
@@ -4124,9 +3716,7 @@
    "margin": 11735,
    "margin_pct": 28.66389838788471,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 54,
@@ -4140,9 +3730,7 @@
    "margin": 12391,
    "margin_pct": 25.21417088903811,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 44,
@@ -4156,9 +3744,7 @@
    "margin": 12421,
    "margin_pct": 31.828315182575274,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 31,
@@ -4172,9 +3758,7 @@
    "margin": 12571,
    "margin_pct": 31.06865701151698,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 34,
@@ -4188,9 +3772,7 @@
    "margin": 13262,
    "margin_pct": 52.09978393242978,
    "winner_party_id": "labour",
-   "winner_party_name": "Labour",
-   "runner_up_party_id": "national",
-   "runner_up_party_name": "National"
+   "runner_up_party_id": "national"
   },
   {
    "id": 48,
@@ -4204,9 +3786,7 @@
    "margin": 13386,
    "margin_pct": 31.841861128951688,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 21,
@@ -4220,9 +3800,7 @@
    "margin": 13410,
    "margin_pct": 32.538276757333854,
    "winner_party_id": "labour",
-   "winner_party_name": "Labour",
-   "runner_up_party_id": "national",
-   "runner_up_party_name": "National"
+   "runner_up_party_id": "national"
   },
   {
    "id": 65,
@@ -4236,9 +3814,7 @@
    "margin": 13425,
    "margin_pct": 41.29244586614173,
    "winner_party_id": "te-pati-maori",
-   "winner_party_name": "Te Pāti Māori",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 53,
@@ -4252,9 +3828,7 @@
    "margin": 13501,
    "margin_pct": 31.684306869118302,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 19,
@@ -4268,9 +3842,7 @@
    "margin": 13903,
    "margin_pct": 31.681250569683712,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 3,
@@ -4284,9 +3856,7 @@
    "margin": 13984,
    "margin_pct": 38.15448418869881,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 49,
@@ -4300,9 +3870,7 @@
    "margin": 14309,
    "margin_pct": 33.28603331162185,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 35,
@@ -4316,9 +3884,7 @@
    "margin": 14765,
    "margin_pct": 39.646098490951076,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 39,
@@ -4332,9 +3898,7 @@
    "margin": 14909,
    "margin_pct": 37.75290572535514,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 22,
@@ -4348,9 +3912,7 @@
    "margin": 15010,
    "margin_pct": 51.98628476431268,
    "winner_party_id": "labour",
-   "winner_party_name": "Labour",
-   "runner_up_party_id": "national",
-   "runner_up_party_name": "National"
+   "runner_up_party_id": "national"
   },
   {
    "id": 23,
@@ -4364,9 +3926,7 @@
    "margin": 15143,
    "margin_pct": 54.48690270581462,
    "winner_party_id": "labour",
-   "winner_party_name": "Labour",
-   "runner_up_party_id": "national",
-   "runner_up_party_name": "National"
+   "runner_up_party_id": "national"
   },
   {
    "id": 9,
@@ -4380,9 +3940,7 @@
    "margin": 15321,
    "margin_pct": 42.786528150134046,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 43,
@@ -4396,9 +3954,7 @@
    "margin": 15330,
    "margin_pct": 34.450212364322795,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 26,
@@ -4412,9 +3968,7 @@
    "margin": 15393,
    "margin_pct": 36.86416323402625,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 6,
@@ -4428,9 +3982,7 @@
    "margin": 16213,
    "margin_pct": 35.882170679886684,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   },
   {
    "id": 41,
@@ -4444,9 +3996,7 @@
    "margin": 16582,
    "margin_pct": 37.993767757309136,
    "winner_party_id": "labour",
-   "winner_party_name": "Labour",
-   "runner_up_party_id": "national",
-   "runner_up_party_name": "National"
+   "runner_up_party_id": "national"
   },
   {
    "id": 62,
@@ -4460,9 +4010,7 @@
    "margin": 16709,
    "margin_pct": 39.81841145771275,
    "winner_party_id": "national",
-   "winner_party_name": "National",
-   "runner_up_party_id": "labour",
-   "runner_up_party_name": "Labour"
+   "runner_up_party_id": "labour"
   }
  ]
 }

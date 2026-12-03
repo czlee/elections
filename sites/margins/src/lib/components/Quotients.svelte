@@ -12,7 +12,7 @@
 
 	/** A quotient is a party's nth seat; the divisor is 2n − 1. */
 	const seatOf = (/** @type {number} */ divisor) => (divisor + 1) / 2;
-	const keyOf = (/** @type {string} */ party, /** @type {number} */ seat) => `${party}|${seat}`;
+	const keyOf = (/** @type {string} */ id, /** @type {number} */ seat) => `${id}|${seat}`;
 	/** Whether the ranking's row is the one that last got in, or first missed out. */
 	const isPick = (/** @type {any} */ r) => r.rank === first || r.rank === first + 1;
 	/** Whether a party's last-in or next-out quotient is the last one in or first one out of the whole House. */
@@ -20,14 +20,14 @@
 		const q = p[which];
 		if (!q) return false;
 		const r = data.ladder.find((/** @type {any} */ r) => r.rank === first + (which === 'last' ? 0 : 1));
-		return !!r && r.party === p.party && r.seat === seatOf(q.divisor);
+		return !!r && r.id === p.id && r.seat === seatOf(q.divisor);
 	};
 
 	/** Every party's last-in and next-out quotients: the other rows of the ranking are faded. */
 	const relevant = $derived(
 		new Set(
 			parties.flatMap((/** @type {any} */ p) =>
-				['last', 'next'].filter((w) => p[w]).map((w) => keyOf(p.party, seatOf(p[w].divisor)))
+				['last', 'next'].filter((w) => p[w]).map((w) => keyOf(p.id, seatOf(p[w].divisor)))
 			)
 		)
 	);
@@ -38,24 +38,24 @@
 	/**
 	 * The "Last in" or "Next out" cell under the pointer (or last clicked or tapped), for the working underneath: the
 	 * last seat in is what a party loses, and the next seat out is what it gains.
-	 * @typedef {{ party: string, which: 'last' | 'next' }} Pick
+	 * @typedef {{ id: string, which: 'last' | 'next' }} Pick
 	 */
 	/** @type {Pick | null} */
 	let hoveredCell = $state(/** @type {Pick | null} */ (null));
 	/** @type {Pick | null} */
 	let pinnedCell = $state(/** @type {Pick | null} */ (null));
 	const shownCell = $derived(hoveredCell ?? pinnedCell);
-	const shownParty = $derived(shownCell && parties.find((/** @type {any} */ p) => p.party === shownCell.party));
+	const shownParty = $derived(shownCell && parties.find((/** @type {any} */ p) => p.id === shownCell.id));
 	const shownWorking = $derived(shownParty && shownCell ? workings(data, shownParty, shownCell.which === 'last' ? 'lose' : 'gain') : null);
 	/** The left-table cell a ranking row is a party's last-in or next-out quotient for, if it is one. */
 	const cellOf = (/** @type {any} */ r) => {
-		const p = parties.find((/** @type {any} */ p) => p.party === r.party);
+		const p = parties.find((/** @type {any} */ p) => p.id === r.id);
 		/** @type {Pick | null} */
 		let c = null;
-		for (const which of /** @type {const} */ (['last', 'next'])) if (p?.[which] && seatOf(p[which].divisor) === r.seat) c = { party: r.party, which };
+		for (const which of /** @type {const} */ (['last', 'next'])) if (p?.[which] && seatOf(p[which].divisor) === r.seat) c = { id: r.id, which };
 		return c;
 	};
-	const same = (/** @type {Pick | null} */ a, /** @type {Pick} */ b) => a?.party === b.party && a?.which === b.which;
+	const same = (/** @type {Pick | null} */ a, /** @type {Pick} */ b) => a?.id === b.id && a?.which === b.which;
 	const toggle = (/** @type {Pick} */ c) => (pinnedCell = same(pinnedCell, c) ? null : c);
 
 	const ordinal = (/** @type {number} */ n) => {
@@ -85,7 +85,7 @@
 				</tr>
 			</thead>
 			<tbody onmouseleave={() => (hoveredCell = null)} role="presentation">
-				{#each parties as p (p.party)}
+				{#each parties as p (p.id)}
 					<tr>
 						<td><span class="swatch" style:background={colour(p.id)}></span>{p.name}</td>
 						<td class="num">{fmtVotes(p.votes)}</td>
@@ -93,8 +93,8 @@
 						{#each ['last', 'next'] as which (which)}
 							{@const q = p[which]}
 							{#if q}
-								{@const k = keyOf(p.party, seatOf(q.divisor))}
-								{@const cell = { party: p.party, which: /** @type {'last' | 'next'} */ (which) }}
+								{@const k = keyOf(p.id, seatOf(q.divisor))}
+								{@const cell = { id: p.id, which: /** @type {'last' | 'next'} */ (which) }}
 								{@const on = same(shownCell, cell)}
 								{@const enter = () => { hovered = k; hoveredCell = cell; }}
 								{@const leave = () => { hovered = ''; }}
@@ -116,7 +116,7 @@
 	</div>
 	{#snippet working(/** @type {any} */ w, /** @type {any} */ p)}
 		{@const gain = w.direction === 'gain'}
-		{@const barRank = data.ladder.find((/** @type {any} */ r) => r.party === w.bar.party && r.seat === w.bar.seat)?.rank}
+		{@const barRank = data.ladder.find((/** @type {any} */ r) => r.id === w.bar.id && r.seat === w.bar.seat)?.rank}
 		{@const expected = gain ? first : first + 1}
 		<h4>Votes to {gain ? 'gain' : 'lose'} for {p.name} to {gain ? 'gain' : 'lose'} a seat: {fmtVotes(w.change)}</h4>
 		<ul>
@@ -159,7 +159,7 @@
 			</thead>
 			<tbody onmouseleave={() => { hovered = ''; hoveredCell = null; }} role="presentation">
 				{#each data.ladder as r (r.rank)}
-					{@const k = keyOf(r.party, r.seat)}
+					{@const k = keyOf(r.id, r.seat)}
 					{@const cell = cellOf(r)}
 					<tr class:faded={!relevant.has(k)} class:pick={isPick(r)} class:linked={hovered === k} class:cut={r.rank === lastAllocated}
 						class:clickable={!!cell} onmouseenter={() => { hovered = k; hoveredCell = cell; }} onclick={() => cell && toggle(cell)}>
