@@ -1,6 +1,7 @@
 <script>
 	import Result from '#lib/components/Result.svelte';
 	import GallagherWorking from '#lib/components/GallagherWorking.svelte';
+	import VoterWarning from '#lib/components/VoterWarning.svelte';
 	import { data } from '#lib/site.js';
 
 	const result = data.fixes.weighted.result;
@@ -17,13 +18,7 @@
 	votes in the House match its share of 120 seats.
 </p>
 
-<div class="assumptions">
-	<h2>Assumptions</h2>
-	<ul>
-		<li>Everyone votes as they did. (Under different rules, some tactical voting would probably change.)</li>
-		<li>The Gallagher indices count votes in the House, not MPs.</li>
-	</ul>
-</div>
+<VoterWarning />
 
 <Result {result} weighted />
 

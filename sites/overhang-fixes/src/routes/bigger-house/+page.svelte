@@ -1,6 +1,7 @@
 <script>
 	import Result from '#lib/components/Result.svelte';
 	import GallagherWorking from '#lib/components/GallagherWorking.svelte';
+	import VoterWarning from '#lib/components/VoterWarning.svelte';
 	import { data, name, listJoin } from '#lib/site.js';
 	import { outcome, actualInputs } from '#lib/seats.js';
 	import { resolve } from '$app/paths';
@@ -20,17 +21,11 @@
 
 <h1>A bigger House</h1>
 <p>
-	<strong>How it works:</strong> Make the House bigger by adding more list seats. This makes overhangs less likely, but
-	not impossible.
+	<strong>How it works:</strong> Make the House bigger by adding more list seats, keeping the same
+	{data.electorates.length} electorates. This makes overhangs less likely, but not impossible.
 </p>
 
-<div class="assumptions">
-	<h2>Assumptions</h2>
-	<ul>
-		<li>Everyone votes as they did. (Under different rules, some tactical voting would probably change.)</li>
-		<li>The same {data.electorates.length} electorates: the extra seats are all list seats.</li>
-	</ul>
-</div>
+<VoterWarning narrowed />
 
 <div class="control">
 	<label for="size">House before overhang: <strong>{size} seats</strong></label>

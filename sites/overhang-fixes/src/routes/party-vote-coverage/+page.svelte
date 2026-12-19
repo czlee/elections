@@ -1,6 +1,7 @@
 <script>
 	import Result from '#lib/components/Result.svelte';
 	import GallagherWorking from '#lib/components/GallagherWorking.svelte';
+	import VoterWarning from '#lib/components/VoterWarning.svelte';
 	import { colour } from '$common/parties.js';
 	import { pct, candidateName } from '$common/format.js';
 	import { data, name } from '#lib/site.js';
@@ -21,12 +22,7 @@
 	(<i>Zweitstimmendeckung</i>) in 2023.
 </p>
 
-<div class="assumptions">
-	<h2>Assumptions</h2>
-	<ul>
-		<li>Everyone votes as they did. (Under different rules, some tactical voting would probably change.)</li>
-	</ul>
-</div>
+<VoterWarning />
 
 <Result {result} />
 

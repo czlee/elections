@@ -33,8 +33,8 @@
 	<div class="formula">{@html f.gallagher}</div>
 	<p class="small">
 		where {@html f.V_i} and {@html f.S_i} are party {@html f.i}’s percentages of the vote and of the
-		{weighted ? 'votes in the House' : 'seats'}. Every party that stood counts, with {@html f.S_i_zero} if it won no
-		seats.
+		{weighted ? 'votes in the House' : 'seats'}.{#if weighted} (Here, the index counts votes in the House, not MPs.){/if}
+		Every party that stood counts, with {@html f.S_i_zero} if it won no seats.
 	</p>
 	<p class="small">
 		For the bloc Gallagher index, {@html f.i} runs over the left, right and unaligned blocs, and “other” for everyone else.
