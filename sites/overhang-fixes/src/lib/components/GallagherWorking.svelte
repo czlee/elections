@@ -15,13 +15,20 @@
 </script>
 
 <details class="working">
-	<summary>How the Gallagher indices are worked out</summary>
-	<p>
-		For each party, take the difference between its share of the {weighted ? 'votes in the House' : 'seats'} and
-		its share of the vote, in percentage points. Square each difference, add them up, halve the total and take the
-		square root. Parties that won no seats count too: their whole vote share is the difference. The bloc index does
-		the same with the parties grouped into blocs. Parties in no bloc, and candidates with no party list, are grouped
-		as “other”.
+	<summary>The Gallagher indices, worked out</summary>
+	<math display="block" class="formula">
+		<mi>G</mi><mo>=</mo>
+		<msqrt>
+			<mfrac><mn>1</mn><mn>2</mn></mfrac>
+			<munder><mo>∑</mo><mi>i</mi></munder>
+			<msup><mrow><mo>(</mo><msub><mi>V</mi><mi>i</mi></msub><mo>−</mo><msub><mi>S</mi><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup>
+		</msqrt>
+	</math>
+	<p class="small">
+		<math><msub><mi>V</mi><mi>i</mi></msub></math> and <math><msub><mi>S</mi><mi>i</mi></msub></math> are party
+		<math><mi>i</mi></math>’s percentages of the vote and of the {weighted ? 'votes in the House' : 'seats'}. Every party
+		that stood counts, with <math><msub><mi>S</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></math> if it won no seats. For the
+		bloc index, <math><mi>i</mi></math> runs over the left, right and unaligned blocs, and “other” for everyone else.
 	</p>
 	<div class="tables">
 		{#each tables as t (t.title)}
@@ -55,10 +62,15 @@
 </details>
 
 <style>
-	.working { margin: 1.2em 0; }
+	.working {
+		margin: 1.5em 0; padding: 0.6em 1em; background: var(--surface-2); border: 1px solid var(--border);
+		border-radius: 6px;
+	}
 	summary { cursor: pointer; font-weight: 600; }
+	.formula { margin: 0.8em 0; font-size: 1.15rem; }
 	.tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 0 2em; }
 	caption { text-align: left; font-weight: 600; padding: 0.4em 0; }
+	tbody tr:hover { background: var(--surface); }
 	tfoot td { font-weight: 400; }
 	tfoot tr:first-child td { border-top: 1px solid var(--border); }
 </style>

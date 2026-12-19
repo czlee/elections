@@ -8,7 +8,6 @@
 	const [MIN, MAX] = data.slider;
 	const PRESETS = Object.keys(data.fixes.enlarge.presets).map(Number);
 	const inputs = actualInputs(data);
-	const actual = data.fixes.actual.result;
 	let size = $state(PRESETS[0]);
 	const result = $derived(outcome({ ...inputs, blocs: data.blocs, totalSeats: size }));
 	const balancing = data.fixes.balancing;
@@ -44,12 +43,6 @@
 	</span>
 </div>
 
-{#if result.house === actual.house && size < actual.house}
-	<p class="note small">
-		With {size} seats, nothing changes: the overhang already makes the House {actual.house}.
-	</p>
-{/if}
-
 <Result {result}>
 	{#if result.overhang}
 		<p class="small muted">
@@ -72,5 +65,4 @@
 		background: var(--surface); color: var(--text-2); border: 1px solid var(--border);
 	}
 	.presets button[aria-pressed='true'] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
-	.note { margin: 0.3em 0; }
 </style>

@@ -163,18 +163,31 @@
 	{/if}
 {/if}
 
-<details class="picker">
-	<summary>Choose electorates from a list</summary>
-	<p class="small muted">Ticked electorates follow the electorate vote.</p>
+<h3>Which vote each electorate follows</h3>
+<p class="small muted">
+	<span class="key">p</span> party vote, <span class="key">e</span> electorate vote. The switches and the map are the same
+	choice: changing either changes both.
+</p>
+<div class="picker">
 	{#each [{ label: 'General electorates', es: general }, { label: 'Māori electorates', es: maori }] as g (g.label)}
-		<h3>{g.label}</h3>
-		<div class="checks">
+		<h4>{g.label}</h4>
+		<div class="switches">
 			{#each g.es as e (e.id)}
-				<label><input type="checkbox" checked={mode.has(e.id)} onchange={() => toggle(e.id)} /> {e.name}</label>
+				{@const on = mode.has(e.id)}
+				{@const winner = 'winners' in sv ? sv.winners[e.id].party : e.winner}
+				<div class="row" class:flips={'winners' in sv && winner !== e.winner}>
+					<span class="swatch" style:background={colour(winner)}></span>
+					<span class="ename">{e.name}</span>
+					<span class="side" class:active={!on} aria-hidden="true">p</span>
+					<button type="button" class="switch" role="switch" aria-checked={on}
+						aria-label="{e.name}: follows the {on ? 'electorate' : 'party'} vote"
+						onclick={() => toggle(e.id)}><span class="thumb"></span></button>
+					<span class="side" class:active={on} aria-hidden="true">e</span>
+				</div>
 			{/each}
 		</div>
 	{/each}
-</details>
+</div>
 
 {#if result}
 	<GallagherWorking {result} />
@@ -187,7 +200,25 @@
 		background: var(--surface); color: var(--text-2); border: 1px solid var(--border);
 	}
 	.presets button[aria-pressed='true'] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
-	.picker { margin: 1.2em 0; }
-	.picker summary { cursor: pointer; font-weight: 600; }
-	.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(13em, 1fr)); gap: 0.1em 1em; font-size: 0.9rem; }
+	.picker h4 { font-size: 0.9rem; margin: 0.9em 0 0.3em; color: var(--text-2); }
+	.switches { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5em, 1fr)); gap: 0.15em 1.5em; font-size: 0.88rem; }
+	.row { display: flex; align-items: center; gap: 0.35em; padding: 0.1em 0.3em; border-radius: 4px; }
+	.row:hover { background: var(--surface-2); }
+	.row .swatch { flex: none; margin-right: 0.1em; }
+	.row.flips .ename { font-weight: 600; }
+	.ename { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.side, .key { font-size: 0.8rem; color: var(--text-3); width: 0.8em; text-align: center; }
+	.side.active { color: var(--text); font-weight: 700; }
+	.key { display: inline-block; font-weight: 700; color: var(--text); }
+	.switch {
+		position: relative; flex: none; width: 2.1em; height: 1.2em; padding: 0; border: 0; border-radius: 1em;
+		background: var(--text-3); cursor: pointer; transition: background 0.15s;
+	}
+	.switch[aria-checked='true'] { background: var(--accent); }
+	.switch .thumb {
+		position: absolute; top: 0.15em; left: 0.15em; width: 0.9em; height: 0.9em; border-radius: 50%;
+		background: var(--surface); transition: transform 0.15s;
+	}
+	.switch[aria-checked='true'] .thumb { transform: translateX(0.9em); }
+	.switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>
