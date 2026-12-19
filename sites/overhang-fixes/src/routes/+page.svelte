@@ -1,6 +1,7 @@
 <script>
 	import Term from '$common/Term.svelte';
 	import Parliament from '$common/Parliament.svelte';
+	import WeightedParliament from '#lib/components/WeightedParliament.svelte';
 	import { pct } from '$common/format.js';
 	import { resolve } from '$app/paths';
 	import { data, name, listJoin, chart, PRESET_TEXT } from '#lib/site.js';
@@ -53,8 +54,12 @@
 			<span class="card-title">{row.label}{#if row.warn}<span class="warn-mark" aria-label="warning">⚠</span>{/if}</span>
 			{#if row.sub}<span class="card-sub small muted">{row.sub}</span>{/if}
 		</span>
-		<Parliament seats={c.seats} names={c.names} majority={row.r.majority} mark={row.r.overhang_by_party}
-			weights={row.weighted ? weightsOf(row.r) : undefined} compact />
+		{#if row.weighted}
+			<WeightedParliament seats={c.seats} names={c.names} majority={row.r.majority} mark={row.r.overhang_by_party}
+				weights={weightsOf(row.r)} compact />
+		{:else}
+			<Parliament seats={c.seats} names={c.names} majority={row.r.majority} mark={row.r.overhang_by_party} compact />
+		{/if}
 		<span class="card-lines small">
 			<span>{overhangLine(row.r, row.weighted)}</span>
 			{#if row.warn}<span class="warn-line">Unrealistic: read the warning</span>{/if}

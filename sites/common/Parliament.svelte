@@ -16,8 +16,6 @@
 	 *   highlightLabel?: string,
 	 *   majority: number,
 	 *   overhang?: number,
-	 *   weights?: Record<string, number>,
-	 *   weightLabel?: string,
 	 *   compact?: boolean,
 	 *   svgBlocs?: boolean
 	 * }}
@@ -27,24 +25,15 @@
 	 * House sizes.
 	 * mark: how many of each party's electorate seats to mark, nearest the top centre (e.g. its
 	 * overhang), with or without compare.
-	 * weights: each party's vote per MP, if MPs' votes are weighted. Every seat is then a square:
-	 * electorate seats filled, from the bottom up to their party's weight inside a thin grey outline (so
-	 * a 0.2 vote is a fifth full, like a gauge); list seats thick rings filled with a tint of the
-	 * party colour (so no square looks empty). Every seat with a weight
-	 * below 1 is an electorate seat (a party only overhangs if it has no list seats), so the two
-	 * never clash. weightLabel: the legend's word for a part-filled seat.
 	 * compact: a thumbnail: only the seats, the majority line and the House size, large, inside
 	 * the arch; no bloc totals, party list or legend.
 	 * svgBlocs: draw the bloc totals as plain SVG text, for the social cards, which keep
 	 * only the <svg>; on the page they're HTML laid over it, so the names can be tooltips.
 	 */
 	let {
-		seats, names, compare = {}, mark = {}, highlightLabel = '', majority, overhang = 0, weights, weightLabel = 'less than a full vote',
+		seats, names, compare = {}, mark = {}, highlightLabel = '', majority, overhang = 0,
 		compact = false, svgBlocs = false
 	} = $props();
-	const S = 12.4; // a square seat's side (its area is close to a round seat's)
-	const weightOf = (/** @type {string} */ p) => weights?.[p] ?? 1;
-	const fraction = (/** @type {number} */ w) => (w === 1 ? 'a full vote' : `${+w.toFixed(2)} of a vote`);
 
 	const placed = $derived(placeSeats(seats, { compare, mark }));
 	const order = $derived(placed.order);
@@ -94,27 +83,6 @@
 			{/if}
 			{/if}
 			{#each dots as d, i (i)}
-				{#if weights}
-					{@const w = weightOf(d.party)}
-					{#if d.marked}
-						<rect class="halo" x={d.x - S / 2 - 2.2} y={d.y - S / 2 - 2.2} width={S + 4.4} height={S + 4.4} />
-					{/if}
-					{#if d.electorate}
-						<rect x={d.x - S / 2} y={d.y + S / 2 - S * w} width={S} height={S * w} fill={colour(d.party)}>
-							<title>{names[d.party]}: electorate seat, {fraction(w)}</title>
-						</rect>
-						{#if w < 1}
-							<rect class="whole" x={d.x - S / 2 + 0.3} y={d.y - S / 2 + 0.3} width={S - 0.6} height={S - 0.6} />
-						{/if}
-					{:else}
-						<rect x={d.x - S / 2 + 1.6} y={d.y - S / 2 + 1.6} width={S - 3.2} height={S - 3.2} fill="var(--surface)"
-							stroke={colour(d.party)} stroke-width="3.2" />
-						<rect x={d.x - S / 2 + 3.2} y={d.y - S / 2 + 3.2} width={S - 6.4} height={S - 6.4} fill={colour(d.party)}
-							fill-opacity="0.35">
-							<title>{names[d.party]}: list seat, {fraction(w)}</title>
-						</rect>
-					{/if}
-				{:else}
 				{#if d.marked}
 					<circle class="halo" cx={d.x} cy={d.y} r={R + 2.2} />
 				{/if}
@@ -126,7 +94,6 @@
 					<circle cx={d.x} cy={d.y} r={R - 1.6} fill="var(--surface)" stroke={colour(d.party)} stroke-width="3.2">
 						<title>{names[d.party]}: list seat</title>
 					</circle>
-				{/if}
 				{/if}
 			{/each}
 		</svg>
@@ -154,12 +121,10 @@
 		{/each}
 	</div>
 	<ul class="legend small muted">
-		<li><span class="key filled" class:square={weights}></span>electorate</li>
-		<li><span class="key ring" class:square={weights}></span>list</li>{#if weights && dots.some((d) => weightOf(d.party) < 1)}
-			<li><span class="key whole-key"><span></span></span>{weightLabel} (filled to its share)</li>
-		{/if}
+		<li><span class="key filled"></span>electorate</li>
+		<li><span class="key ring"></span>list</li>
 		{#if highlightLabel && dots.some((d) => d.marked)}
-			<li><span class="key halo-key" class:square={weights}></span>{highlightLabel}</li>
+			<li><span class="key halo-key"></span>{highlightLabel}</li>
 		{/if}
 	</ul>
 	{/if}
@@ -190,9 +155,4 @@
 	.key.filled { background: var(--text-2); }
 	.key.ring { border: 2.5px solid var(--text-2); }
 	.key.halo-key { width: 1em; height: 1em; border: 1.25px solid var(--text); vertical-align: -0.15em; }
-	.key.square { border-radius: 0; }
-	.key.ring.square { background: color-mix(in srgb, var(--text-2) 35%, transparent); }
-	.whole { fill: none; stroke: var(--text-3); stroke-width: 0.6; }
-	.key.whole-key { border-radius: 0; border: 1px solid var(--text-3); position: relative; }
-	.key.whole-key span { position: absolute; left: 0; right: 0; bottom: 0; height: 40%; background: var(--text-2); }
 </style>

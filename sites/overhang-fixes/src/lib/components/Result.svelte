@@ -2,6 +2,7 @@
 	// A fix's result: the horseshoe, the key figures (compared with the actual result) and the
 	// seats table.
 	import Parliament from '$common/Parliament.svelte';
+	import WeightedParliament from '#lib/components/WeightedParliament.svelte';
 	import Term from '$common/Term.svelte';
 	import { colour } from '$common/parties.js';
 	import { pct } from '$common/format.js';
@@ -51,8 +52,13 @@
 
 <div class="result">
 	<div class="chamber">
-		<Parliament seats={c.seats} names={c.names} majority={result.majority} overhang={result.overhang}
-			mark={result.overhang_by_party} highlightLabel="overhang" weights={weighted ? weights : undefined} />
+		{#if weighted}
+			<WeightedParliament seats={c.seats} names={c.names} majority={result.majority} overhang={result.overhang}
+				mark={result.overhang_by_party} highlightLabel="overhang" {weights} />
+		{:else}
+			<Parliament seats={c.seats} names={c.names} majority={result.majority} overhang={result.overhang}
+				mark={result.overhang_by_party} highlightLabel="overhang" />
+		{/if}
 	</div>
 	<div class="figures">
 		<table class="figures-table">
