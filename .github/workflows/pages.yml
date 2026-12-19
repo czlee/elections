@@ -44,7 +44,10 @@ jobs:
             sites/margins/package-lock.json
       # Fails if the horseshoe chart's lane table is out of date with its constants; fix with --write.
       - name: Check the horseshoe lane table
-        run: python3 scripts/horseshoe_lanes.py sites/common/Parliament.svelte
+        run: python3 scripts/horseshoe_lanes.py sites/common/horseshoe.js
+      # Fails if the horseshoe's seat positions change; see the test file for updating the snapshot.
+      - name: Check the horseshoe geometry
+        run: node --test sites/common/tests/
       - run: npm ci
         working-directory: sites/2026-projection
       - run: npm run build

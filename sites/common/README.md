@@ -14,7 +14,7 @@ the defaults. Code here doesn't import from a site's `#lib/`.
 
 | File | What it is | Per-site part |
 |---|---|---|
-| `Parliament.svelte` | The horseshoe chart | Props (seats, names, majority, ...) |
+| `Parliament.svelte`, `horseshoe.js` | The horseshoe chart, and its geometry (where each seat goes) as a plain module, snapshot-tested by `tests/horseshoe.test.js` | Props (seats, names, majority, ...) |
 | `Term.svelte` | A term with a hover/tap tooltip | — |
 | `parties.js`, `parties.css` | Party order and colours (light and dark); `party(id)` and `shortName(id)` for display names | — |
 | `grammar.js` | Party names in running text: `prose(p)` ("the Greens", or the short name), `possessive`, `verb(p, 'gains', 'gain')`, `it`, `its` and `adjective`, each taking a record from `party(id)` | — |
@@ -27,7 +27,10 @@ the defaults. Code here doesn't import from a site's `#lib/`.
 A change here changes every site (and, since the card-image URLs hash `COMMON_SOURCE`, which includes
 `data/parties.json`, gives every
 site's social cards new URLs, so platforms fetch them afresh once). CI checks the horseshoe's
-generated lane table with `python3 scripts/horseshoe_lanes.py sites/common/Parliament.svelte`.
+generated lane table with `python3 scripts/horseshoe_lanes.py sites/common/horseshoe.js`, and runs
+`node --test sites/common/tests/`, which fails if any seat in the horseshoe moves (for every House size
+from 56 to 250, and real seat sets); after a deliberate change, rerun it with `UPDATE_SNAPSHOTS=1` and
+check the snapshot's diff shows only the cases you meant to change.
 
 ## What stays per site
 
