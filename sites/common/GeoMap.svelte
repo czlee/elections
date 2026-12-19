@@ -11,7 +11,9 @@
 	// preliminary leader's colour, and `flips` ones are hatched.
 	//
 	// With `onselect`, an electorate is a button that calls it (instead of a link
-	// to `href`), and `selected(e)` outlines the ones the page has chosen.
+	// to `href`), and `selected(e)` outlines the ones the page has chosen. A
+	// `caption` snippet, if given, is the hover caption instead of `describe`'s
+	// plain text, so a page can format it.
 	import { geoIdentity, geoPath } from 'd3-geo';
 	import { feature } from 'topojson-client';
 	import topo from './data/electorates-2025.topo.json';
@@ -31,12 +33,13 @@
 	 *   onselect?: (e: any) => void,
 	 *   selected?: (e: any) => boolean,
 	 *   selectedLabel?: string,
-	 *   hint?: string
+	 *   hint?: string,
+	 *   caption?: import('svelte').Snippet<[any, Leader, string]>
 	 * }}
 	 */
 	let {
 		electorates, names, leader: siteLeader, describe, href, flipLabel, ariaLabel, maori: showMaori = false,
-		onselect, selected, selectedLabel = '', hint = 'Hover over or tap an electorate.'
+		onselect, selected, selectedLabel = '', hint = 'Hover over or tap an electorate.', caption
 	} = $props();
 
 	const t = /** @type {any} */ (topo);
@@ -90,7 +93,7 @@
 		if (!e || !l) return null;
 		const party = l.party ? names[l.party] ?? l.party : 'independent';
 		if (e.omitted) return { name: e.name, text: ` not projected (preliminary leader ${party})` };
-		return { name: e.name, text: ` ${describe(e, l, party)}` };
+		return { name: e.name, text: ` ${describe(e, l, party)}`, e, l, party };
 	});
 	const parties = $derived(
 		[...new Set(electorates.map((e) => leader(e)?.party))]
@@ -137,11 +140,17 @@
 		{#each features.filter(isSelected) as f (f.properties.name)}<path d={path(f)} class="selected-outline" />{/each}
 	{/if}
 	{@const h = hovered && features.find((/** @type {any} */ f) => f.properties.name === hovered)}
-	{#if h}<path d={path(h)} class="hover-outline" />{/if}
+	{#if h}
+		<!-- A selected electorate's outline goes back on top of a wider hover outline, so the
+		     selection stays visible (and a click visibly changes it) while it's hovered. -->
+		{@const under = isSelected(h)}
+		<path d={path(h)} class="hover-outline" class:under />
+		{#if under}<path d={path(h)} class="selected-outline" />{/if}
+	{/if}
 {/snippet}
 
 <figure>
-	<p class="caption" class:idle={!hoveredInfo} aria-live="polite">{#if hoveredInfo}<span><strong>{hoveredInfo.name}:</strong>{hoveredInfo.text}</span>{:else}{hint}{/if}</p>
+	<p class="caption" class:idle={!hoveredInfo} aria-live="polite">{#if hoveredInfo}<span><strong>{hoveredInfo.name}:</strong>{#if caption && hoveredInfo.e && hoveredInfo.l}{' '}{@render caption(hoveredInfo.e, hoveredInfo.l, hoveredInfo.party)}{:else}{hoveredInfo.text}{/if}</span>{:else}{hint}{/if}</p>
 	<div class="maps" class:with-maori={showMaori}>
 		<div class="main">
 			<svg viewBox="0 0 {MAIN_W} {MAIN_H}" role="img" aria-label={ariaLabel}>
@@ -210,6 +219,7 @@
 	path { stroke: var(--surface); stroke-width: 0.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 	path.hover-outline { fill: none; stroke: var(--highlight); stroke-width: 2; pointer-events: none; }
 	path.selected-outline { fill: none; stroke: var(--text); stroke-width: 1.4; pointer-events: none; }
+	path.hover-outline.under { stroke-width: 4.2; }
 	a[role='button'] { cursor: pointer; }
 	a[role='button']:focus-visible { outline: none; }
 	path.omitted { opacity: 0.45; }
@@ -224,6 +234,8 @@
 		display: flex; align-items: center;
 	}
 	.caption.idle { color: var(--text-2); }
+	/* The caption's text fills the box, so a page's caption snippet can put something at its right-hand end. */
+	.caption > span { flex: 1; min-width: 0; }
 	.caption strong { color: var(--text-2); }
 	.legend { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.15em 0.9em; }
 	.flip-key, .omit-key {

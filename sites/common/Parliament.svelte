@@ -11,6 +11,7 @@
 	 *   seats: Record<string, {total: number, electorate: number}>,
 	 *   names: Record<string, string>,
 	 *   compare?: Record<string, {total: number, electorate: number}>,
+	 *   mark?: Record<string, number>,
 	 *   highlightLabel?: string,
 	 *   majority: number,
 	 *   overhang?: number,
@@ -20,10 +21,12 @@
 	 * there has n of its seats marked (electorate seats first if it has more
 	 * electorates here, then list seats), so this works whatever the two
 	 * House sizes.
+	 * mark: how many of each party's electorate seats to mark, nearest the top centre (e.g. its
+	 * overhang), with or without compare.
 	 * svgBlocs: draw the bloc totals as plain SVG text, for the social cards, which keep
 	 * only the <svg>; on the page they're HTML laid over it, so the names can be tooltips.
 	 */
-	let { seats, names, compare = {}, highlightLabel = '', majority, overhang = 0, svgBlocs = false } = $props();
+	let { seats, names, compare = {}, mark = {}, highlightLabel = '', majority, overhang = 0, svgBlocs = false } = $props();
 
 	// Left to right round the horseshoe. Sides are blocs, not a claim about who
 	// governs; Opportunity has no declared side, so it sits at the top.
@@ -144,6 +147,11 @@
 				};
 				const leftOver = pick(true, extraElectorates);
 				pick(true, pick(false, extra - extraElectorates + leftOver));
+			}
+			let own = mark[p] ?? 0;
+			for (const d of leftHalf ? block.toReversed() : block) {
+				if (own <= 0) break;
+				if (d.electorate && !d.marked) { d.marked = true; own--; }
 			}
 			out.push(...block);
 		}
