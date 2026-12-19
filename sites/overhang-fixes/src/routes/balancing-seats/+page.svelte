@@ -43,6 +43,6 @@
 	{/each}
 </p>
 
-<Result {result} placeholder="A {b.house}-seat chamber chart is to come: the usual horseshoe would be far too tall at this size." />
+<Result {result} balancing />
 
 <GallagherWorking {result} />

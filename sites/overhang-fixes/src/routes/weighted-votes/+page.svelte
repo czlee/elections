@@ -25,10 +25,6 @@
 	</ul>
 </div>
 
-<Result {result} weighted>
-	<p class="small muted">
-		The chart still shows every MP at full size. Drawing the overhang MPs’ seats smaller, by their vote weight, is to come.
-	</p>
-</Result>
+<Result {result} weighted />
 
 <GallagherWorking {result} weighted />

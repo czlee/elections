@@ -1,8 +1,9 @@
 <script>
 	import Term from '$common/Term.svelte';
+	import Parliament from '$common/Parliament.svelte';
 	import { pct } from '$common/format.js';
 	import { resolve } from '$app/paths';
-	import { data, name, listJoin, PRESET_TEXT } from '#lib/site.js';
+	import { data, name, listJoin, chart, PRESET_TEXT } from '#lib/site.js';
 
 	const href = (/** @type {string} */ path) => resolve(/** @type {any} */ (path));
 	const f = data.fixes;
@@ -17,7 +18,7 @@
 	/** @type {{label: string, sub?: string, path: string, r: any, weighted?: boolean, warn?: boolean}[]} */
 	const rows = [
 		{ label: 'Actual result', path: '/', r: actual },
-		...Object.entries(f.enlarge.presets).map(([n, x]) => ({ label: 'Bigger House', sub: `${n} seats`, path: '/bigger-house/', r: /** @type {any} */ (x).result })),
+		...Object.entries(f.enlarge.presets).map(([n, x]) => ({ label: 'Bigger House', sub: `${n} seats before overhang`, path: '/bigger-house/', r: /** @type {any} */ (x).result })),
 		{ label: 'Balancing seats', path: '/balancing-seats/', r: f.balancing.result },
 		{ label: 'Party vote coverage', path: '/party-vote-coverage/', r: f.coverage.result },
 		{ label: 'Weighted MP votes', path: '/weighted-votes/', r: f.weighted.result, weighted: true },
@@ -29,7 +30,37 @@
 	const fmt = (/** @type {number} */ n) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
 	const majorityHolder = (/** @type {any} */ r) =>
 		r.blocs.left.seats >= r.majority ? 'Left' : r.blocs.right.seats >= r.majority ? 'Right' : 'None';
+
+	/** A card's plain line about the overhang. */
+	function overhangLine(/** @type {any} */ r, weighted = false) {
+		return r.overhang === 0
+			? r.house > 120 ? `No overhang, but ${r.house - 120} extra seats` : 'No overhang'
+			: weighted
+				? `${r.overhang} overhang MPs, but ${fmt(r.votes_in_house)} votes`
+				: `${r.overhang} overhang seat${r.overhang === 1 ? '' : 's'}`;
+	}
+	/** Each party's vote per MP, where it's below 1. */
+	const weightsOf = (/** @type {any} */ r) => Object.fromEntries(Object.entries(r.seats)
+		.filter(([, s]) => /** @type {any} */ (s).weight !== undefined).map(([p, s]) => [p, /** @type {any} */ (s).weight]));
+
 </script>
+
+{#snippet card(/** @type {typeof rows[number]} */ row)}
+	{@const c = chart(row.r)}
+	{@const isActual = row.r === actual}
+	<svelte:element this={isActual ? 'div' : 'a'} class="card" class:actual={isActual} href={isActual ? undefined : href(row.path)}>
+		<span class="card-head">
+			<span class="card-title">{row.label}{#if row.warn}<span class="warn-mark" aria-label="warning">⚠</span>{/if}</span>
+			{#if row.sub}<span class="card-sub small muted">{row.sub}</span>{/if}
+		</span>
+		<Parliament seats={c.seats} names={c.names} majority={row.r.majority} mark={row.r.overhang_by_party}
+			weights={row.weighted ? weightsOf(row.r) : undefined} compact />
+		<span class="card-lines small">
+			<span>{overhangLine(row.r, row.weighted)}</span>
+			{#if row.warn}<span class="warn-line">Unrealistic: read the warning</span>{/if}
+		</span>
+	</svelte:element>
+{/snippet}
 
 <svelte:head>
 	<title>Overhang fixes: the {data.election} election under different rules</title>
@@ -46,11 +77,17 @@
 	to the House, which has {actual.house} seats instead of 120.
 </p>
 <p>
-	There are several ways to fix this. Each page shows what the {data.election} Parliament would have looked like under
-	one of them, from the final results. Unless a fix says otherwise, everyone votes as they did.
+	There are several ways to fix this. Each card shows what the {data.election} Parliament would have looked like under
+	one of them, from the final results; click one for the details. Unless a fix says otherwise, everyone votes as they did.
+	Ringed seats are overhang.
 </p>
 
-<h2>All the fixes</h2>
+<div class="cards">
+	{#each rows as row (row.label + (row.sub ?? ''))}{@render card(row)}{/each}
+</div>
+
+<details class="numbers">
+<summary>All the numbers</summary>
 <div class="table-wrap">
 	<table class="seats compare">
 		<thead>
@@ -96,8 +133,28 @@
 		{listJoin(dropped.map(name))} under the 5% threshold. See the warning on its page.
 	</p>
 {/if}
+</details>
 
 <style>
+	.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 1em; margin: 1em 0 1.5em; }
+	/* Each card spans three rows of the grid (heading, chart, lines) as a subgrid, so the headings
+	   in a row of cards share a height and the charts start level, however the headings wrap. */
+	.card {
+		display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0.35em; align-content: start;
+		padding: 0.75em 0.85em 0.85em;
+		border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2);
+		color: inherit; text-decoration: none;
+	}
+	a.card:hover, a.card:focus-visible { border-color: var(--accent); }
+	a.card:hover .card-title { color: var(--accent); }
+	.card.actual { border-width: 2px; }
+	.card-title { font-weight: 600; }
+	.card-head { display: flex; flex-direction: column; gap: 0.05em; }
+	.card :global(figure) { margin: 0.3em 0; }
+	.card-lines { display: flex; flex-direction: column; color: var(--text-2); }
+	.warn-line { color: var(--warn-border); font-weight: 600; }
+	.numbers { margin: 1.5em 0; }
+	.numbers summary { cursor: pointer; font-weight: 600; }
 	.compare td:first-child { min-width: 13em; }
 	tr.actual td { background: var(--surface-2); }
 	.warn-mark { color: var(--warn-border); margin-left: 0.3em; }

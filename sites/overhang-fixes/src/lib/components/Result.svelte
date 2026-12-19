@@ -13,16 +13,20 @@
 	 *   result: any,
 	 *   weighted?: boolean,
 	 *   singleVote?: boolean,
-	 *   placeholder?: string,
+	 *   balancing?: boolean,
 	 *   children?: import('svelte').Snippet
 	 * }}
 	 * weighted: show MPs' vote weights. singleVote: show the actual party vote next to the vote here.
-	 * placeholder: show this text instead of the horseshoe. children: under the key figures.
+	 * balancing: the result has balancing seats (seats above 120 that aren't overhang), shown under
+	 * the overhang. children: under the key figures.
 	 */
-	let { result, weighted = false, singleVote = false, placeholder = '', children } = $props();
+	let { result, weighted = false, singleVote = false, balancing = false, children } = $props();
 
 	const actual = data.fixes.actual.result;
 	const c = $derived(chart(result));
+	/** Each party's vote per MP, where it's below 1. */
+	const weights = $derived(Object.fromEntries(Object.entries(result.seats)
+		.filter(([, s]) => /** @type {any} */ (s).weight !== undefined).map(([p, s]) => [p, /** @type {any} */ (s).weight])));
 	const parties = $derived(partiesOf(result, actual));
 	const share = (/** @type {any} */ r, /** @type {string} */ p) =>
 		(r.votes[p] ?? 0) / (Object.values(r.votes).reduce((a, b) => a + /** @type {number} */ (b), 0) + r.other_votes);
@@ -47,12 +51,8 @@
 
 <div class="result">
 	<div class="chamber">
-		{#if placeholder}
-			<div class="placeholder small muted">{placeholder}</div>
-		{:else}
-			<Parliament seats={c.seats} names={c.names} majority={result.majority} overhang={result.overhang}
-				mark={result.overhang_by_party} highlightLabel="overhang" />
-		{/if}
+		<Parliament seats={c.seats} names={c.names} majority={result.majority} overhang={result.overhang}
+			mark={result.overhang_by_party} highlightLabel="overhang" weights={weighted ? weights : undefined} />
 	</div>
 	<div class="figures">
 		<table class="figures-table">
@@ -74,6 +74,9 @@
 							{#each overhangers(r) as [p, n] (p)}
 								<span class="small muted line"><span class="swatch" style:background={colour(p)}></span>{name(p)} +{n}</span>
 							{/each}
+							{#if balancing && i === 0}
+								<span class="small muted line">{r.extra - r.overhang} balancing seats</span>
+							{/if}
 						</td>
 					{/each}
 				</tr>
@@ -161,10 +164,6 @@
 		margin: 1em 0;
 	}
 	@media (max-width: 680px) { .result { grid-template-columns: minmax(0, 1fr); } }
-	.placeholder {
-		border: 1px dashed var(--border); border-radius: 6px; padding: 2em 1em; text-align: center;
-		background: var(--surface-2);
-	}
 	.figures-table { min-width: 0; }
 	.figures-table th[scope='row'] { font-weight: 400; color: var(--text-2); border-bottom-color: var(--grid); }
 	.figures-table td.num { font-variant-numeric: normal; vertical-align: top; }

@@ -102,7 +102,7 @@
 <p>
 	<strong>The catch</strong> is that we don’t know how split voters would have used their one vote, and the result
 	depends on whether we follow their electorate vote or their party vote. Choose an assumption preset (A–D), or pick by
-	electorate below.
+	electorate below.<sup class="fn-ref"><a href="#note-split-data" id="ref-split-data" aria-describedby="notes-heading">1</a></sup>
 </p>
 
 <div class="toggle presets" role="group" aria-label="Assumption">
@@ -243,8 +243,21 @@
 	<GallagherWorking {result} />
 {/if}
 
+<section class="notes small muted" aria-labelledby="notes-heading">
+	<h2 id="notes-heading" class="visually-hidden">Notes</h2>
+	<p id="note-split-data">
+		<sup>1</sup> Split-voting data for {data.election} (how each party’s voters cast their electorate vote) isn’t available
+		yet, so we can only set assumptions about split voters by electorate, not by party.
+		<a href="#ref-split-data" aria-label="Back to the text">↩</a>
+	</p>
+</section>
+
 <style>
 	.warning p { margin: 0.3em 0; }
+	.fn-ref { line-height: 0; }
+	.fn-ref a { text-decoration: none; padding: 0 0.1em; }
+	.notes { margin-top: 2em; border-top: 1px solid var(--border); padding-top: 0.5em; }
+	.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 	.presets { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 1em 0; }
 	.presets button {
 		font: inherit; font-size: 0.9rem; padding: 0.3em 0.8em; border-radius: 4px; cursor: pointer; text-align: left;
