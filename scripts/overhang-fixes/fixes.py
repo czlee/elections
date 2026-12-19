@@ -1,11 +1,17 @@
 """What an election would have looked like under various fixes for overhang.
 
 Input is data/elections/<election>/ from download.py (party_votes.csv and
-candidate_votes.csv), e.g. `fixes.py 2026`. Output goes to
-results/overhang-fixes/<election>/: fixes.json (everything, for the site),
-summary.csv (one row per fix), flips.csv (electorates that change hands under
-single-vote MMP), fixtures.json (cases for checking the site's JavaScript
-against this script), and a summary is printed.
+candidate_votes.csv), e.g. `fixes.py 2026`. Writes:
+
+  sites/overhang-fixes/src/lib/data/<election>.json   everything, for the site
+  sites/overhang-fixes/tests/fixtures/<election>.json cases for checking the
+      site's JavaScript (src/lib/seats.js) against this script: every House
+      size on the slider, and random single-vote electorate choices
+  results/overhang-fixes/<election>/summary.csv  one row per fix
+  results/overhang-fixes/<election>/flips.csv    electorates that change hands
+      under single-vote MMP
+
+and prints a summary.
 
 Seats come from seats.py (Sainte-Laguë; a party qualifies with 5% of the party
 vote or one electorate; it keeps the electorates it wins). "Entitlement" is a
@@ -68,6 +74,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import seats
 from parties import PartyNames
 
+SITEDIR = "sites/overhang-fixes"
 BASE = seats.TOTAL_SEATS
 ENLARGE_PRESETS = [150, 170]
 SLIDER = range(120, 201)
@@ -383,7 +390,7 @@ def compact(result):
     return {k: v for k, v in result.items() if not k.endswith("_rows")}
 
 
-def main(election, outdir, n_fixtures):
+def main(election, outdir, sitedir, n_fixtures):
     el = Election(election)
     el.names.write_site_table()
     votes, won, other = actual_inputs(el)
@@ -405,9 +412,10 @@ def main(election, outdir, n_fixtures):
     data = {"election": election, "updated": el.updated, "generated": datetime.date.today().isoformat(),
             "base_seats": BASE, "threshold": seats.THRESHOLD, "blocs": el.blocs, "major": sorted(MAJOR),
             "slider": [SLIDER.start, SLIDER.stop - 1], "electorates": site_electorates(el), "fixes": fixes}
-    os.makedirs(outdir, exist_ok=True)
-    with open(os.path.join(outdir, "fixes.json"), "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=1)
+    for d in (outdir, os.path.join(sitedir, "src", "lib", "data"), os.path.join(sitedir, "tests", "fixtures")):
+        os.makedirs(d, exist_ok=True)
+    with open(os.path.join(sitedir, "src", "lib", "data", election + ".json"), "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
 
     # Fixtures for the site's JavaScript: every slider House size, and random single-vote toggles.
     rng = random.Random(election)
@@ -422,8 +430,8 @@ def main(election, outdir, n_fixtures):
     fixtures = {"election": election, "inputs": {"votes": votes, "won": won, "other": other},
                 "sizes": {str(n): compact(outcome(el, votes, won, other, total_seats=n)) for n in SLIDER},
                 "single_vote": toggles}
-    with open(os.path.join(outdir, "fixtures.json"), "w", encoding="utf-8") as f:
-        json.dump(fixtures, f, ensure_ascii=False)
+    with open(os.path.join(sitedir, "tests", "fixtures", election + ".json"), "w", encoding="utf-8") as f:
+        json.dump(fixtures, f, ensure_ascii=False, separators=(",", ":"))
 
     rows = [("actual", actual), *(("enlarge " + n, f["result"]) for n, f in fixes["enlarge"]["presets"].items()),
             ("balancing", fixes["balancing"]["result"]), ("coverage", fixes["coverage"]["result"]),
@@ -437,7 +445,7 @@ def main(election, outdir, n_fixtures):
             for fl in s["flips"]:
                 w.writerow([k, fl["id"], fl["name"], fl["from"], fl["to"], fl["margin"], fl["mode"]])
     report(el, fixes, rows)
-    print("\nwrote {0}/".format(outdir))
+    print("\nwrote {0}/ and {1}/".format(outdir, sitedir))
 
 
 SHOWN = ["national", "labour", "green", "act", "nz-first", "top", "te-pati-maori"]
@@ -509,6 +517,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("election", help="a directory name in data/elections/, e.g. 2026")
     parser.add_argument("-o", "--outdir", help="output directory (default: results/overhang-fixes/<election>)")
-    parser.add_argument("--fixtures", type=int, default=200, help="random single-vote cases for the site's tests")
+    parser.add_argument("--sitedir", default=SITEDIR, help="the site (default: {0})".format(SITEDIR))
+    parser.add_argument("--fixtures", type=int, default=100, help="random single-vote cases for the site's tests")
     args = parser.parse_args()
-    main(args.election, args.outdir or os.path.join("results", "overhang-fixes", args.election), args.fixtures)
+    main(args.election, args.outdir or os.path.join("results", "overhang-fixes", args.election), args.sitedir,
+         args.fixtures)

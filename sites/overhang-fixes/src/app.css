@@ -1,0 +1,54 @@
+@import '$common/parties.css';
+@import '$common/base.css';
+
+/* This site's theme colours (purple); party colours and the shared layout come from sites/common/. */
+:root {
+	color-scheme: light;
+	--surface: #ece8f2;
+	--surface-2: #e1dbea;
+	--border: #c9c0d8;
+	--grid: #d8d0e4;
+	--text: #0b0b0b;
+	--text-2: #524f57;
+	--text-3: #66626c;
+	--link: #2a4fae;
+	--accent: #5b4691;
+	--highlight: #f0b400;
+	--warn-bg: #f7e1db;
+	--warn-border: #c0392b;
+	--warn-text: #9b2617;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		color-scheme: dark;
+		--surface: #18161d;
+		--surface-2: #221f29;
+		--border: #3a3446;
+		--grid: #2a2633;
+		--text: #f0eff2;
+		--text-2: #c4c0cc;
+		--text-3: #9b97a3;
+		--link: #9bb3f2;
+		--accent: #a796dc;
+		--highlight: #ffd23f;
+		--warn-bg: #3a1f1b;
+		--warn-border: #d9534f;
+		--warn-text: #f2a097;
+	}
+}
+:root[data-theme='dark'] {
+	color-scheme: dark;
+	--surface: #18161d;
+	--surface-2: #221f29;
+	--border: #3a3446;
+	--grid: #2a2633;
+	--text: #f0eff2;
+	--text-2: #c4c0cc;
+	--text-3: #9b97a3;
+	--link: #9bb3f2;
+	--accent: #a796dc;
+	--highlight: #ffd23f;
+	--warn-bg: #3a1f1b;
+	--warn-border: #d9534f;
+	--warn-text: #f2a097;
+}

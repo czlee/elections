@@ -1,0 +1,74 @@
+import { shortName } from '$common/parties.js';
+
+/** The data (from scripts/overhang-fixes/fixes.py) for every election, keyed by its directory name. */
+const files = /** @type {Record<string, any>} */ (
+	import.meta.glob('./data/*.json', { eager: true, import: 'default' })
+);
+export const DATA = Object.fromEntries(
+	Object.entries(files).map(([path, d]) => [path.replace(/^.*\/(.*)\.json$/, '$1'), d])
+);
+
+/** The election every page shows, for now. */
+export const DEFAULT_ID = '2026';
+export const data = DATA[DEFAULT_ID];
+
+/** The fixes, in menu order. `slug` is the page's path. */
+export const FIXES = [
+	{ slug: 'bigger-house', title: 'A bigger House', nav: 'Bigger House' },
+	{ slug: 'balancing-seats', title: 'Balancing seats', nav: 'Balancing seats' },
+	{ slug: 'party-vote-coverage', title: 'Party vote coverage', nav: 'Party vote coverage' },
+	{ slug: 'weighted-votes', title: 'Weighted MP votes', nav: 'Weighted votes' },
+	{ slug: 'single-vote', title: 'Single-vote MMP', nav: 'Single vote' }
+];
+
+export const PRESETS = /** @type {const} */ (['A', 'B', 'C', 'D']);
+/** What each single-vote preset assumes, in a few words and in full. */
+export const PRESET_TEXT = {
+	A: { short: 'Electorate vote everywhere', long: 'Everyone votes as they did in the electorate vote.' },
+	B: {
+		short: 'Electorate vote in Māori electorates',
+		long: 'Voters in the Māori electorates vote as they did in the electorate vote; everyone else as they did in the party vote.'
+	},
+	C: {
+		short: 'Electorate vote where a smaller party won',
+		long: 'Voters in electorates won by a candidate who isn’t from National or Labour vote as they did in the electorate vote; everyone else as they did in the party vote.'
+	},
+	D: { short: 'Party vote everywhere', long: 'Everyone votes as they did in the party vote.' }
+};
+
+/** A party's name for tables and charts; "Other" for the group of candidates with no party list. */
+export const name = (/** @type {string | null} */ id) => (id === null || id === 'other' ? 'Other' : shortName(id));
+
+/** Bloc names, for tables. */
+export const BLOC_NAMES = /** @type {Record<string, string>} */ ({
+	left: 'Left bloc', right: 'Right bloc', unaligned: 'Unaligned', other: 'Other'
+});
+
+/**
+ * A result's seats as the Parliament chart takes them, and the names it shows.
+ * @param {any} result
+ */
+export function chart(result) {
+	/** @type {Record<string, {total: number, electorate: number}>} */
+	const seats = {};
+	for (const [p, s] of Object.entries(result.seats)) seats[p] = { total: s.total, electorate: s.electorate };
+	if (result.other_seats) seats.independent = { total: result.other_seats, electorate: result.other_seats };
+	const names = Object.fromEntries(Object.keys(seats).map((p) => [p, p === 'independent' ? 'Independent' : name(p)]));
+	return { seats, names };
+}
+
+/** The parties a page lists: those with seats in either result, or 1% of the vote, largest vote first. */
+export function partiesOf(/** @type {any[]} */ ...results) {
+	const ids = new Set();
+	for (const r of results) {
+		const total = Object.values(r.votes).reduce((a, b) => a + /** @type {number} */ (b), 0) + r.other_votes;
+		for (const p of Object.keys(r.seats)) ids.add(p);
+		for (const [p, v] of Object.entries(r.votes)) if (/** @type {number} */ (v) >= 0.01 * total) ids.add(p);
+	}
+	const actual = data.fixes.actual.result.votes;
+	return [...ids].sort((a, b) => (actual[b] ?? 0) - (actual[a] ?? 0));
+}
+
+/** "A, B and C" */
+export const listJoin = (/** @type {string[]} */ xs) =>
+	xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`;
