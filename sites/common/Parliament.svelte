@@ -1,7 +1,7 @@
 <script>
 	import { colour } from './parties.js';
 	import Term from './Term.svelte';
-	import { LEFT, MIDDLE, RIGHT, LANES, P, R, R0, placeSeats } from './horseshoe.js';
+	import { LEFT, MIDDLE, RIGHT, P, R, placeSeats } from './horseshoe.js';
 
 	/**
 	 * Horseshoe chamber chart: two straight legs of benches joined by an arch,
@@ -16,6 +16,9 @@
 	 *   highlightLabel?: string,
 	 *   majority: number,
 	 *   overhang?: number,
+	 *   weights?: Record<string, number>,
+	 *   weightLabel?: string,
+	 *   compact?: boolean,
 	 *   svgBlocs?: boolean
 	 * }}
 	 * compare: the other view's seats. A party with n more seats here than
@@ -24,16 +27,36 @@
 	 * House sizes.
 	 * mark: how many of each party's electorate seats to mark, nearest the top centre (e.g. its
 	 * overhang), with or without compare.
+	 * weights: each party's vote per MP, if MPs' votes are weighted. Every seat is then a square:
+	 * electorate seats filled, from the bottom up to their party's weight inside a thin grey outline (so
+	 * a 0.2 vote is a fifth full, like a gauge); list seats thick rings filled with a tint of the
+	 * party colour (so no square looks empty). Every seat with a weight
+	 * below 1 is an electorate seat (a party only overhangs if it has no list seats), so the two
+	 * never clash. weightLabel: the legend's word for a part-filled seat.
+	 * compact: a thumbnail: only the seats, the majority line and the House size, large, inside
+	 * the arch; no bloc totals, party list or legend.
 	 * svgBlocs: draw the bloc totals as plain SVG text, for the social cards, which keep
 	 * only the <svg>; on the page they're HTML laid over it, so the names can be tooltips.
 	 */
-	let { seats, names, compare = {}, mark = {}, highlightLabel = '', majority, overhang = 0, svgBlocs = false } = $props();
+	let {
+		seats, names, compare = {}, mark = {}, highlightLabel = '', majority, overhang = 0, weights, weightLabel = 'less than a full vote',
+		compact = false, svgBlocs = false
+	} = $props();
+	const S = 12.4; // a square seat's side (its area is close to a round seat's)
+	const weightOf = (/** @type {string} */ p) => weights?.[p] ?? 1;
+	const fraction = (/** @type {number} */ w) => (w === 1 ? 'a full vote' : `${+w.toFixed(2)} of a vote`);
 
 	const placed = $derived(placeSeats(seats, { compare, mark }));
 	const order = $derived(placed.order);
 	const total = $derived(placed.total);
 	const geometry = $derived(placed.geometry);
 	const dots = $derived(placed.dots);
+	// The inner arch's radius, and the labels inside it scaled to match (1 up to 250 seats; bigger
+	// Houses get more lanes, and so a bigger arch).
+	const R0 = $derived(geometry.r0);
+	const s = $derived(geometry.scale);
+	/** A label's font size: the stylesheet's, unless the chart is scaled. */
+	const fontSize = (/** @type {number} */ px) => (s === 1 ? undefined : `${px * s}px`);
 	const blocTotal = (/** @type {string[]} */ ps) => ps.reduce((a, p) => a + (seats[p]?.total ?? 0), 0);
 	// Legend lines: left bloc, the middle, right bloc (largest party first).
 	const others = $derived(Object.keys(seats).filter((p) => seats[p]?.total && ![...LEFT, ...MIDDLE, ...RIGHT].includes(p)));
@@ -47,25 +70,51 @@
 	const MAX_WIDTH = 304; // px, the chart's widest; also the font size's basis before it's measured
 	let chamberWidth = $state(0);
 	// Baseline of the first bloc line, two lines under "for majority".
-	const blocsY = $derived(geometry.cy - R0 + P * 5.2 + 32);
+	const blocsY = $derived(geometry.cy - R0 + P * 5.2 * s + 32 * s);
 </script>
 
 <figure>
 	<div class="chamber" bind:clientWidth={chamberWidth}>
 		<svg viewBox="0 0 {geometry.width} {geometry.height}" role="img"
 			aria-label="{total} seats: {order.map((p) => `${names[p]} ${seats[p].total}`).join(', ')}">
-			<line class="majority" x1={geometry.cx} x2={geometry.cx} y1={geometry.cy - R0 - P * (LANES - 0.4)} y2={geometry.cy - R0 + P * 1.6} />
-			<text class="maj" x={geometry.cx} y={geometry.cy - R0 + P * 2.6} text-anchor="middle">{total} seats</text>
+			<line class="majority" x1={geometry.cx} x2={geometry.cx} y1={geometry.cy - R0 - P * (geometry.lanes - 0.4)} y2={geometry.cy - R0 + P * 1.6 * s} />
+			{#if compact}
+				<text class="maj" x={geometry.cx} y={geometry.cy - R0 + P * 3.4 * s} text-anchor="middle" style:font-size="{34 * s}px">{total}</text>
+				<text x={geometry.cx} y={geometry.cy - R0 + P * 4.6 * s} text-anchor="middle" style:font-size="{16 * s}px">seats</text>
+			{:else}
+			<text class="maj" x={geometry.cx} y={geometry.cy - R0 + P * 2.6 * s} text-anchor="middle" style:font-size={fontSize(11)}>{total} seats</text>
 			{#if overhang}
-				<text x={geometry.cx} y={geometry.cy - R0 + P * 3.6} text-anchor="middle">({overhang} overhang)</text>
+				<text x={geometry.cx} y={geometry.cy - R0 + P * 3.6 * s} text-anchor="middle" style:font-size={fontSize(10)}>({overhang} overhang)</text>
 			{/if}
-			<text x={geometry.cx} y={geometry.cy - R0 + P * 5.2} text-anchor="middle">{majority} for<tspan x={geometry.cx} dy="12">majority</tspan></text>
+			<text x={geometry.cx} y={geometry.cy - R0 + P * 5.2 * s} text-anchor="middle" style:font-size={fontSize(10)}>{majority} for<tspan x={geometry.cx} dy={12 * s}>majority</tspan></text>
 			{#if svgBlocs}
 				{#each blocs.filter((b) => b.label) as b, i (b.key)}
-					<text x={geometry.cx} y={blocsY + 12 * i} text-anchor="middle">{b.label} {blocTotal(b.parties)}</text>
+					<text x={geometry.cx} y={blocsY + 12 * s * i} text-anchor="middle" style:font-size={fontSize(10)}>{b.label} {blocTotal(b.parties)}</text>
 				{/each}
 			{/if}
+			{/if}
 			{#each dots as d, i (i)}
+				{#if weights}
+					{@const w = weightOf(d.party)}
+					{#if d.marked}
+						<rect class="halo" x={d.x - S / 2 - 2.2} y={d.y - S / 2 - 2.2} width={S + 4.4} height={S + 4.4} />
+					{/if}
+					{#if d.electorate}
+						<rect x={d.x - S / 2} y={d.y + S / 2 - S * w} width={S} height={S * w} fill={colour(d.party)}>
+							<title>{names[d.party]}: electorate seat, {fraction(w)}</title>
+						</rect>
+						{#if w < 1}
+							<rect class="whole" x={d.x - S / 2 + 0.3} y={d.y - S / 2 + 0.3} width={S - 0.6} height={S - 0.6} />
+						{/if}
+					{:else}
+						<rect x={d.x - S / 2 + 1.6} y={d.y - S / 2 + 1.6} width={S - 3.2} height={S - 3.2} fill="var(--surface)"
+							stroke={colour(d.party)} stroke-width="3.2" />
+						<rect x={d.x - S / 2 + 3.2} y={d.y - S / 2 + 3.2} width={S - 6.4} height={S - 6.4} fill={colour(d.party)}
+							fill-opacity="0.35">
+							<title>{names[d.party]}: list seat, {fraction(w)}</title>
+						</rect>
+					{/if}
+				{:else}
 				{#if d.marked}
 					<circle class="halo" cx={d.x} cy={d.y} r={R + 2.2} />
 				{/if}
@@ -78,19 +127,21 @@
 						<title>{names[d.party]}: list seat</title>
 					</circle>
 				{/if}
+				{/if}
 			{/each}
 		</svg>
-		{#if !svgBlocs}
+		{#if !svgBlocs && !compact}
 		<!-- HTML rather than SVG text so the bloc names can be tooltips; placed and sized to
 		     match the SVG text above it (first baseline at blocsY). -->
-		<div class="bloc-totals" style:top="{((blocsY - 9.5) / geometry.height) * 100}%"
-			style:font-size="{(10 * (chamberWidth || MAX_WIDTH)) / geometry.width}px">
+		<div class="bloc-totals" style:top="{((blocsY - 9.5 * s) / geometry.height) * 100}%"
+			style:font-size="{(10 * s * (chamberWidth || MAX_WIDTH)) / geometry.width}px">
 			{#each blocs.filter((b) => b.label) as b (b.key)}
 				<div><Term tip={b.parties.length ? listJoin(b.parties.map((p) => names[p])) : 'No parties with seats'}>{b.label}</Term> {blocTotal(b.parties)}</div>
 			{/each}
 		</div>
 		{/if}
 	</div>
+	{#if !compact}
 	<div class="blocs">
 		{#each blocs as b (b.key)}
 			{#if b.parties.length}
@@ -103,12 +154,15 @@
 		{/each}
 	</div>
 	<ul class="legend small muted">
-		<li><span class="key filled"></span>electorate</li>
-		<li><span class="key ring"></span>list</li>
+		<li><span class="key filled" class:square={weights}></span>electorate</li>
+		<li><span class="key ring" class:square={weights}></span>list</li>{#if weights && dots.some((d) => weightOf(d.party) < 1)}
+			<li><span class="key whole-key"><span></span></span>{weightLabel} (filled to its share)</li>
+		{/if}
 		{#if highlightLabel && dots.some((d) => d.marked)}
-			<li><span class="key halo-key"></span>{highlightLabel}</li>
+			<li><span class="key halo-key" class:square={weights}></span>{highlightLabel}</li>
 		{/if}
 	</ul>
+	{/if}
 </figure>
 
 <style>
@@ -136,4 +190,9 @@
 	.key.filled { background: var(--text-2); }
 	.key.ring { border: 2.5px solid var(--text-2); }
 	.key.halo-key { width: 1em; height: 1em; border: 1.25px solid var(--text); vertical-align: -0.15em; }
+	.key.square { border-radius: 0; }
+	.key.ring.square { background: color-mix(in srgb, var(--text-2) 35%, transparent); }
+	.whole { fill: none; stroke: var(--text-3); stroke-width: 0.6; }
+	.key.whole-key { border-radius: 0; border: 1px solid var(--text-3); position: relative; }
+	.key.whole-key span { position: absolute; left: 0; right: 0; bottom: 0; height: 40%; background: var(--text-2); }
 </style>

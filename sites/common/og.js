@@ -154,6 +154,7 @@ export function cardKit({ css, Resvg }) {
 		if (!svg) throw new Error('no <svg> in Parliament output');
 		const style = `<style>
 		.hs .halo { fill: none; stroke: ${T('text')}; stroke-width: 1.3; }
+		.hs .whole { fill: none; stroke: ${T('text-3')}; stroke-width: 0.6; }
 		.hs .majority { stroke: ${T('text-3')}; stroke-dasharray: 3 3; }
 		.hs text { font-size: 10px; fill: ${T('text-2')}; }
 		.hs .maj { font-size: 11px; font-weight: 600; fill: ${T('text')}; }
