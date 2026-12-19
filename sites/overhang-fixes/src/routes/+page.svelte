@@ -58,9 +58,7 @@
 				<th>Fix</th>
 				<th class="num">House</th>
 				<th class="num">Overhang</th>
-				<th class="num">Left</th>
-				<th class="num">Right</th>
-				<th class="num"><Term tip="Opportunity, which didn’t say which side it would support">Unaligned</Term></th>
+				<th class="num"><Term tip="Left bloc | unaligned | right bloc, defined below the table">Blocs</Term><br /><span class="small muted">L | U | R</span></th>
 				<th class="num">Majority</th>
 				<th>Bloc with a majority</th>
 				<th class="num"><Term tip="How far seat shares are from vote shares, party by party: 0 is exactly proportional">Gallagher</Term></th>
@@ -77,9 +75,7 @@
 					</td>
 					<td class="num">{row.r.house}{#if row.weighted}<br /><span class="small muted">{fmt(row.r.votes_in_house)} votes</span>{/if}</td>
 					<td class="num">{row.r.overhang}</td>
-					<td class="num">{fmt(row.r.blocs.left.seats)}</td>
-					<td class="num">{fmt(row.r.blocs.right.seats)}</td>
-					<td class="num">{fmt(row.r.blocs.unaligned.seats)}</td>
+					<td class="num">{fmt(row.r.blocs.left.seats)} | {fmt(row.r.blocs.unaligned.seats)} | {fmt(row.r.blocs.right.seats)}</td>
 					<td class="num">{row.r.majority}</td>
 					<td>{majorityHolder(row.r)}</td>
 					<td class="num">{row.r.gallagher.toFixed(2)}</td>

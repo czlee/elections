@@ -5,7 +5,8 @@
 	import Term from '$common/Term.svelte';
 	import { colour } from '$common/parties.js';
 	import { pct } from '$common/format.js';
-	import { chart, name, partiesOf, data } from '#lib/site.js';
+	import { chart, name, partiesOf, data, listJoin } from '#lib/site.js';
+	import { WORKING_ID, openWorking } from '#lib/components/GallagherWorking.svelte';
 
 	/**
 	 * @type {{
@@ -31,18 +32,17 @@
 	const fmtSeats = (/** @type {number} */ n) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
 	const change = (/** @type {number} */ d) => (d > 0 ? `+${fmtSeats(d)}` : d < 0 ? `−${fmtSeats(-d)}` : '');
 
-	const blocLine = $derived.by(() => {
-		const b = result.blocs, m = result.majority;
-		const unit = weighted ? 'votes' : 'seats';
-		for (const k of ['left', 'right']) {
-			if (b[k].seats >= m) return `The ${k} bloc has a majority on its own (${fmtSeats(b[k].seats)} of ${fmtSeats(result.votes_in_house)} ${unit}).`;
-		}
+	/** Who has a majority on its own, or how short the bigger bloc is. */
+	function majorityHolder(/** @type {any} */ r) {
+		const b = r.blocs, m = r.majority;
+		for (const k of ['left', 'right']) if (b[k].seats >= m) return { text: `${k === 'left' ? 'Left' : 'Right'} bloc`, note: '' };
 		const big = b.left.seats >= b.right.seats ? 'left' : 'right';
-		return `No bloc has a majority on its own: the ${big} bloc is ${fmtSeats(m - b[big].seats)} short.`;
-	});
-	const overhangText = $derived(
-		Object.entries(result.overhang_by_party).map(([p, n]) => `${name(p)} +${n}`).join(', ')
-	);
+		return { text: 'No bloc', note: `${big} bloc ${fmtSeats(m - b[big].seats)} short` };
+	}
+	const overhangers = (/** @type {any} */ r) => /** @type {[string, number][]} */ (Object.entries(r.overhang_by_party));
+	const columns = $derived([{ r: result, weighted }, { r: actual, weighted: false }]);
+	const BLOCS = ['left', 'unaligned', 'right'];
+	const blocNames = Object.fromEntries(BLOCS.map((b) => [b, listJoin(data.blocs[b].map(name))]));
 </script>
 
 <div class="result">
@@ -50,33 +50,61 @@
 		{#if placeholder}
 			<div class="placeholder small muted">{placeholder}</div>
 		{:else}
-			<Parliament seats={c.seats} names={c.names} majority={result.majority} overhang={result.overhang} />
+			<Parliament seats={c.seats} names={c.names} majority={result.majority} overhang={result.overhang}
+				mark={result.overhang_by_party} highlightLabel="overhang" />
 		{/if}
 	</div>
 	<div class="figures">
-		<dl>
-			<dt>House</dt>
-			<dd>
-				{#if weighted}
-					<strong>{result.house} MPs</strong>, with <strong>{fmtSeats(result.votes_in_house)} votes</strong> between them
-				{:else}
-					<strong>{result.house} seats</strong>{#if result.house !== actual.house}<span class="muted"> (actually {actual.house})</span>{/if}
-				{/if}
-			</dd>
-			<dt><Term tip="Electorates a party won beyond its share of the House from the party vote">Overhang</Term></dt>
-			<dd>
-				<strong>{result.overhang}</strong>{#if result.overhang}<span class="muted"> ({overhangText})</span>{/if}
-				{#if result.extra > result.overhang && !weighted}
-					<br /><span class="muted">{result.extra} seats more than 120 in all</span>
-				{/if}
-			</dd>
-			<dt>Majority</dt>
-			<dd><strong>{result.majority}</strong> {weighted ? 'votes' : 'seats'}<br /><span class="muted">{blocLine}</span></dd>
-			<dt><Term tip="How far seat shares are from vote shares, party by party: 0 is exactly proportional. Working below.">Gallagher index</Term></dt>
-			<dd><strong>{result.gallagher.toFixed(2)}</strong><span class="muted"> (actually {actual.gallagher.toFixed(2)})</span></dd>
-			<dt><Term tip="The Gallagher index with each bloc (left, right, unaligned and other) taken as one party">Bloc Gallagher</Term></dt>
-			<dd><strong>{result.bloc_gallagher.toFixed(2)}</strong><span class="muted"> (actually {actual.bloc_gallagher.toFixed(2)})</span></dd>
-		</dl>
+		<table class="figures-table">
+			<thead>
+				<tr><th></th><th class="num">Under this fix</th><th class="num">{data.election} result</th></tr>
+			</thead>
+			<tbody>
+				<tr>
+					<th scope="row">House</th>
+					{#each columns as { r, weighted: w }, i (i)}
+						<td class="num">{#if w}{r.house} MPs<br /><span class="small muted">{fmtSeats(r.votes_in_house)} votes</span>{:else}{r.house} seats{/if}</td>
+					{/each}
+				</tr>
+				<tr>
+					<th scope="row"><Term tip="Electorates a party won beyond its share of the House from the party vote">Overhang</Term></th>
+					{#each columns as { r }, i (i)}
+						<td class="num">
+							{r.overhang}
+							{#each overhangers(r) as [p, n] (p)}
+								<span class="small muted line"><span class="swatch" style:background={colour(p)}></span>{name(p)} +{n}</span>
+							{/each}
+						</td>
+					{/each}
+				</tr>
+				<tr>
+					<th scope="row">Majority</th>
+					{#each columns as { r, weighted: w }, i (i)}<td class="num">{r.majority} {w ? 'votes' : 'seats'}</td>{/each}
+				</tr>
+				<tr>
+					<th scope="row"><Term tip="Left bloc: {blocNames.left}. Unaligned: {blocNames.unaligned}. Right bloc: {blocNames.right}.">Blocs</Term><br /><span class="small muted">left | unaligned | right</span></th>
+					{#each columns as { r }, i (i)}
+						<td class="num blocs">{#each BLOCS as k, j (k)}{j ? ' | ' : ''}{fmtSeats(r.blocs[k].seats)}{/each}</td>
+					{/each}
+				</tr>
+				<tr>
+					<th scope="row">Majority on its own</th>
+					{#each columns as { r }, i (i)}
+						{@const h = majorityHolder(r)}
+						<td class="num">{h.text}{#if h.note}<br /><span class="small muted">{h.note}</span>{/if}</td>
+					{/each}
+				</tr>
+				<tr>
+					<th scope="row"><span class="jump"><a href="#{WORKING_ID}" onclick={openWorking} aria-describedby="gallagher-jump-tip">Gallagher index</a><span
+						id="gallagher-jump-tip" role="tooltip" class="jump-tip">Click to jump to explanation below</span></span></th>
+					{#each columns as { r }, i (i)}<td class="num">{r.gallagher.toFixed(2)}</td>{/each}
+				</tr>
+				<tr>
+					<th scope="row"><Term tip="The Gallagher index with each bloc (left, right, unaligned and other) taken as one party">Bloc Gallagher</Term></th>
+					{#each columns as { r }, i (i)}<td class="num">{r.bloc_gallagher.toFixed(2)}</td>{/each}
+				</tr>
+			</tbody>
+		</table>
 		{@render children?.()}
 	</div>
 </div>
@@ -137,7 +165,23 @@
 		border: 1px dashed var(--border); border-radius: 6px; padding: 2em 1em; text-align: center;
 		background: var(--surface-2);
 	}
-	dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.45em 1em; margin: 0; }
-	dt { color: var(--text-2); }
-	dd { margin: 0; }
+	.figures-table { min-width: 0; }
+	.figures-table th[scope='row'] { font-weight: 400; color: var(--text-2); border-bottom-color: var(--grid); }
+	.figures-table td.num { font-variant-numeric: normal; vertical-align: top; }
+	.figures-table td:nth-child(2) { font-weight: 600; }
+	.figures-table td .small { font-weight: 400; white-space: normal; }
+	.figures-table .line { display: block; }
+	/* A link with a tooltip in the style of $common/Term.svelte's, shown by CSS alone: the figures table
+	   doesn't scroll, so nothing can clip it. */
+	.jump { position: relative; }
+	/* Grey like the other row headings, with a solid underline to show it's a link. */
+	.jump a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+	.jump-tip {
+		display: none; position: absolute; z-index: 10; left: 0; bottom: calc(100% + 6px);
+		width: max-content; max-width: min(18em, calc(100vw - 16px)); padding: 0.45em 0.65em;
+		border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); color: var(--text);
+		font-size: 0.85rem; font-weight: 400; line-height: 1.35; text-align: left; white-space: normal;
+		box-shadow: 0 2px 8px rgb(0 0 0 / 0.15); pointer-events: none;
+	}
+	.jump:hover .jump-tip, .jump a:focus-visible + .jump-tip { display: block; }
 </style>

@@ -30,7 +30,7 @@ export const PRESET_TEXT = {
 		long: 'Voters in the Māori electorates vote as they did in the electorate vote; everyone else as they did in the party vote.'
 	},
 	C: {
-		short: 'Electorate vote where a smaller party won',
+		short: 'Electorate vote where a minor party won',
 		long: 'Voters in electorates won by a candidate who isn’t from National or Labour vote as they did in the electorate vote; everyone else as they did in the party vote.'
 	},
 	D: { short: 'Party vote everywhere', long: 'Everyone votes as they did in the party vote.' }

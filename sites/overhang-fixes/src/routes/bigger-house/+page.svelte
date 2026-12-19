@@ -20,14 +20,14 @@
 
 <h1>A bigger House</h1>
 <p>
-	Make the House bigger, so that each party’s share of it is larger and covers more of its electorates. More seats also
-	make the result more proportional in general.
+	<strong>How it works:</strong> Make the House bigger by adding more list seats. This makes overhangs less likely, but
+	not impossible.
 </p>
 
 <div class="assumptions">
 	<h2>Assumptions</h2>
 	<ul>
-		<li>Everyone votes as they did.</li>
+		<li>Everyone votes as they did. (Under different rules, some tactical voting would probably change.)</li>
 		<li>The same {data.electorates.length} electorates: the extra seats are all list seats.</li>
 	</ul>
 </div>
@@ -46,9 +46,8 @@
 <Result {result}>
 	{#if result.overhang}
 		<p class="small muted">
-			Overhang doesn’t go away: {listJoin(Object.keys(result.overhang_by_party).map(name))} still
-			{Object.keys(result.overhang_by_party).length === 1 ? 'wins' : 'win'} more electorates than
-			{Object.keys(result.overhang_by_party).length === 1 ? 'its' : 'their'} share. It would take a House of
+			{listJoin(Object.keys(result.overhang_by_party).map(name))} still
+			{Object.keys(result.overhang_by_party).length === 1 ? 'has' : 'have'} overhang seats. It would take a House of
 			{balancing.house} for no party to overhang (see <a href={resolve(/** @type {any} */ ('/balancing-seats/'))}>balancing seats</a>).
 		</p>
 	{/if}

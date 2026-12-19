@@ -18,14 +18,15 @@
 
 <h1>Balancing seats</h1>
 <p>
-	Keep adding list seats until every party’s share of the House covers the electorates it won, so that the overhang is
-	balanced out by extra seats for everyone else. Germany did this (<i>Ausgleichsmandate</i>) from 2013 to 2021.
+	<strong>How it works:</strong> Keep adding list seats until every party’s share of the House covers the electorates
+	it won. This way, any overhang is balanced out by extra seats for everyone else. Germany did this
+	(<i>Ausgleichsmandate</i>) from 2013 to 2021.
 </p>
 
 <div class="assumptions">
 	<h2>Assumptions</h2>
 	<ul>
-		<li>Everyone votes as they did.</li>
+		<li>Everyone votes as they did. (Under different rules, some tactical voting would probably change.)</li>
 		<li>The same {data.electorates.length} electorates: the extra seats are all list seats.</li>
 		<li>The House is the smallest one at which no party overhangs.</li>
 	</ul>
@@ -37,7 +38,7 @@
 		{' '}{#if r === last && b.breakdown.length > 1}
 			{name(r.party)}’s {actual.seats[r.party].electorate} electorates, on {pct(actual.votes[r.party] / totalVotes)} of the party vote, take it to {r.house}.
 		{:else}
-			{name(r.party)}’s overhang alone would need {r.house} seats.
+			Balancing only {name(r.party)}’s overhang would require {r.house} seats.
 		{/if}
 	{/each}
 </p>

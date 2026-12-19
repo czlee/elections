@@ -1,15 +1,6 @@
 @import '$common/parties.css';
 @import '$common/base.css';
 
-/* Formulas (MathML) in LaTeX's maths font, not the browser's: a small subset of Latin Modern Math
-   (src/lib/assets/fonts/README.md). */
-@font-face {
-	font-family: 'Formula Math';
-	src: url('./lib/assets/fonts/formula-math.woff2') format('woff2');
-	font-display: swap;
-}
-math { font-family: 'Formula Math', math; }
-
 /* This site's theme colours (purple); party colours and the shared layout come from sites/common/. */
 :root {
 	color-scheme: light;

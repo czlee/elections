@@ -1,10 +1,23 @@
+<script module>
+	/** The working box's id, for links to it. */
+	export const WORKING_ID = 'gallagher-working';
+	/** Opens the box, for a link to it (the browser then scrolls to it). */
+	export function openWorking() {
+		const box = /** @type {HTMLDetailsElement | null} */ (document.getElementById(WORKING_ID));
+		if (box) box.open = true;
+	}
+</script>
+
 <script>
 	// The Gallagher and bloc Gallagher working for a result, collapsed.
 	import { colour } from '$common/parties.js';
 	import { name, BLOC_NAMES } from '#lib/site.js';
+	import { page } from '$app/state';
 
 	/** @type {{result: any, weighted?: boolean}} */
 	let { result, weighted = false } = $props();
+	/** KaTeX's HTML for the formulas (src/lib/server/formulas.js), rendered while prerendering. */
+	const f = $derived(page.data.formulas);
 
 	const tables = $derived([
 		{ title: 'Gallagher index', rows: result.gallagher_rows, index: result.gallagher, label: (/** @type {string} */ g) => g === 'other' ? 'Candidates with no party list' : name(g), swatch: true },
@@ -14,21 +27,17 @@
 	const signed = (/** @type {number} */ x) => (x > 0.005 ? '+' : x < -0.005 ? '−' : '') + Math.abs(x).toFixed(2);
 </script>
 
-<details class="working">
-	<summary>The Gallagher indices, worked out</summary>
-	<math display="block" class="formula">
-		<mi>G</mi><mo>=</mo>
-		<msqrt>
-			<mfrac><mn>1</mn><mn>2</mn></mfrac>
-			<munder><mo>∑</mo><mi>i</mi></munder>
-			<msup><mrow><mo>(</mo><msub><mi>V</mi><mi>i</mi></msub><mo>−</mo><msub><mi>S</mi><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup>
-		</msqrt>
-	</math>
+<details class="working" id={WORKING_ID}>
+	<summary>Working for the Gallagher indices</summary>
+	<p class="small">The Gallagher index is defined as</p>
+	<div class="formula">{@html f.gallagher}</div>
 	<p class="small">
-		<math><msub><mi>V</mi><mi>i</mi></msub></math> and <math><msub><mi>S</mi><mi>i</mi></msub></math> are party
-		<math><mi>i</mi></math>’s percentages of the vote and of the {weighted ? 'votes in the House' : 'seats'}. Every party
-		that stood counts, with <math><msub><mi>S</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></math> if it won no seats. For the
-		bloc index, <math><mi>i</mi></math> runs over the left, right and unaligned blocs, and “other” for everyone else.
+		where {@html f.V_i} and {@html f.S_i} are party {@html f.i}’s percentages of the vote and of the
+		{weighted ? 'votes in the House' : 'seats'}. Every party that stood counts, with {@html f.S_i_zero} if it won no
+		seats.
+	</p>
+	<p class="small">
+		For the bloc Gallagher index, {@html f.i} runs over the left, right and unaligned blocs, and “other” for everyone else.
 	</p>
 	<div class="tables">
 		{#each tables as t (t.title)}
@@ -67,7 +76,7 @@
 		border-radius: 6px;
 	}
 	summary { cursor: pointer; font-weight: 600; }
-	.formula { margin: 0.8em 0; font-size: 1.15rem; }
+	.formula { margin: 0.6em 0; font-size: 1.05rem; overflow-x: auto; }
 	.tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 0 2em; }
 	caption { text-align: left; font-weight: 600; padding: 0.4em 0; }
 	tbody tr:hover { background: var(--surface); }

@@ -4,6 +4,7 @@
 	import '@fontsource/figtree/500.css';
 	import '@fontsource/figtree/600.css';
 	import '@fontsource/figtree/700.css';
+	import 'katex/dist/katex.min.css';
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { resolve } from '$app/paths';

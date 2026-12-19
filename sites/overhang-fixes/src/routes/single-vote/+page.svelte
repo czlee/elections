@@ -2,14 +2,17 @@
 	import { onMount } from 'svelte';
 	import { replaceState } from '$app/navigation';
 	import GeoMap from '$common/GeoMap.svelte';
-	import { colour } from '$common/parties.js';
-	import { votes as fmtVotes, pct } from '$common/format.js';
+	import { colour, party as partyOf } from '$common/parties.js';
+	import { prose, verb } from '$common/grammar.js';
+	import { votes as fmtVotes, pct, candidateName } from '$common/format.js';
 	import Result from '#lib/components/Result.svelte';
 	import GallagherWorking from '#lib/components/GallagherWorking.svelte';
 	import { data, name, listJoin, PRESETS, PRESET_TEXT } from '#lib/site.js';
 	import { singleVote, presetModes, TieError } from '#lib/seats.js';
 
 	const DEFAULT = 'B';
+	/** The loud warning shows for preset A, or this many electorates following the electorate vote. */
+	const LOUD_AT = 30;
 	const actual = data.fixes.actual.result;
 	const presetSets = Object.fromEntries(PRESETS.map((k) => [k, new Set(presetModes(data, k))]));
 
@@ -17,6 +20,7 @@
 	let mode = $state(new Set(presetSets[DEFAULT]));
 	const sameSet = (/** @type {Set<number>} */ a, /** @type {Set<number>} */ b) => a.size === b.size && [...a].every((x) => b.has(x));
 	const preset = $derived(PRESETS.find((k) => sameSet(mode, presetSets[k])) ?? null);
+	const loud = $derived(preset === 'A' || mode.size >= LOUD_AT);
 
 	function choose(/** @type {string} */ k) {
 		mode = new Set(presetSets[k]);
@@ -52,6 +56,35 @@
 	const mapElectorates = $derived(
 		'winners' in sv ? data.electorates.map((/** @type {any} */ e) => ({ ...e, flips: sv.winners[e.id].party !== e.winner })) : data.electorates
 	);
+	const byId = Object.fromEntries(data.electorates.map((/** @type {any} */ e) => [e.id, e]));
+	/**
+	 * The candidate who'd win electorate e for `party` (null: one with no party list): that party's
+	 * candidate there (the top one with no list, for null), or null if it stood none. Where the party
+	 * vote decides the electorate, this assumes the party's candidate would be the same.
+	 */
+	function winnerName(/** @type {any} */ e, /** @type {string | null} */ party, short = false) {
+		const c = e.candidates.find((/** @type {any} */ c) => c.party === party);
+		if (!c) return null;
+		const full = candidateName(c.name);
+		if (!short) return full;
+		// First given name and surname: "Barbara Joan Kuriger" → "Barbara Kuriger".
+		const given = c.name.slice(c.name.indexOf(',') + 1).trim().split(/\s+/);
+		return given.length > 1 ? full.replace(given.slice(1).join(' ') + ' ', '') : full;
+	}
+	/** "Naisi Chen (Labour) wins", or without a candidate, "Labour wins" / "the Greens win". */
+	function winsText(/** @type {any} */ e, /** @type {string | null} */ id, short = false) {
+		const who = winnerName(e, id, short);
+		if (who) return `${who} (${id ? name(id) : 'independent'}) wins`;
+		if (!id) return 'an independent wins';
+		const p = partyOf(id);
+		return `${prose(p)} ${verb(p, 'wins', 'win')}`;
+	}
+	/** "Naisi Chen (Labour)" for a table cell. */
+	const whoCell = (/** @type {any} */ e, /** @type {string | null} */ id) => {
+		const who = winnerName(e, id);
+		const party = id ? name(id) : 'Independent';
+		return who ? `${who} (${party})` : party;
+	};
 	const general = data.electorates.filter((/** @type {any} */ e) => !e.maori);
 	const maori = data.electorates.filter((/** @type {any} */ e) => e.maori);
 </script>
@@ -63,12 +96,13 @@
 
 <h1>Single-vote MMP</h1>
 <p>
-	Give each voter one vote instead of two: it elects their electorate MP and counts as their party vote. A party then
-	can’t win electorates on votes that don’t also count towards its party vote, which is what causes most overhang.
+	<strong>How it works:</strong> Each voter casts one vote instead of two: it both elects their local MP and counts as
+	their party vote. In other words, “split voting” isn’t allowed.
 </p>
 <p>
-	The catch is that we don’t know how people would have used their one vote. Many voters split their two votes, so the
-	result depends on which of the two we take. Choose an assumption, or pick electorates on the map.
+	<strong>The catch</strong> is that we don’t know how split voters would have used their one vote, and the result
+	depends on whether we follow their electorate vote or their party vote. Choose an assumption preset (A–D), or pick by
+	electorate below.
 </p>
 
 <div class="toggle presets" role="group" aria-label="Assumption">
@@ -98,17 +132,24 @@
 	</ul>
 </div>
 
-{#if preset === 'A' && result}
+{#if loud && result}
 	<div class="warning" role="note">
-		<strong>Warning: this assumption sinks the smaller parties.</strong>
-		Smaller parties didn’t stand candidates everywhere, and many of their voters gave their electorate vote to a
-		National or Labour candidate. Counting everyone’s electorate vote as their only vote
-		{#if dropped.length}
-			pushes {listJoin(dropped.map(shareText))} under the 5% threshold, so {dropped.length === 1 ? 'it gets' : 'they get'} no seats.
-		{:else}
-			shrinks the smaller parties’ votes.
-		{/if}
-		With only one vote, they would campaign for it everywhere, so this is the most extreme case, not a likely one.
+		<p>
+			<strong>Warning: this assumption isn’t realistic!</strong>
+			Minor parties frequently run party-vote-only campaigns, knowing that their voters will give their electorate vote
+			to a candidate more likely to win. In particular, counting
+			{#if mode.size === data.electorates.length}everyone’s <em>electorate</em> vote as their <em>only</em> vote{:else}the
+				<em>electorate</em> vote as the <em>only</em> vote in {mode.size} of the {data.electorates.length} electorates{/if}
+			{#if dropped.length}
+				pushes {listJoin(dropped.map(shareText))} under the 5% threshold, so {dropped.length === 1 ? 'it gets' : 'they get'} no seats.
+			{:else}
+				shrinks the minor parties’ votes.
+			{/if}
+		</p>
+		<p>
+			Without split voting, parties would stand candidates in all electorates (or as many as they can) and campaign for
+			the single vote everywhere, so it’s more likely that their result would follow their party vote.
+		</p>
 	</div>
 {:else if dropped.length || added.length}
 	<p class="callout">
@@ -131,7 +172,7 @@
 	electorates={mapElectorates}
 	{names}
 	leader={(e) => ({ party: 'winners' in sv ? sv.winners[e.id].party : e.winner, who: '', margin: 'winners' in sv ? sv.winners[e.id].margin : 0 })}
-	describe={(e, l, party) => `${party} by ${fmtVotes(l.margin)} on the ${mode.has(e.id) ? 'electorate' : 'party'} vote. Click to use the ${mode.has(e.id) ? 'party' : 'electorate'} vote.`}
+	describe={(e, l, party) => `Using the ${mode.has(e.id) ? 'electorate' : 'party'} vote, ${party} by ${fmtVotes(l.margin)}.`}
 	flipLabel="changes hands"
 	ariaLabel="Electorates by who would win them"
 	maori
@@ -139,7 +180,16 @@
 	selected={(e) => mode.has(e.id)}
 	selectedLabel="follows the electorate vote"
 	hint="Hover over an electorate, or click or tap it to switch which vote it follows."
-/>
+>
+	{#snippet caption(/** @type {any} */ e, /** @type {any} */ l)}
+		{@const follows = mode.has(e.id) ? 'electorate' : 'party'}
+		<span class="mini" aria-hidden="true"><span class="side" class:active={follows === 'party'}>p</span><span
+			class="switch" class:on={follows === 'electorate'}><span class="thumb"></span></span><span
+			class="side" class:active={follows === 'electorate'}>e</span></span>
+		Using the <strong>{follows}</strong> vote, {winsText(e, l.party, true)} by {fmtVotes(l.margin)}.
+		<span class="muted">(Click to switch to the {follows === 'party' ? 'electorate' : 'party'} vote.)</span>
+	{/snippet}
+</GeoMap>
 
 {#if 'flips' in sv}
 	<h3>{sv.flips.length} electorate{sv.flips.length === 1 ? '' : 's'} change{sv.flips.length === 1 ? 's' : ''} hands</h3>
@@ -151,8 +201,8 @@
 					{#each sv.flips as f (f.id)}
 						<tr>
 							<td>{f.name}</td>
-							<td><span class="swatch" style:background={colour(f.from)}></span>{f.from ? name(f.from) : 'Independent'}</td>
-							<td><span class="swatch" style:background={colour(f.to)}></span>{f.to ? name(f.to) : 'Independent'}{#if f.no_candidate}<span class="muted"> (stood no candidate)</span>{/if}</td>
+							<td><span class="swatch" style:background={colour(f.from)}></span>{whoCell(byId[f.id], f.from)}</td>
+							<td><span class="swatch" style:background={colour(f.to)}></span>{whoCell(byId[f.id], f.to)}{#if f.no_candidate}<span class="muted"> (stood no candidate)</span>{/if}</td>
 							<td class="num">{fmtVotes(f.margin)}</td>
 							<td>{f.mode === 'candidate' ? 'electorate vote' : 'party vote'}</td>
 						</tr>
@@ -194,6 +244,7 @@
 {/if}
 
 <style>
+	.warning p { margin: 0.3em 0; }
 	.presets { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 1em 0; }
 	.presets button {
 		font: inherit; font-size: 0.9rem; padding: 0.3em 0.8em; border-radius: 4px; cursor: pointer; text-align: left;
@@ -214,11 +265,16 @@
 		position: relative; flex: none; width: 2.1em; height: 1.2em; padding: 0; border: 0; border-radius: 1em;
 		background: var(--text-3); cursor: pointer; transition: background 0.15s;
 	}
-	.switch[aria-checked='true'] { background: var(--accent); }
+	.switch[aria-checked='true'], .switch.on { background: var(--accent); }
 	.switch .thumb {
 		position: absolute; top: 0.15em; left: 0.15em; width: 0.9em; height: 0.9em; border-radius: 50%;
 		background: var(--surface); transition: transform 0.15s;
 	}
-	.switch[aria-checked='true'] .thumb { transform: translateX(0.9em); }
+	.switch[aria-checked='true'] .thumb, .switch.on .thumb { transform: translateX(0.9em); }
+	/* The hovered electorate's switch, in the map's caption (not a control: the map is). */
+	/* At the caption's right-hand end; the caption is a flex item, so it can float. */
+	.mini { float: right; display: inline-flex; align-items: center; gap: 0.3em; margin: 0.05em 0 0 1em; line-height: 1; }
+	.mini .switch { display: inline-block; cursor: default; }
+	.mini .side { width: auto; font-size: 0.85rem; }
 	.switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>
