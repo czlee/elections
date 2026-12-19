@@ -9,6 +9,9 @@
 	// gives the hover caption, so a page can have as many views as it likes.
 	// Electorates with `omitted` set (no projection) are drawn faded, with the
 	// preliminary leader's colour, and `flips` ones are hatched.
+	//
+	// With `onselect`, an electorate is a button that calls it (instead of a link
+	// to `href`), and `selected(e)` outlines the ones the page has chosen.
 	import { geoIdentity, geoPath } from 'd3-geo';
 	import { feature } from 'topojson-client';
 	import topo from './data/electorates-2025.topo.json';
@@ -21,13 +24,20 @@
 	 *   names: Record<string, string>,
 	 *   leader: (e: any) => Leader,
 	 *   describe: (e: any, leader: Leader, party: string) => string,
-	 *   href: (e: any) => string,
+	 *   href?: (e: any) => string,
 	 *   flipLabel: string,
 	 *   ariaLabel: string,
-	 *   maori?: boolean
+	 *   maori?: boolean,
+	 *   onselect?: (e: any) => void,
+	 *   selected?: (e: any) => boolean,
+	 *   selectedLabel?: string,
+	 *   hint?: string
 	 * }}
 	 */
-	let { electorates, names, leader: siteLeader, describe, href, flipLabel, ariaLabel, maori: showMaori = false } = $props();
+	let {
+		electorates, names, leader: siteLeader, describe, href, flipLabel, ariaLabel, maori: showMaori = false,
+		onselect, selected, selectedLabel = '', hint = 'Hover over or tap an electorate.'
+	} = $props();
 
 	const t = /** @type {any} */ (topo);
 	const general = /** @type {any} */ (feature(t, t.objects.general)).features;
@@ -91,12 +101,26 @@
 		onmouseenter: () => (hovered = name), onmouseleave: () => (hovered = null),
 		onfocus: () => (hovered = name), onblur: () => (hovered = null)
 	});
+	/** A link to the electorate's page, or with `onselect`, a button that calls it. */
+	function target(/** @type {any} */ e) {
+		if (!e) return {};
+		if (!onselect) return { href: href?.(e) };
+		const select = () => onselect?.(e);
+		return {
+			role: 'button', tabindex: 0, 'aria-pressed': selected?.(e) ?? false,
+			onclick: select,
+			onkeydown: (/** @type {KeyboardEvent} */ ev) => {
+				if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(); }
+			}
+		};
+	}
+	const isSelected = (/** @type {any} */ f) => !!selected?.(byName[f.properties.name]);
 </script>
 
 {#snippet shapes(/** @type {any[]} */ features, /** @type {any} */ path)}
 	{#each features as f (f.properties.name)}
 		{@const e = byName[f.properties.name]}
-		<a href={e && href(e)} aria-label={f.properties.name} {...hover(f.properties.name)}>
+		<a {...target(e)} aria-label={f.properties.name} {...hover(f.properties.name)}>
 			<path d={path(f)} fill={fill(f.properties.name)} class:omitted={e?.omitted}>
 				<title>{f.properties.name}</title>
 			</path>
@@ -106,15 +130,18 @@
 			{/if}
 		</a>
 	{/each}
-	<!-- The hover outline is drawn last, on top of every shape: SVG paints in
+	<!-- The outlines are drawn last, on top of every shape: SVG paints in
 	     document order, so neighbours drawn later would otherwise cover the
-	     outer half of its stroke. -->
+	     outer half of their strokes. -->
+	{#if selected}
+		{#each features.filter(isSelected) as f (f.properties.name)}<path d={path(f)} class="selected-outline" />{/each}
+	{/if}
 	{@const h = hovered && features.find((/** @type {any} */ f) => f.properties.name === hovered)}
 	{#if h}<path d={path(h)} class="hover-outline" />{/if}
 {/snippet}
 
 <figure>
-	<p class="caption" class:idle={!hoveredInfo} aria-live="polite">{#if hoveredInfo}<span><strong>{hoveredInfo.name}:</strong>{hoveredInfo.text}</span>{:else}Hover over or tap an electorate.{/if}</p>
+	<p class="caption" class:idle={!hoveredInfo} aria-live="polite">{#if hoveredInfo}<span><strong>{hoveredInfo.name}:</strong>{hoveredInfo.text}</span>{:else}{hint}{/if}</p>
 	<div class="maps" class:with-maori={showMaori}>
 		<div class="main">
 			<svg viewBox="0 0 {MAIN_W} {MAIN_H}" role="img" aria-label={ariaLabel}>
@@ -155,6 +182,7 @@
 			<li><span class="swatch" style:background={colour(p.id)}></span>{p.id ? names[p.id] ?? p.id : 'Other'} {p.n}</li>
 		{/each}
 		<li><span class="flip-key"></span>{flipLabel}</li>
+		{#if selectedLabel && electorates.some((e) => selected?.(e))}<li><span class="selected-key"></span>{selectedLabel}</li>{/if}
 		{#if electorates.some((e) => e.omitted)}<li><span class="omit-key"></span>not projected</li>{/if}
 	</ul>
 </figure>
@@ -181,6 +209,9 @@
 	svg { width: 100%; display: block; height: auto; }
 	path { stroke: var(--surface); stroke-width: 0.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 	path.hover-outline { fill: none; stroke: var(--highlight); stroke-width: 2; pointer-events: none; }
+	path.selected-outline { fill: none; stroke: var(--text); stroke-width: 1.4; pointer-events: none; }
+	a[role='button'] { cursor: pointer; }
+	a[role='button']:focus-visible { outline: none; }
 	path.omitted { opacity: 0.45; }
 	path.hatch { stroke: none; pointer-events: none; }
 	.hatch-stripe { fill: var(--surface); opacity: 0.6; }
@@ -203,4 +234,8 @@
 		background: repeating-linear-gradient(-45deg, var(--text-3) 0 2px, color-mix(in srgb, var(--text-3) 40%, var(--surface)) 2px 4px);
 	}
 	.omit-key { opacity: 0.45; }
+	.selected-key {
+		display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.35em; vertical-align: -0.05em;
+		border: 1.5px solid var(--text); border-radius: 2px;
+	}
 </style>
