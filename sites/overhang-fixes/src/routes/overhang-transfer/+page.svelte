@@ -1,0 +1,194 @@
+<script>
+	import Result from '#lib/components/Result.svelte';
+	import GallagherWorking from '#lib/components/GallagherWorking.svelte';
+	import TransferBars from '#lib/components/TransferBars.svelte';
+	import { colour } from '$common/parties.js';
+	import { pct, pp, votes as fmtVotes } from '$common/format.js';
+	import { data, name, listJoin } from '#lib/site.js';
+
+	const t = data.fixes.transfer;
+	const result = t.result;
+	const PROPOSAL = 'https://bjsmith.github.io/equalcount/';
+	const estimated = t.transfers.some((/** @type {any} */ x) => x.source === 'estimate');
+	const uncovered = t.transfers.filter((/** @type {any} */ x) => !x.covered);
+	const sum = (/** @type {Record<string, number>} */ o) => Object.values(o).reduce((a, b) => a + b, 0);
+	const totalVotes = Object.values(result.votes).reduce((a, b) => a + /** @type {number} */ (b), 0) + result.other_votes;
+	const parties = Object.keys(t.adjusted_votes).sort((a, b) => (result.votes[b] ?? 0) - (result.votes[a] ?? 0));
+	const notInParliament = Object.entries(result.votes)
+		.filter(([p]) => !result.qualified.includes(p)).reduce((a, [, v]) => a + /** @type {number} */ (v), 0) + result.other_votes;
+	/** The votes a full-width bar stands for: the longest bar on the page. */
+	// With the share slider at 100%, an overhang party's bar is its vote and all of its pool.
+	const max = Math.max(notInParliament, ...t.transfers.flatMap((/** @type {any} */ x) =>
+		[result.votes[x.party] + Math.max(x.needed, x.wasted + sum(x.split)), ...Object.keys(x.split).map((q) => result.votes[q])]));
+	const change = (/** @type {number} */ d) => (Math.round(d) > 0 ? '+' : Math.round(d) < 0 ? '−' : '') + fmtVotes(Math.abs(d));
+</script>
+
+<svelte:head>
+	<title>Overhang transfer: overhang fixes, {data.election}</title>
+	<meta name="description" content="New Zealand’s {data.election} election under the Overhang Transfer, which counts some split votes for the party in overhang." />
+</svelte:head>
+
+<h1>Overhang transfer</h1>
+<p>
+	<strong>How it works:</strong> If a party wins more electorates than its party vote entitles it to, some of the party
+	votes on ballots that elected its electorate MPs count for it instead. First come party votes for parties that didn’t
+	make it into Parliament, then the same fraction of each other party’s, just enough for the party’s share of 120 seats
+	to cover its electorates. Ben Smith proposes this in <a href={PROPOSAL} target="_blank" rel="noopener">Every voter counts equally</a>, which
+	explains it in full.
+</p>
+
+<div class="assumptions">
+	<h2>Assumptions</h2>
+	<ul>
+		<li>Everyone votes as they did. (Under different rules, some tactical voting would probably change.)</li>
+		{#if estimated}
+			<li>
+				The Electoral Commission publishes the {data.election} split votes (how each electorate’s voters cast their
+				party votes) on 29 January 2027. Until then, they’re estimated as the proposal does: from how each party’s voters
+				split in {t.rates_from}, scaled to add up to each winner’s {data.election} candidate vote. The real figures could
+				change the result by a seat or so.
+			</li>
+		{/if}
+		<li>
+			If even all of a party’s split votes aren’t enough, it keeps its electorates as overhang. (So does the proposal’s
+			report; its {data.election} model instead takes the seat from other parties’ list seats, keeping the House at 120.)
+		</li>
+		<li>The Gallagher indices compare seats with the party vote as cast, before any transfer.</li>
+	</ul>
+</div>
+
+<Result {result} />
+
+<h2>The transfer</h2>
+{#each t.transfers as x (x.party)}
+	{@const split = sum(x.split)}
+	{@const rows = [
+		{ id: null, label: 'Not in Parliament', total: notInParliament, split: x.wasted, moved: x.wasted_used },
+		...Object.entries(x.split).map(([q, n]) => ({ id: q, label: name(q), total: result.votes[q], split: /** @type {number} */ (n), moved: x.moved[q] }))
+	]}
+	<h3><span class="swatch" style:background={colour(x.party)}></span>{name(x.party)}</h3>
+	<p>
+		{name(x.party)} won {x.electorates} electorates on a party vote entitling it to {x.entitlement_before}.
+		{#if x.covered}
+			It needs {fmtVotes(x.total)} more votes: all {fmtVotes(x.wasted_used)} for parties not in Parliament,
+			then the same share, <strong>{pct(x.f, 1)}</strong>, of every other party’s votes on ballots that elected a
+			{name(x.party)} MP.
+		{:else}
+			Every party gives up <strong>all</strong> its votes on ballots that elected a {name(x.party)} MP,
+			{fmtVotes(x.total)} in all, and it still isn’t enough, so {name(x.party)} keeps
+			{x.electorates - result.entitlement[x.party]} of its electorates as overhang.
+		{/if}
+	</p>
+	<TransferBars {x} votes={result.votes} {notInParliament} {max} ev={t.electorate_votes} {estimated} legend={x === t.transfers[0]}
+		transfers={t.transfers} qualified={result.qualified} otherSeats={result.other_seats} />
+	<details class="in-numbers">
+	<summary class="small">In numbers</summary>
+	<div class="table-wrap">
+		<table class="in-numbers-table">
+			<thead>
+				<tr>
+					<th rowspan="2">Party</th>
+					<th class="num" rowspan="2">Party vote</th>
+					<th class="num" rowspan="2">Votes ineligible<br />for transfer</th>
+					<th class="group" colspan="4">On ballots that elected a {name(x.party)} MP{#if x.source === 'estimate'}{' '}<span class="est">(estimated)</span>{/if}</th>
+				</tr>
+				<tr>
+					<th class="num">Total</th>
+					<th class="num">Stays</th>
+					<th class="num">Moves</th>
+					<th class="num">Share moved</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr class="own">
+					<td><span class="swatch" style:background={colour(x.party)}></span>{name(x.party)}</td>
+					<td class="num">{fmtVotes(result.votes[x.party])}</td>
+					<td class="num muted">—</td>
+					<td class="num muted">—</td>
+					<td class="num muted">—</td>
+					<td class="num">+{fmtVotes(x.total)}<br /><span class="small muted">{fmtVotes(x.needed)} needed</span></td>
+					<td class="num muted">—</td>
+				</tr>
+				{#each rows as r (r.id)}
+					<tr>
+						<td><span class="swatch" style:background={colour(r.id)}></span>{r.label}</td>
+						<td class="num">{fmtVotes(r.total)}</td>
+						<td class="num">{fmtVotes(r.total - r.split)}</td>
+						<td class="num">{fmtVotes(r.split)}</td>
+						<td class="num">{fmtVotes(r.split - r.moved)}</td>
+						<td class="num">−{fmtVotes(r.moved)}</td>
+						<td class="num">{r.split > 0 ? pct(r.moved / r.split) : '—'}</td>
+					</tr>
+				{/each}
+				<tr class="total">
+					<td>Total from other parties</td>
+					<td class="num">{fmtVotes(rows.reduce((a, r) => a + r.total, 0))}</td>
+					<td class="num">{fmtVotes(rows.reduce((a, r) => a + r.total - r.split, 0))}</td>
+					<td class="num">{fmtVotes(x.wasted + split)}</td>
+					<td class="num">{fmtVotes(x.wasted + split - x.total)}</td>
+					<td class="num">−{fmtVotes(x.total)}</td>
+					<td></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<p class="small muted">
+		{#if x.covered}Moves: all the votes for parties not in Parliament, then {pct(x.f, 2)} of each other party’s.{:else}Moves:
+		all of them, {fmtVotes(x.needed - x.total)} short of what {name(x.party)} needs.{/if}
+	</p>
+	</details>
+{/each}
+<p class="small muted">A party’s own party votes, and informal party votes, don’t move.</p>
+
+<h2>Votes after the transfer</h2>
+<div class="table-wrap">
+	<table>
+		<thead>
+			<tr>
+				<th>Party</th>
+				<th class="num">Party vote</th>
+				<th class="num">%</th>
+				<th class="num">After the transfer</th>
+				<th class="num">%</th>
+				<th class="num">Change</th>
+				<th class="num">%</th>
+				<th class="num">Share of 120</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each parties as p (p)}
+				<tr>
+					<td><span class="swatch" style:background={colour(p)}></span>{name(p)}</td>
+					<td class="num">{fmtVotes(result.votes[p])}</td>
+					<td class="num">{pct(result.votes[p] / totalVotes)}</td>
+					<td class="num">{fmtVotes(t.adjusted_votes[p])}</td>
+					<td class="num">{pct(t.adjusted_votes[p] / totalVotes)}</td>
+					<td class="num">{change(t.adjusted_votes[p] - result.votes[p])}</td>
+					<td class="num">{pp((t.adjusted_votes[p] - result.votes[p]) / totalVotes)}</td>
+					<td class="num">{result.entitlement[p] ?? 0}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</table>
+</div>
+<p class="small muted">
+	Shares are of all party votes, including parties not in Parliament{#if uncovered.length}. {listJoin(uncovered.map((/** @type {any} */ x) => name(x.party)))}
+	still {uncovered.length === 1 ? 'wins' : 'win'} more electorates than {uncovered.length === 1 ? 'its' : 'their'} share,
+	so the House has {result.house} seats{/if}.
+</p>
+
+<GallagherWorking {result} />
+
+<style>
+	h3 { font-size: 1.05rem; margin: 1.2em 0 0.3em; }
+	.in-numbers summary { cursor: pointer; color: var(--text-2); }
+	tr.total td { font-weight: 600; }
+	/* The heading over Total, Stays, Moves and Share moved, inverted so it reads as one band over them.
+	   (Tried and dropped: tinting the four columns, which looked like two tables side by side.) */
+	.in-numbers-table th.group {
+		text-align: center; font-weight: 600; background: var(--text-2); color: var(--surface);
+		border-radius: 4px 4px 0 0; border-bottom: none;
+	}
+	.in-numbers-table th.group .est { font-weight: 400; opacity: 0.85; }
+	tr.own td { border-bottom-width: 2px; }
+</style>

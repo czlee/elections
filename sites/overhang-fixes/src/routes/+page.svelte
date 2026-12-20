@@ -22,6 +22,7 @@
 		...Object.entries(f.enlarge.presets).map(([n, x]) => ({ label: 'Bigger House', sub: `${n} seats before overhang`, path: '/bigger-house/', r: /** @type {any} */ (x).result })),
 		{ label: 'Balancing seats', path: '/balancing-seats/', r: f.balancing.result },
 		{ label: 'Party vote coverage', path: '/party-vote-coverage/', r: f.coverage.result },
+		{ label: 'Overhang transfer', sub: f.transfer.rates_from ? 'Split votes estimated' : undefined, path: '/overhang-transfer/', r: f.transfer.result },
 		{ label: 'Weighted MP votes', path: '/weighted-votes/', r: f.weighted.result, weighted: true },
 		...Object.entries(f.single_vote.presets).map(([k, x]) => ({
 			label: `Single vote ${k}`, sub: PRESET_TEXT[/** @type {'A'} */ (k)].short, path: `/single-vote/#${k}`,

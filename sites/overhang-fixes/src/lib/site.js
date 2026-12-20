@@ -17,6 +17,7 @@ export const FIXES = [
 	{ slug: 'bigger-house', title: 'A bigger House', nav: 'Bigger House' },
 	{ slug: 'balancing-seats', title: 'Balancing seats', nav: 'Balancing seats' },
 	{ slug: 'party-vote-coverage', title: 'Party vote coverage', nav: 'Party vote coverage' },
+	{ slug: 'overhang-transfer', title: 'Overhang transfer', nav: 'Overhang transfer' },
 	{ slug: 'weighted-votes', title: 'Weighted MP votes', nav: 'Weighted votes' },
 	{ slug: 'single-vote', title: 'Single-vote MMP', nav: 'Single vote' }
 ];

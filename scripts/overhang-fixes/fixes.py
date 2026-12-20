@@ -10,6 +10,8 @@ candidate_votes.csv), e.g. `fixes.py 2026`. Writes:
   results/overhang-fixes/<election>/summary.csv  one row per fix
   results/overhang-fixes/<election>/flips.csv    electorates that change hands
       under single-vote MMP
+  results/overhang-fixes/<election>/transfer.csv the Overhang Transfer's split
+      ballots in each electorate an overhanging party won
 
 and prints a summary.
 
@@ -39,6 +41,18 @@ electorates are as they were.
   weighted     Overhanging parties keep all their MPs, but each MP's vote is
                weighted by entitlement / electorates won, so the House has 120
                votes. Gallagher is on votes.
+  transfer     The Overhang Transfer (Ben Smith, https://bjsmith.github.io/equalcount/). Who qualifies
+               is settled on the actual votes first. Then each overhanging party P is credited with party
+               votes from ballots whose electorate vote went to one of P's winning candidates: first those
+               whose party vote went to a party that didn't qualify, then the same fraction f of each
+               qualifying party's, which those parties lose; just enough for P's Sainte-Laguë share of 120
+               to cover its electorates. With several overhanging parties, each is solved in turn, holding
+               the others fixed, until none changes. If all of P's ballots aren't enough, P keeps its
+               electorates as overhang (as in the proposal's report; its 2026 model instead takes the seat
+               from other parties' list seats). Split votes are the Electoral Commission's per-electorate
+               tables where we have them (data/elections/<election>/raw/csv/split-votes-electorate-*.csv),
+               else estimated from an earlier election's national rates, as the proposal's 2026 model does
+               (ESTIMATE_FROM). Gallagher is on the actual party votes.
   single vote  One vote counts for both the electorate and the party. Which of
                the two votes a voter would have cast is the assumption, made per
                electorate: "party" uses the party vote, "candidate" the
@@ -80,6 +94,9 @@ ENLARGE_PRESETS = [150, 170]
 SLIDER = range(120, 201)
 MAJOR = {"national", "labour"}
 BALANCING_LIMIT = 10000  # give up looking for a House with no overhang beyond this
+# Where an election has no official split-vote tables yet, the Overhang Transfer estimates its split votes
+# from this election's national split-vote rates (as its 2026 model does).
+ESTIMATE_FROM = {"2026": "2023"}
 
 # Blocs by election, from pre-election announcements. Party ids are the sections of party_names.toml.
 BLOCS = {
@@ -174,11 +191,14 @@ def qualified(votes, won):
     return sorted(p for p in votes if votes[p] >= seats.THRESHOLD * total or won.get(p, 0) > 0)
 
 
-def outcome(el, votes, won, other, total_seats=BASE, other_votes=0, mps=None, weights=None):
+def outcome(el, votes, won, other, total_seats=BASE, other_votes=0, mps=None, weights=None, ent=None):
     """The result as the site shows it. votes: {pid: party votes}; won: {pid: electorates}; other:
     electorates won by candidates with no party list; total_seats: the House before overhang. mps:
-    {pid: (electorate, list)} if not the usual allocation (coverage). weights: {pid: weight} (weighted)."""
-    ent = entitlements(votes, won, other, total_seats)
+    {pid: (electorate, list)} if not the usual allocation (coverage). weights: {pid: weight} (weighted). ent:
+    {pid: entitlement} if not from these votes (transfer: from the votes after the transfer; Gallagher is still
+    on these votes)."""
+    if ent is None:
+        ent = entitlements(votes, won, other, total_seats)
     if mps is None:
         alloc = seats.allocate(votes, won, other, total_seats)
         mps = {p: (e, l) for p, (e, l, _) in alloc.items()}
@@ -320,6 +340,299 @@ def weighted(el, votes, won, other):
     return {"result": result}
 
 
+def split_tables(election, prefix):
+    """The Electoral Commission's split-vote tables for this election (data/elections/<election>/raw/csv/,
+    downloaded by hand: the site refuses scripts), as {table name: (header, rows)}. Each row is a party
+    vote: its party (as in the file), its number of party votes, then the percentage of them whose
+    electorate vote went to each column's candidate (or party, in the summary tables)."""
+    tables = {}
+    directory = os.path.join("data", "elections", election, "raw", "csv")
+    if not os.path.isdir(directory):
+        return tables
+    for filename in sorted(os.listdir(directory)):
+        if filename.startswith(prefix) and filename.endswith(".csv"):
+            with open(os.path.join(directory, filename), newline="", encoding="utf-8-sig") as f:
+                rows = list(csv.reader(f))
+            tables[filename[:-4]] = (rows[0], [r for r in rows[1:] if r and not r[0].startswith("Total")])
+    return tables
+
+
+def official_splits(el, P):
+    """{electorate id: {party-vote party (pid, "informal" or None for no list): ballots}}: the ballots in each
+    electorate P won whose electorate vote went to P's winner, from the official per-electorate split-vote
+    tables, or None if there aren't any for this election. Ballots are the party votes times the
+    percentage, so they're rounded to the table's two decimal places."""
+    tables = split_tables(el.election, "split-votes-electorate-")
+    if not tables:
+        return None
+    by_name = {}
+    for header, rows in tables.values():
+        by_name[plain(header[0].split("\n")[0].split(" ", 1)[1])] = (header, rows)
+    year = el.election[:4]
+    result = {}
+    for e in el.electorates.values():
+        winner = el.actual_winner(e)
+        if winner["party"] != P:
+            continue
+        if plain(e["name"]) not in by_name:
+            raise ValueError("no split-vote table for {0}".format(e["name"]))
+        header, rows = by_name[plain(e["name"])]
+        # The winner's column, by party (a party stands one candidate an electorate; names can be longer here).
+        col = [i for i, h in enumerate(header) if h.endswith(")") and " (" in h
+               and el.names.ids.get((year, h[h.rindex(" (") + 2:-1].strip())) == P]
+        if len(col) != 1:
+            raise ValueError("{0}: can't find {1} in the split-vote table".format(e["name"], winner["name"]))
+        ballots = Counter()
+        for r in rows:
+            party = "informal" if r[0].startswith("Informal") else el.names.party_id(year, r[0].strip())
+            ballots[party if party == "informal" or party in el.list_parties else None] += \
+                int(r[1]) * float(r[col[0]]) / 100
+        result[e["id"]] = dict(ballots)
+    return result
+
+
+def split_key(name, election, names, parties=None):
+    """The key for a split-vote table's row or column name: a party id ("other" for a party not in
+    `parties`, if given), "informal" (informal party votes), "other" (candidates with no party list),
+    "none" (no valid electorate vote: informal, or party vote only), or None for a column to skip."""
+    name = name.strip()
+    if name.startswith("Informal"):
+        return "informal"
+    if name.startswith("Independents"):
+        return "other"
+    if name.startswith(("Candidate Informal", "Party Vote Only")):
+        return "none"
+    if name.startswith(("Total", "General Electorates", "Māori Electorates", "All Electorates")):
+        return None
+    pid = names.party_id(election, name)
+    return pid if parties is None or pid in parties else "other"
+
+
+def split_matrix(header, rows, election, names, q_parties):
+    """A national split-vote table as {row: {column: (votes, rate)}}: rows are party-vote groups (each party
+    in q_parties, "other" for the rest together, "informal"), columns as split_key gives them."""
+    cols = [(i, split_key(h, election, names)) for i, h in enumerate(header) if i >= 2]
+    cols = [(i, k) for i, k in cols if k is not None]
+    votes, totals = {}, Counter()
+    for row in rows:
+        r = split_key(row[0], election, names, q_parties)
+        n = int(row[1])
+        totals[r] += n
+        for i, k in cols:
+            votes.setdefault(r, Counter())[k] += n * float(row[i]) / 100
+    # Rates are of the row's party votes, not of the percentages' sum (which rounding leaves near, not at, 100).
+    return {r: {k: (v, v / totals[r]) for k, v in c.items()} for r, c in votes.items()}
+
+
+def previous_rates(rates_from, q_parties):
+    """{"general"/"maori": {row: {column: rate}}} from an earlier election's national split-vote tables."""
+    previous = PartyNames()
+    rates = {}
+    for kind in ("general", "maori"):
+        t = split_tables(rates_from, "split-votes-" + kind)
+        if "split-votes-" + kind not in t:
+            sys.exit("no {0} split-vote table for {1}: download it into data/elections/{1}/raw/csv/".format(
+                kind, rates_from))
+        m = split_matrix(*t["split-votes-" + kind], rates_from[:4], previous, q_parties)
+        rates[kind] = {r: {k: rate for k, (_, rate) in c.items()} for r, c in m.items()}
+    return rates
+
+
+def estimated_splits(el, P, q_parties, rates):
+    """As official_splits, but estimated as the Overhang Transfer's 2026 model does (bjsmith/equalcount,
+    model_2026.py), from the previous election's national split-vote rates: of the party-q voters in an
+    electorate P won, k * rate[q] voted for P's candidate, where rate[q] is the share of party-q voters who
+    did so last time (in the general or Māori electorates, as this one is), and k is set so the ballots add
+    up to the winner's candidate vote. Qualifying parties have their own rates; the rest share one, last
+    time's non-qualifying parties' together. Returns ({electorate id: {party: ballots}}, {electorate id: k})."""
+    splits, ks = {}, {}
+    informal = {int(row["elec_id"]): int(row["total_party_informals"]) for row in read_csv(el.election, "electorate_stats.csv")}
+    for e in el.electorates.values():
+        winner = el.actual_winner(e)
+        if winner["party"] != P:
+            continue
+        r = {q: c.get(P, 0) for q, c in rates["maori" if e["maori"] else "general"].items()}
+        pv = Counter()
+        for p, v in e["party"].items():
+            pv[p if p in q_parties else None] += v
+        pv["informal"] = informal[e["id"]]
+        base = {q: pv[q] * r["other" if q is None else q] for q in pv}
+        lo, hi = 0.0, 100.0
+        for _ in range(100):
+            k = (lo + hi) / 2
+            lo, hi = (k, hi) if sum(min(pv[q], k * base[q]) for q in pv) < winner["votes"] else (lo, k)
+        splits[e["id"]] = {q: min(pv[q], hi * base[q]) for q in pv}
+        ks[e["id"]] = hi
+    return splits, ks
+
+
+def electorate_votes(el, q_parties, rates, fixed):
+    """How each party's voters cast their electorate votes, nationally: {row: {column: votes}}, rows and
+    columns as in split_matrix. From the official all-electorates split-vote table if there is one, else
+    estimated: in each electorate, a table of party vote (rows) by candidate (columns, plus one for no valid
+    electorate vote), started from the earlier election's rates (by the candidate's party) and scaled in
+    turn until every row adds up to the party's vote and every column to the candidate's (iterative
+    proportional fitting). fixed: {electorate id: {row: ballots}}, the winner's column where the transfer
+    already estimated it, kept as it is."""
+    official = split_tables(el.election, "split-votes-all")
+    if "split-votes-all" in official:
+        m = split_matrix(*official["split-votes-all"], el.election[:4], el.names, q_parties)
+        return {r: {k: v for k, (v, _) in c.items()} for r, c in m.items()}, "official"
+    total_cast = {int(row["elec_id"]): int(row["total_votes_cast"]) for row in read_csv(el.election, "electorate_stats.csv")}
+    informal = {int(row["elec_id"]): int(row["total_party_informals"]) for row in read_csv(el.election, "electorate_stats.csv")}
+    national = {}
+    for e in el.electorates.values():
+        r = rates["maori" if e["maori"] else "general"]
+        row_target = Counter()
+        for p, v in e["party"].items():
+            row_target[p if p in q_parties else "other"] += v
+        row_target["informal"] = informal[e["id"]]
+        rows = sorted(row_target, key=str)
+        cands = e["candidates"]
+        col_key = [c["party"] if c["party"] is not None and any(c["party"] in r[q] for q in r) else "other" for c in cands]
+        col_target = [c["votes"] for c in cands] + [total_cast[e["id"]] - sum(c["votes"] for c in cands)]
+        col_key.append("none")
+        fixed_col = None
+        if e["id"] in fixed:
+            fixed_col = cands.index(el.actual_winner(e))
+            fx = {("other" if q is None else q): v for q, v in fixed[e["id"]].items()}
+        grid = [[r[q].get(k, 0) + 1e-9 for k in col_key] for q in rows]
+        rt = [row_target[q] - (fx.get(q, 0) if fixed_col is not None else 0) for q in rows]
+        if fixed_col is not None:
+            for i in range(len(rows)):
+                grid[i][fixed_col] = 0.0
+            col_target[fixed_col] = 0
+        for _ in range(1000):
+            for i, row in enumerate(grid):
+                s_ = sum(row)
+                if s_ > 0:
+                    grid[i] = [x * rt[i] / s_ for x in row]
+            worst = 0
+            for j in range(len(col_key)):
+                s_ = sum(row[j] for row in grid)
+                if s_ > 0:
+                    for row in grid:
+                        row[j] *= col_target[j] / s_
+                worst = max(worst, abs(s_ - col_target[j]))
+            if worst < 0.01:
+                break
+        if fixed_col is not None:
+            for i, q in enumerate(rows):
+                grid[i][fixed_col] = fx.get(q, 0)
+        for i, q in enumerate(rows):
+            for j, k in enumerate(col_key):
+                national.setdefault(q, Counter())[k] += grid[i][j]
+    return {q: dict(c) for q, c in national.items()}, "estimate"
+
+
+def electorate_votes_entry(el, q_parties, rates, fixed):
+    """The transfer's electorate_votes (rounded) and their source, if there's any way to get them."""
+    if rates is None and "split-votes-all" not in split_tables(el.election, "split-votes-all"):
+        return {"electorate_votes": None, "electorate_votes_source": None}
+    ev, source = electorate_votes(el, q_parties, rates, fixed)
+    return {"electorate_votes": {q: {k: round(v, 1) for k, v in sorted(c.items(), key=lambda x: -x[1])}
+                                 for q, c in ev.items()}, "electorate_votes_source": source}
+
+
+def transfer(el, votes, won, other):
+    """The Overhang Transfer (Ben Smith, https://bjsmith.github.io/equalcount/). See the docstring."""
+    q_parties = qualified(votes, won)
+    ent0 = entitlements(votes, won, other, BASE)
+    over = sorted(p for p in won if won[p] > ent0.get(p, 0))
+    rates_from = ESTIMATE_FROM.get(el.election)
+    rates = previous_rates(rates_from, q_parties) if rates_from else None
+    pools, per_electorate, source, fixed = {}, {}, {}, {}
+    for P in over:
+        splits = official_splits(el, P)
+        ks = {}
+        source[P] = "official"
+        if splits is None:
+            if rates is None:
+                sys.exit("no split-vote tables for {0}, and no ESTIMATE_FROM".format(el.election))
+            splits, ks = estimated_splits(el, P, q_parties, rates)
+            source[P] = "estimate"
+        fixed.update(splits)
+        wasted, split = 0.0, Counter()
+        for e_id, b in splits.items():
+            for q, n in b.items():
+                if q is None or (q != "informal" and q not in q_parties):
+                    wasted += n
+                elif q not in ("informal", P):
+                    split[q] += n
+            per_electorate.setdefault(P, []).append({"id": e_id, "ballots": b, "k": ks.get(e_id)})
+        pools[P] = {"wasted": wasted, "split": dict(split), "cap": wasted + sum(split.values())}
+
+    def adjusted(t):
+        v = {q: float(votes[q]) for q in q_parties}
+        for P, amount in t.items():
+            pool = pools[P]
+            f = max(0.0, amount - pool["wasted"]) / sum(pool["split"].values())
+            v[P] += amount
+            for q, n in pool["split"].items():
+                v[q] -= f * n
+        return v
+
+    def entitlement(t):
+        # Who qualifies is settled on the actual votes, before anything moves.
+        _, to_allocate, quotients = seats._quotients(adjusted(t), won, other, BASE, 0)
+        return Counter(p for _, p, _ in quotients[:to_allocate])
+
+    # The smallest transfer that covers each party's electorates, holding the others' fixed, until none changes.
+    # A party that all its pool can't cover takes it all and keeps its electorates as overhang.
+    t = {P: 0.0 for P in over}
+    for _ in range(50):
+        previous = dict(t)
+        for P in over:
+            def ok(amount):
+                return entitlement({**t, P: amount})[P] >= won[P]
+            if not ok(pools[P]["cap"]):
+                t[P] = pools[P]["cap"]
+                continue
+            # The smallest whole number of votes. (At the exact smallest amount, P's quotient would tie with
+            # the one it overtakes.)
+            lo, hi = 0, math.ceil(pools[P]["cap"])
+            while hi - lo > 1:
+                mid = (lo + hi) // 2
+                lo, hi = (lo, mid) if ok(min(mid, pools[P]["cap"])) else (mid, hi)
+            t[P] = min(hi, pools[P]["cap"]) if not ok(lo) else lo
+        if all(abs(t[P] - previous[P]) < 0.5 for P in over):
+            break
+    else:
+        raise ValueError("the transfers didn't settle")
+
+    adj = adjusted(t)
+    alloc = seats.allocate(adj, won, other, BASE, threshold=0)
+    ent = entitlement(t)
+    mps = {p: (e, l) for p, (e, l, _) in alloc.items()}
+    result = outcome(el, votes, won, other, mps=mps, ent=dict(ent))
+    def needed(P):
+        """The votes P would need to gain to cover its electorates, if they cost the others nothing more:
+        enough for its last electorate's quotient to beat the others' last quotient it has to displace."""
+        if ent[P] >= won[P]:
+            return t[P]
+        others = {q: v for q, v in adj.items() if q != P}
+        _, to_allocate, quotients = seats._quotients(others, won, other, BASE, 0)
+        return (2 * won[P] - 1) * quotients[to_allocate - won[P]][0] - (adj[P] - t[P])
+
+    transfers = []
+    for P in over:
+        pool = pools[P]
+        S = sum(pool["split"].values())
+        f = max(0.0, t[P] - pool["wasted"]) / S
+        transfers.append({
+            "party": P, "electorates": won[P], "entitlement_before": ent0.get(P, 0), "source": source[P],
+            # Precise enough for the site's slider to find the same seats at f (P's last seat is won by under a vote).
+            "wasted": round(pool["wasted"], 3), "wasted_used": round(min(t[P], pool["wasted"]), 3),
+            "split": {q: round(n, 3) for q, n in sorted(pool["split"].items(), key=lambda x: -x[1])},
+            "f": round(f, 9), "moved": {q: round(f * n, 3) for q, n in sorted(pool["split"].items(), key=lambda x: -x[1])},
+            "total": round(t[P], 3), "needed": round(needed(P), 3), "covered": ent[P] >= won[P],
+        })
+    return {"rates_from": rates_from if "estimate" in source.values() else None, "transfers": transfers,
+            "adjusted_votes": {p: round(v, 1) for p, v in sorted(adj.items(), key=lambda x: -x[1])},
+            "per_electorate": per_electorate, "result": result,
+            **electorate_votes_entry(el, q_parties, rates, fixed)}
+
+
 def preset_modes(el, preset):
     """The electorates (ids) in candidate mode for a single-vote preset."""
     es = el.electorates.values()
@@ -404,8 +717,10 @@ def main(election, outdir, sitedir, n_fixtures):
         "balancing": balancing(el, votes, won, other),
         "coverage": coverage(el, votes, won, other),
         "weighted": weighted(el, votes, won, other),
+        "transfer": transfer(el, votes, won, other),
         "single_vote": {"presets": {k: single_vote(el, preset_modes(el, k)) for k in "ABCD"}},
     }
+    per_electorate = fixes["transfer"].pop("per_electorate")
     # D is the actual party vote: its party totals must be exactly the actual ones.
     assert fixes["single_vote"]["presets"]["D"]["result"]["votes"] == actual["votes"]
 
@@ -435,7 +750,7 @@ def main(election, outdir, sitedir, n_fixtures):
 
     rows = [("actual", actual), *(("enlarge " + n, f["result"]) for n, f in fixes["enlarge"]["presets"].items()),
             ("balancing", fixes["balancing"]["result"]), ("coverage", fixes["coverage"]["result"]),
-            ("weighted", fixes["weighted"]["result"]),
+            ("weighted", fixes["weighted"]["result"]), ("transfer", fixes["transfer"]["result"]),
             *(("single vote " + k, f["result"]) for k, f in fixes["single_vote"]["presets"].items())]
     write_summary(el, os.path.join(outdir, "summary.csv"), rows)
     with open(os.path.join(outdir, "flips.csv"), "w", newline="", encoding="utf-8") as f:
@@ -444,6 +759,14 @@ def main(election, outdir, sitedir, n_fixtures):
         for k, s in fixes["single_vote"]["presets"].items():
             for fl in s["flips"]:
                 w.writerow([k, fl["id"], fl["name"], fl["from"], fl["to"], fl["margin"], fl["mode"]])
+    with open(os.path.join(outdir, "transfer.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        groups = sorted({q for es in per_electorate.values() for e in es for q in e["ballots"]}, key=str)
+        w.writerow(["overhanging party", "id", "electorate", "k", *("other" if q is None else q for q in groups)])
+        for P, es in per_electorate.items():
+            for e in es:
+                w.writerow([P, e["id"], el.electorates[e["id"]]["name"], "" if e["k"] is None else round(e["k"], 4),
+                            *(round(e["ballots"].get(q, 0), 1) for q in groups)])
     report(el, fixes, rows)
     print("\nwrote {0}/ and {1}/".format(outdir, sitedir))
 
@@ -494,6 +817,15 @@ def report(el, fixes, rows):
     w = fixes["weighted"]["result"]
     print("weighted: " + ", ".join("{0} MPs x{1:.3f}".format(name(p), s["weight"]) for p, s in w["seats"].items()
                                     if "weight" in s))
+    tr = fixes["transfer"]
+    print("transfer ({0}):".format("split votes estimated from {0}'s rates".format(tr["rates_from"])
+                                    if tr["rates_from"] else "official split votes"))
+    for x in tr["transfers"]:
+        print("  {0}: {1} electorates, entitled to {2}; wasted {3:,.0f} of {4:,.0f}, then f = {5:.4f} of {6:,.0f} split, "
+              "{7:,.0f} in all{8}".format(name(x["party"]), x["electorates"], x["entitlement_before"], x["wasted_used"],
+                                          x["wasted"], x["f"], sum(x["split"].values()), x["total"],
+                                          "" if x["covered"] else ": NOT COVERED, overhang"))
+        print("    moved: " + ", ".join("{0} {1:,.0f}".format(name(q), n) for q, n in x["moved"].items()))
     actual_q = set(fixes["actual"]["result"]["qualified"])
     for k, s in fixes["single_vote"]["presets"].items():
         r = s["result"]
