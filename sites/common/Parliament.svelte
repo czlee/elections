@@ -40,8 +40,8 @@
 	const total = $derived(placed.total);
 	const geometry = $derived(placed.geometry);
 	const dots = $derived(placed.dots);
-	// The inner arch's radius, and the labels inside it scaled to match (1 up to 250 seats; bigger
-	// Houses get more lanes, and so a bigger arch).
+	// The inner arch's radius, and the labels inside it scaled to match (1 at 4 lanes, up to 176
+	// seats; bigger Houses get more lanes, and so a bigger arch).
 	const R0 = $derived(geometry.r0);
 	const s = $derived(geometry.scale);
 	/** A label's font size: the stylesheet's, unless the chart is scaled. */

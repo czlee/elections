@@ -18,12 +18,45 @@ export const R0_PER_LANE = 0.65;
 export const MAX_LANES = 12;
 
 /**
- * Lanes (seats across each leg) for a House of n seats: 4 up to 250 seats, then about as many as keep
- * the chart its usual shape (the legs about twice as long as the chart is wide in lanes), so a very
- * big House isn't drawn as a very tall one. 10 lanes for 704 seats.
+ * The chart's frame for n seats in a given number of lanes, before any seat is placed: the lane radii,
+ * the arch's lanes at their default (even) sizes, the whole leg rows and the chart's size. layout()
+ * builds on this, and lanesFor() uses it to compare shapes.
+ */
+function frame(/** @type {number} */ n, /** @type {number} */ lanes) {
+	const r0 = R0_PER_LANE * lanes * P;
+	const radii = Array.from({ length: lanes }, (_, i) => r0 + i * P);
+	// Even seats per lane, so no seat sits on the majority line (odd totals get
+	// one odd lane below, putting the median seat on it).
+	const arch = radii.map((r) => 2 * Math.round((Math.PI * r) / (2 * P)));
+	const archTotal = arch.reduce((a, b) => a + b, 0);
+	// Nearest whole number of leg rows, so House sizes either side of a full row
+	// (130, 131, 132) get legs of the same height.
+	const legRows = Math.max(0, Math.round((n - archTotal) / (2 * lanes)));
+	const cx = radii[lanes - 1] + P, cy = cx; // arch centre; legs hang below it
+	return { r0, radii, arch, archTotal, legRows, cx, cy, width: 2 * cx, height: cy + legRows * P + P / 2 };
+}
+
+/** How tall the chart is for its width, n seats in the given number of lanes. */
+const tallness = (/** @type {number} */ n, /** @type {number} */ lanes) => {
+	const f = frame(n, lanes);
+	return f.height / f.width;
+};
+
+// The least a chart may be tall for its width once it has more than 4 lanes. A 120-seat House is
+// 1.22; a little below that lets a bigger House widen sooner, as one more lane makes it much squatter.
+export const MIN_TALLNESS = 1.1;
+
+/**
+ * Lanes (seats across each leg) for a House of n seats: the most, from 4 to MAX_LANES, that still
+ * draw the chart at least MIN_TALLNESS tall for its width. So a bigger House gets longer legs until
+ * one more lane would keep it that tall, and then it widens: 5 lanes from 177 seats, 6 from 258,
+ * 7 from 355, 8 from 466, 9 from 593 (so 9 for 704 seats), 10 from 734.
  */
 export function lanesFor(/** @type {number} */ n) {
-	return n <= 250 ? 4 : Math.min(MAX_LANES, Math.max(4, Math.round(Math.sqrt(n / 7.8))));
+	for (let lanes = MAX_LANES; lanes > 4; lanes--) {
+		if (tallness(n, lanes) >= MIN_TALLNESS) return lanes;
+	}
+	return 4;
 }
 
 // Seats in each arch lane (inner lane first), by number of lanes, then by how many seats a House
@@ -203,22 +236,11 @@ const ARCH_LANES = {
  */
 export function layout(/** @type {number} */ n) {
 	const LANES = lanesFor(n);
-	const R0 = R0_PER_LANE * LANES * P;
-	const radii = Array.from({ length: LANES }, (_, i) => R0 + i * P);
-	// Even seats per lane, so no seat sits on the majority line (odd totals get
-	// one odd lane below, putting the median seat on it).
-	const arch = radii.map((r) => 2 * Math.round((Math.PI * r) / (2 * P)));
-	let archTotal = arch.reduce((a, b) => a + b, 0);
-	// Nearest whole number of leg rows, so House sizes either side of a full row
-	// (130, 131, 132) get legs of the same height.
-	const legRows = Math.max(0, Math.round((n - archTotal) / (2 * LANES)));
+	const { r0: R0, radii, arch, archTotal, legRows, cx, cy, width, height } = frame(n, LANES);
 	// The arch takes the rest: the table row for how far n is into its block of House
 	// sizes (the block starts LANES seats below the default arch, after rounding).
 	const offset = n - 2 * LANES * legRows - (archTotal - LANES);
 	arch.splice(0, LANES, ...(ARCH_LANES[LANES][offset] ?? arch)); // never missing for n >= 56
-	archTotal = arch.reduce((a, b) => a + b, 0);
-	const outer = radii[LANES - 1];
-	const cx = outer + P, cy = outer + P; // arch centre; legs hang below it
 	const left = [], right = [], top = [];
 	for (let row = 0; row < legRows; row++) {
 		const y = cy + (legRows - row - 0.5) * P; // row 0 is the bottom; top row a pitch below the arch's ends
@@ -239,7 +261,7 @@ export function layout(/** @type {number} */ n) {
 	top.sort((p, q) => q.a - p.a);
 	return {
 		pts: [...left, ...top, ...right],
-		width: 2 * cx, height: cy + legRows * P + P / 2, cx, cy, leg: legRows * LANES,
+		width, height, cx, cy, leg: legRows * LANES,
 		lanes: LANES, r0: R0, scale: LANES / 4
 	};
 }

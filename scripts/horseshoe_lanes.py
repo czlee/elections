@@ -3,10 +3,11 @@
 
 The chart is two straight legs joined by an arch, LANES seats wide, with seats a pitch P apart. For a
 House of n seats, the legs take whole rows (2 * LANES seats each: one per lane per leg) and the arch
-takes the rest. LANES is 4 for Houses of up to 250 seats and grows for bigger ones (lanesFor in
-horseshoe.js), with the inner arch radius R0 = R0_PER_LANE * LANES * P, so there's a table for each
-lane count from 4 to MAX_LANES. This works out how many seats go in each arch lane, and writes the answer into
-horseshoe.js as a small table, so the chart doesn't have to search for it.
+takes the rest. LANES is 4 for Houses of up to 176 seats and grows for bigger ones, keeping the
+chart at least 1.1 times as tall as it is wide (lanesFor in horseshoe.js), with the inner arch
+radius R0 = R0_PER_LANE * LANES * P, so there's a table for each lane count from 4 to MAX_LANES.
+This works out how many seats go in each arch lane, and writes the answer into horseshoe.js as a
+small table, so the chart doesn't have to search for it.
 
 The rules:
 
