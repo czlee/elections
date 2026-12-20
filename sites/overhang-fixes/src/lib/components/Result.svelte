@@ -53,7 +53,7 @@
 <div class="result">
 	<div class="chamber">
 		{#if weighted}
-			<WeightedParliament seats={c.seats} names={c.names} majority={result.majority} overhang={result.overhang}
+			<WeightedParliament seats={c.seats} names={c.names} majority={result.majority}
 				mark={result.overhang_by_party} highlightLabel="overhang" {weights} />
 		{:else}
 			<Parliament seats={c.seats} names={c.names} majority={result.majority} overhang={result.overhang}
@@ -69,14 +69,19 @@
 				<tr>
 					<th scope="row">House</th>
 					{#each columns as { r, weighted: w }, i (i)}
-						<td class="num">{#if w}{r.house} MPs<br /><span class="small muted">{fmtSeats(r.votes_in_house)} votes</span>{:else}{r.house} seats{/if}</td>
+						<td class="num">{#if w}{fmtSeats(r.votes_in_house)} votes<br /><span class="small muted">{r.house} MPs</span>{:else}{r.house} seats{/if}</td>
 					{/each}
 				</tr>
 				<tr>
 					<th scope="row"><Term tip="Electorates a party won beyond its share of the House from the party vote">Overhang</Term></th>
-					{#each columns as { r }, i (i)}
+					{#each columns as { r, weighted: w }, i (i)}
 						<td class="num">
-							{r.overhang}
+							{#if w}
+								{fmtSeats(r.votes_in_house - (r.house - r.overhang))} votes
+								<span class="small muted line">{r.overhang} overhang MPs, weighted down</span>
+							{:else}
+								{r.overhang}
+							{/if}
 							{#each overhangers(r) as [p, n] (p)}
 								<span class="small muted line"><span class="swatch" style:background={colour(p)}></span>{name(p)} +{n}</span>
 							{/each}
@@ -124,12 +129,21 @@
 			<tr>
 				<th>Party</th>
 				{#if singleVote}<th class="num">Party vote</th><th class="num">Single vote</th>{:else}<th class="num">Party vote</th>{/if}
-				<th class="num">Electorate</th>
-				<th class="num">List</th>
-				<th class="num">{weighted ? 'MPs' : 'Seats'}</th>
-				{#if weighted}<th class="num">Vote weight</th><th class="num">Votes in House</th>{/if}
+				{#if weighted}
+					<th class="num">Votes in House</th>
+				{:else}
+					<th class="num">Electorate</th>
+					<th class="num">List</th>
+					<th class="num">Seats</th>
+				{/if}
 				<th class="num">Actual seats</th>
 				<th class="num">Change</th>
+				{#if weighted}
+					<th class="num">MPs</th>
+					<th class="num">Electorate</th>
+					<th class="num">List</th>
+					<th class="num">Vote weight</th>
+				{/if}
 			</tr>
 		</thead>
 		<tbody>
@@ -139,12 +153,21 @@
 					<td><span class="swatch" style:background={colour(p)}></span>{name(p)}</td>
 					{#if singleVote}<td class="num">{pct(share(actual, p))}</td>{/if}
 					<td class="num">{pct(share(result, p))}</td>
-					<td class="num">{s?.electorate ?? 0}</td>
-					<td class="num">{s?.list ?? 0}</td>
-					<td class="num"><strong>{s?.total ?? 0}</strong></td>
-					{#if weighted}<td class="num">{s?.weight !== undefined ? s.weight.toFixed(3) : 1}</td><td class="num">{fmtSeats(effective(p))}</td>{/if}
+					{#if weighted}
+						<td class="num"><strong>{fmtSeats(effective(p))}</strong></td>
+					{:else}
+						<td class="num">{s?.electorate ?? 0}</td>
+						<td class="num">{s?.list ?? 0}</td>
+						<td class="num"><strong>{s?.total ?? 0}</strong></td>
+					{/if}
 					<td class="num">{seatsOf(actual, p)}</td>
 					<td class="num">{change((weighted ? effective(p) : seatsOf(result, p)) - seatsOf(actual, p))}</td>
+					{#if weighted}
+						<td class="num">{s?.total ?? 0}</td>
+						<td class="num">{s?.electorate ?? 0}</td>
+						<td class="num">{s?.list ?? 0}</td>
+						<td class="num">{s?.weight !== undefined ? s.weight.toFixed(3) : 1}</td>
+					{/if}
 				</tr>
 			{/each}
 			{#if result.other_seats || result.other_votes}
@@ -152,12 +175,21 @@
 					<td><span class="swatch" style:background={colour(null)}></span>Candidates with no party list</td>
 					{#if singleVote}<td class="num">—</td>{/if}
 					<td class="num">{pct(result.other_votes / (Object.values(result.votes).reduce((a, b) => a + /** @type {number} */ (b), 0) + result.other_votes))}</td>
-					<td class="num">{result.other_seats}</td>
-					<td class="num">0</td>
-					<td class="num"><strong>{result.other_seats}</strong></td>
-					{#if weighted}<td class="num">1</td><td class="num">{result.other_seats}</td>{/if}
+					{#if weighted}
+						<td class="num"><strong>{result.other_seats}</strong></td>
+					{:else}
+						<td class="num">{result.other_seats}</td>
+						<td class="num">0</td>
+						<td class="num"><strong>{result.other_seats}</strong></td>
+					{/if}
 					<td class="num">{actual.other_seats}</td>
 					<td class="num">{change(result.other_seats - actual.other_seats)}</td>
+					{#if weighted}
+						<td class="num">{result.other_seats}</td>
+						<td class="num">{result.other_seats}</td>
+						<td class="num">0</td>
+						<td class="num">1</td>
+					{/if}
 				</tr>
 			{/if}
 		</tbody>
