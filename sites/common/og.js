@@ -146,12 +146,15 @@ export function cardKit({ css, Resvg }) {
 
 	/**
 	 * The horseshoe chart, as a standalone SVG fragment with literal colours.
-	 * @param {Omit<import('svelte').ComponentProps<typeof Parliament>, 'svgBlocs'>} props Parliament's props (svgBlocs is set here)
+	 * @param {Omit<import('svelte').ComponentProps<typeof Parliament>, 'svgBlocs'> & Record<string, any>} props
+	 *   the chart's props (svgBlocs is set here)
+	 * @param {import('svelte').Component<any>} [Chart] the chart to draw, if not Parliament: a component
+	 *   that takes svgBlocs, and whose <svg> uses the class names styled below
 	 */
-	function horseshoe(props) {
-		const { body } = render(Parliament, { props: { ...props, svgBlocs: true } });
+	function horseshoe(props, Chart = Parliament) {
+		const { body } = render(/** @type {import('svelte').Component<any>} */ (Chart), { props: { ...props, svgBlocs: true } });
 		const svg = body.match(/<svg[\s\S]*?<\/svg>/)?.[0];
-		if (!svg) throw new Error('no <svg> in Parliament output');
+		if (!svg) throw new Error('no <svg> in the chart’s output');
 		const style = `<style>
 		.hs .halo { fill: none; stroke: ${T('text')}; stroke-width: 1.3; }
 		.hs .whole { fill: none; stroke: ${T('text-3')}; stroke-width: 0.6; }
