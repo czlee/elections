@@ -48,6 +48,36 @@
 		...Object.entries(x.split).map(([q, n]) => ({ id: q, label: name(q), total: votes[q], split: n, moved: moved[q] }))
 	]);
 	const short = $derived(x.needed - total);
+
+	/** The width of a bar's track in pixels, less the room for the arrows (.track's padding). */
+	const ARROW_ROOM = 24;
+	let trackWidth = $state(0);
+	/**
+	 * The angle (degrees anticlockwise from east) from the end of source i's bar to the middle of the box for
+	 * the votes P needs. Kept between 25 and 120, so the arrow always curves up and stays clear of its own bar.
+	 * @param {number} i @param {number} end the votes at the bar's right end
+	 */
+	function arrowAngle(i, end) {
+		const barWidth = trackWidth - ARROW_ROOM;
+		if (barWidth <= 0) return 60;
+		const dx = ((votes[P] + boxed / 2 - end) / max) * barWidth - 9;
+		const dy = 9.5 + 24.5 * (i + 1); // about the rows' height, at the chart's font size
+		return Math.min(120, Math.max(25, (Math.atan2(dy, dx) * 180) / Math.PI));
+	}
+	/**
+	 * An arrow's path: right from (0, 10), the middle of the bar's end, then curving to point at `angle`.
+	 * Short enough to stay out of the row above.
+	 * @param {number} angle
+	 */
+	function arrowPath(angle) {
+		const at = (/** @type {number} */ deg, /** @type {number} */ len) =>
+			[len * Math.cos((deg * Math.PI) / 180), -len * Math.sin((deg * Math.PI) / 180)];
+		const [ux, uy] = at(angle, 12);
+		const [x, y] = [9 + ux, 10 + uy];
+		const [ax, ay] = at(angle + 145, 5);
+		const [bx, by] = at(angle - 145, 5);
+		return `M0 10Q9 10 ${x} ${y}M${x + ax} ${y + ay}L${x} ${y}L${x + bx} ${y + by}`;
+	}
 	/** The largest party votes come from, for the legend's example bar. */
 	const example = $derived(Object.keys(x.split)[0]);
 
@@ -124,6 +154,10 @@
 	});
 </script>
 
+{#snippet arrow(/** @type {number} */ angle)}
+	<svg class="arrow" width="24" height="20" aria-hidden="true"><path d={arrowPath(angle)} /></svg>
+{/snippet}
+
 {#if legend}
 	<div class="legend small">
 		<!-- The example bar at the chart's size, with a line from each label to its band. Units: 10 = 1em. -->
@@ -139,7 +173,7 @@
 		<span class="keys">
 			<span><span class="key seg rest" style:--pv="var(--text-2)" style:--ev="var(--text-2)"></span>Votes ineligible for transfer</span>
 			<span><span class="key seg split" style:--pv="var(--text-2)" style:--ev="var(--text-2)"></span>Elected an overhang party’s MP{estimated ? ' (estimated)' : ''}, but stays</span>
-			<span><span class="key seg moved" style:--pv="var(--text-2)" style:--ev="var(--text-2)"></span>Moves to the overhang party</span>
+			<span><span class="key seg moved" style:--pv="var(--text-2)" style:--ev="var(--text-2)"></span>{@render arrow(60)}Moves to the overhang party</span>
 			<span><span class="key need"></span>Votes it needs</span>
 		</span>
 	</div>
@@ -147,7 +181,7 @@
 
 <div class="bars" role="group" aria-label="{name(P)}’s transfer">
 	<span class="label"><span class="swatch" style:background={colour(P)}></span>{name(P)}</span>
-	<span class="track" role="img" aria-label="{name(P)}: {fmt(votes[P])} party votes; needs {fmt(x.needed)} more; gets {fmt(total)}">
+	<span class="track" bind:clientWidth={trackWidth} role="img" aria-label="{name(P)}: {fmt(votes[P])} party votes; needs {fmt(x.needed)} more; gets {fmt(total)}">
 		{#each pieces(P, votes[P]) as p (p.k)}
 			<span class="seg" style:width={w(p.v)} style:--pv={colour(P)} style:--ev={evColour(p.k)}
 				{...hover(tipText(p.v, P, p.k))}></span>
@@ -177,6 +211,7 @@
 				{...hover(shareTip(s, false))}></span>
 			<span class="seg moved" style:width={w(s.moved)} style:--pv={colour(s.id)} style:--ev={colour(P)}
 				{...hover(shareTip(s, true))}></span>
+			{#if s.moved > 0.5}{@render arrow(arrowAngle(i, s.total))}{/if}
 		</span>
 		<span class="figure" class:first={i === 0}>−{fmt(s.moved)}</span>
 	{/each}
@@ -212,7 +247,13 @@
 	.label { white-space: nowrap; }
 	.figure { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 	.first { margin-top: 0.7em; }
-	.track { display: flex; height: 1.5em; align-items: stretch; }
+	/* The padding is room for the arrows (ARROW_ROOM), on every bar so they share a scale. */
+	.track { display: flex; height: 1.5em; align-items: stretch; padding-right: 24px; }
+	/* From the votes that move, towards the box for the votes the overhang party needs. */
+	.arrow { flex: none; align-self: center; overflow: visible; pointer-events: none; }
+	.arrow path { fill: none; stroke: var(--text); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+	.track > .arrow { margin-right: -24px; }
+	.keys .arrow { margin-left: -0.35em; }
 	/* Top two-thirds: the party vote's party (--pv). Bottom third: the electorate vote's (--ev), if shown.
 	   A hairline gap between them, so similar colours still read as two bands. --a fades both. */
 	.seg {
