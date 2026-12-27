@@ -25,11 +25,6 @@
 	const change = (/** @type {number} */ d) => (Math.round(d) > 0 ? '+' : Math.round(d) < 0 ? '−' : '') + fmtVotes(Math.abs(d));
 </script>
 
-<svelte:head>
-	<title>Overhang transfer: overhang fixes, {data.election}</title>
-	<meta name="description" content="New Zealand’s {data.election} election under the Overhang Transfer, which counts some split votes for the party in overhang." />
-</svelte:head>
-
 <h1>Overhang transfer</h1>
 <div class="explainer">
 	<p>

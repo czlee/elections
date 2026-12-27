@@ -27,7 +27,6 @@
 </script>
 
 <svelte:head>
-	<title>Weighted MP votes: chart designs</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

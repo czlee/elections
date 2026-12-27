@@ -92,11 +92,6 @@
 	const maori = data.electorates.filter((/** @type {any} */ e) => e.maori);
 </script>
 
-<svelte:head>
-	<title>Single-vote MMP: overhang fixes, {data.election}</title>
-	<meta name="description" content="New Zealand’s {data.election} election if each voter had one vote, for both their electorate and the party vote." />
-</svelte:head>
-
 <h1>Single-vote MMP</h1>
 <div class="explainer">
 	<p>

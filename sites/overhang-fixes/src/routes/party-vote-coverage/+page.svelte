@@ -14,11 +14,6 @@
 	for (const u of c.unrepresented) won[u.party] = (won[u.party] ?? 0) + 1;
 </script>
 
-<svelte:head>
-	<title>Party vote coverage: overhang fixes, {data.election}</title>
-	<meta name="description" content="New Zealand’s {data.election} election with party vote coverage (Zweitstimmendeckung)." />
-</svelte:head>
-
 <h1>Party vote coverage</h1>
 <div class="explainer">
 	<p>

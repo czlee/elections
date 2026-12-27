@@ -76,11 +76,6 @@
 	</svelte:element>
 {/snippet}
 
-<svelte:head>
-	<title>Overhang fixes: the {data.election} election under different rules</title>
-	<meta name="description" content="What New Zealand’s {data.election} Parliament would have looked like under the fixes proposed for overhang." />
-</svelte:head>
-
 <h1>Overhang fixes: What the {data.election} Parliament would have looked like under different rules</h1>
 
 <p>

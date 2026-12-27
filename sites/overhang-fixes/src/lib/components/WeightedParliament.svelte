@@ -29,7 +29,8 @@
 	 *   majority: number,
 	 *   weightLabel?: string,
 	 *   compact?: boolean,
-	 *   focus?: string
+	 *   focus?: string,
+	 *   svgBlocs?: boolean
 	 * }}
 	 * weights: each party's vote per MP, where it's below 1.
 	 * mark: how many of each party's MPs to mark, nearest the top centre (e.g. its overhang).
@@ -37,10 +38,11 @@
 	 * compact: a thumbnail: only the seats, the majority line and the votes in the House, large, inside
 	 * the arch; no bloc totals, party list or legend.
 	 * focus: a party to crop the chart to (a close-up: no labels, list or legend).
+	 * svgBlocs: draw the bloc totals as plain SVG text, for the social cards (as in $common/Parliament.svelte).
 	 */
 	let {
 		seats, names, weights, mark = {}, highlightLabel = '', majority, weightLabel = 'less than a full vote',
-		compact = false, focus
+		compact = false, focus, svgBlocs = false
 	} = $props();
 	const PAD = 2.2; // a halo's distance outside what it marks
 	const weightOf = (/** @type {string} */ p) => weights[p] ?? 1;
@@ -152,6 +154,11 @@
 				<text class="maj" x={geometry.cx} y={geometry.cy - R0 + P * 2.6 * s} text-anchor="middle" style:font-size={fontSize(11)}>{votes} votes</text>
 				<text x={geometry.cx} y={geometry.cy - R0 + P * 3.6 * s} text-anchor="middle" style:font-size={fontSize(10)}>({total} MPs)</text>
 				<text x={geometry.cx} y={geometry.cy - R0 + P * 5.2 * s} text-anchor="middle" style:font-size={fontSize(10)}>{majority} for<tspan x={geometry.cx} dy={12 * s}>majority</tspan></text>
+				{#if svgBlocs}
+					{#each blocs.filter((b) => b.label) as b, i (b.key)}
+						<text x={geometry.cx} y={blocsY + 12 * s * i} text-anchor="middle" style:font-size={fontSize(10)}>{b.label} {blocTotal(b.parties)}</text>
+					{/each}
+				{/if}
 			{/if}
 			{#each drawn.halos as h, i (i)}<path class="halo" d={h} />{/each}
 			{#each drawn.plain as d, i (i)}
@@ -179,7 +186,7 @@
 				</g>
 			{/each}
 		</svg>
-		{#if !plainFigure}
+		{#if !plainFigure && !svgBlocs}
 			<div class="bloc-totals" style:top="{((blocsY - 9.5 * s) / geometry.height) * 100}%"
 				style:font-size="{(10 * s * (chamberWidth || MAX_WIDTH)) / geometry.width}px">
 				{#each blocs.filter((b) => b.label) as b (b.key)}

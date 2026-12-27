@@ -13,11 +13,6 @@
 	const last = b.breakdown.at(-1);
 </script>
 
-<svelte:head>
-	<title>Balancing seats: overhang fixes, {data.election}</title>
-	<meta name="description" content="New Zealand’s {data.election} election with balancing seats (Ausgleichsmandate)." />
-</svelte:head>
-
 <h1>Balancing seats</h1>
 <div class="explainer">
 	<p>

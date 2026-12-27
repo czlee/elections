@@ -15,11 +15,6 @@
 	const balancing = data.fixes.balancing;
 </script>
 
-<svelte:head>
-	<title>A bigger House: overhang fixes, {data.election}</title>
-	<meta name="description" content="New Zealand’s {data.election} election with more list seats in the House." />
-</svelte:head>
-
 <h1>A bigger House</h1>
 <div class="explainer">
 	<p>

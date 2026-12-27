@@ -9,11 +9,6 @@
 	const result = data.fixes.weighted.result;
 </script>
 
-<svelte:head>
-	<title>Weighted MP votes: overhang fixes, {data.election}</title>
-	<meta name="description" content="New Zealand’s {data.election} election with the votes of overhang parties’ MPs weighted down." />
-</svelte:head>
-
 <h1>Weighted MP votes</h1>
 <div class="explainer">
 	<p>
