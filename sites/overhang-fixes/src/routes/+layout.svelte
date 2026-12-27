@@ -65,11 +65,18 @@
 		padding: 0.6em 0.9em; margin: 1em 0; max-width: var(--measure); border-radius: 4px;
 	}
 	:global(.warning strong:first-child) { color: var(--warn-text); }
+	/* "How it works": the warning box's shape, in the accent colour. */
+	:global(.explainer) {
+		border: 1px solid var(--accent); border-left-width: 4px;
+		background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+		padding: 0.6em 0.9em; margin: 1em 0; max-width: var(--measure); border-radius: 4px;
+	}
+	:global(.explainer p) { margin: 0.3em 0; }
+	:global(.explainer strong:first-child) { color: var(--accent); }
 	:global(.assumptions) {
 		border-left: 3px solid var(--accent); background: var(--surface-2);
 		padding: 0.5em 0.9em; margin: 1em 0; max-width: var(--measure);
 	}
-	:global(.assumptions h2) { font-size: 1rem; margin: 0.2em 0 0.3em; }
 	:global(.assumptions ul) { margin: 0.3em 0; padding-left: 1.2em; }
 	:global(.assumptions li) { margin: 0.2em 0; max-width: var(--measure); }
 </style>

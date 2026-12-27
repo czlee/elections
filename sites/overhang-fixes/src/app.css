@@ -52,3 +52,9 @@
 	--warn-border: #d9534f;
 	--warn-text: #f2a097;
 }
+
+/* Footnotes: the marks in the text, and the notes at the foot of the page. */
+.fn-ref { line-height: 0; }
+.fn-ref a { text-decoration: none; padding: 0 0.1em; }
+.notes { margin-top: 2em; border-top: 1px solid var(--border); padding-top: 0.5em; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

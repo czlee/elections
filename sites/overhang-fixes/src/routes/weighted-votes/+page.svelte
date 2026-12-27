@@ -9,14 +9,16 @@
 
 <svelte:head>
 	<title>Weighted MP votes: overhang fixes, {data.election}</title>
-	<meta name="description" content="New Zealand’s {data.election} election with overhang MPs’ votes weighted down." />
+	<meta name="description" content="New Zealand’s {data.election} election with the votes of overhang parties’ MPs weighted down." />
 </svelte:head>
 
 <h1>Weighted MP votes</h1>
-<p>
-	<strong>How it works:</strong> Every MP keeps their seat, but the MPs of a party with overhang each cast less than a full vote, so that the party’s
-	votes in the House match its share of 120 seats.
-</p>
+<div class="explainer">
+	<p>
+		<strong>How it works:</strong> Every MP keeps their seat, but if a party has overhang, each of its MPs casts less than a full
+		vote, so that its votes in the House add up to its share of 120 seats.
+	</p>
+</div>
 
 <VoterWarning />
 

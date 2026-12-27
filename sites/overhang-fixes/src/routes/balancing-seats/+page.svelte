@@ -18,16 +18,17 @@
 </svelte:head>
 
 <h1>Balancing seats</h1>
-<p>
-	<strong>How it works:</strong> Keep adding list seats, one at a time, until every party’s share of the House covers
-	the electorates it won. The {data.electorates.length} electorates stay the same. This way, any overhang is balanced out
-	by extra seats for everyone else. Germany did this (<i>Ausgleichsmandate</i>) from 2013 to 2021.
-</p>
+<div class="explainer">
+	<p>
+		<strong>How it works:</strong> Keep adding list seats until every party’s share of the House covers the electorates
+		it won. This way, any overhang is balanced out by extra seats for everyone else. Germany did this (<i>Ausgleichsmandate</i>) from 2013 to 2021.
+	</p>
+</div>
 
 <VoterWarning />
 
 <p>
-	That takes a House of <strong>{b.house} seats</strong>, {b.house - 120} more than 120.
+	This makes for a House of <strong>{b.house} seats</strong>, {b.house - 120} more than 120.
 	{#each b.breakdown as r (r.party)}
 		{' '}{#if r === last && b.breakdown.length > 1}
 			{name(r.party)}’s {actual.seats[r.party].electorate} electorates, on {pct(actual.votes[r.party] / totalVotes)} of the party vote, take it to {r.house}.

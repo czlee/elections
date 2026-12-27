@@ -8,6 +8,9 @@
 
 	const c = data.fixes.coverage;
 	const result = c.result;
+	/** Electorates each party won: its electorate MPs, and the electorates left without one. */
+	const won = Object.fromEntries(Object.entries(result.seats).map(([p, s]) => [p, /** @type {any} */ (s).electorate]));
+	for (const u of c.unrepresented) won[u.party] = (won[u.party] ?? 0) + 1;
 </script>
 
 <svelte:head>
@@ -16,23 +19,26 @@
 </svelte:head>
 
 <h1>Party vote coverage</h1>
-<p>
-	<strong>How it works:</strong> A party gets its share of the 120 seats from the party vote, and no more. If it wins more electorates than that, the
-	ones it won with the smallest share of the vote aren’t filled. Germany adopted this
-	(<i>Zweitstimmendeckung</i>) in 2023.
-</p>
+<div class="explainer">
+	<p>
+		<strong>How it works:</strong> A party gets its share of the 120 seats from the party vote, and no more. If it wins more electorates than that, the
+		ones it won with the smallest share of the vote aren’t filled. Germany adopted this
+		(<i>Zweitstimmendeckung</i>) in 2023.
+	</p>
+</div>
 
 <VoterWarning />
 
-<Result {result} />
+<Result {result} {won} />
 
 <h2>Electorates with no MP</h2>
 <p class="small muted">
-	A variation fills these seats instead: each goes to the highest-placed other candidate whose party can take it in place
-	of one of its list seats. That changes who the MPs are, but not how many seats each party has.
+	An alternative to leaving seats unfilled is to fill them with the runner-up instead, or the highest-placed candidate
+	with enough party vote coverage. This would change the MPs within a party, but not <em>how many</em> MPs each party
+	has.
 </p>
 <div class="table-wrap">
-	<table>
+	<table class="no-mp">
 		<thead>
 			<tr>
 				<th>Electorate</th>
@@ -61,3 +67,8 @@
 </div>
 
 <GallagherWorking {result} />
+
+<style>
+	/* Space between the share column and the runner-up column. */
+	.no-mp th:nth-child(3), .no-mp td:nth-child(3) { padding-right: 50px; }
+</style>

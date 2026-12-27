@@ -15,13 +15,15 @@
 	 *   weighted?: boolean,
 	 *   singleVote?: boolean,
 	 *   balancing?: boolean,
+	 *   won?: Record<string, number>,
 	 *   children?: import('svelte').Snippet
 	 * }}
 	 * weighted: show MPs' vote weights. singleVote: show the actual party vote next to the vote here.
 	 * balancing: the result has balancing seats (seats above 120 that aren't overhang), shown under
-	 * the overhang. children: under the key figures.
+	 * the overhang. won: electorates each party won, where that isn't its electorate MPs (party vote
+	 * coverage leaves some unfilled). children: under the key figures.
 	 */
-	let { result, weighted = false, singleVote = false, balancing = false, children } = $props();
+	let { result, weighted = false, singleVote = false, balancing = false, won, children } = $props();
 
 	const actual = data.fixes.actual.result;
 	const c = $derived(chart(result));
@@ -78,11 +80,11 @@
 						<td class="num">
 							{#if w}
 								{fmtSeats(r.votes_in_house - (r.house - r.overhang))} votes
-								<span class="small muted line">{r.overhang} overhang MPs, weighted down</span>
+								<span class="small muted line">{r.overhang} overhang MPs</span>
 							{:else}
 								{r.overhang}
 							{/if}
-							{#each overhangers(r) as [p, n] (p)}
+							{#each w ? [] : overhangers(r) as [p, n] (p)}
 								<span class="small muted line"><span class="swatch" style:background={colour(p)}></span>{name(p)} +{n}</span>
 							{/each}
 							{#if balancing && i === 0}
@@ -92,11 +94,11 @@
 					{/each}
 				</tr>
 				<tr>
-					<th scope="row">Majority</th>
+					<th scope="row">{weighted ? 'Votes' : 'Seats'} for majority</th>
 					{#each columns as { r, weighted: w }, i (i)}<td class="num">{r.majority} {w ? 'votes' : 'seats'}</td>{/each}
 				</tr>
 				<tr>
-					<th scope="row"><Term tip="Left bloc: {blocNames.left}. Unaligned: {blocNames.unaligned}. Right bloc: {blocNames.right}.">Blocs</Term><br /><span class="small muted">left | unaligned | right</span></th>
+					<th scope="row">Blocs<br /><span class="small muted">{#each BLOCS as k, j (k)}{j ? ' | ' : ''}<Term tip={blocNames[k]}>{k}</Term>{/each}</span></th>
 					{#each columns as { r }, i (i)}
 						<td class="num blocs">{#each BLOCS as k, j (k)}{j ? ' | ' : ''}{fmtSeats(r.blocs[k].seats)}{/each}</td>
 					{/each}
@@ -124,50 +126,50 @@
 </div>
 
 <div class="table-wrap">
-	<table class="seats">
+	<table class="seats grouped">
 		<thead>
 			<tr>
-				<th>Party</th>
-				{#if singleVote}<th class="num">Party vote</th><th class="num">Single vote</th>{:else}<th class="num">Party vote</th>{/if}
+				<th rowspan="2">Party</th>
+				{#if singleVote}<th class="num" rowspan="2">Party vote</th><th class="num" rowspan="2">Single vote</th>{:else}<th class="num" rowspan="2">Party vote</th>{/if}
+				<th class="num" rowspan="2">Electorates won</th>
+				<th class="group start" class:fix={!weighted} colspan="3">MPs under this fix</th>
+				{#if weighted}<th class="group start fix" colspan="2">Votes in the House</th>{/if}
+				<th class="group start" colspan="3">MPs under {data.election} result</th>
+				<th class="num start" rowspan="2">Change</th>
+			</tr>
+			<tr>
+				<th class="num start" class:fix={!weighted}>Electorate</th>
+				<th class="num" class:fix={!weighted}>List</th>
+				<th class="num" class:fix={!weighted}>Total</th>
 				{#if weighted}
-					<th class="num">Votes in House</th>
-				{:else}
-					<th class="num">Electorate</th>
-					<th class="num">List</th>
-					<th class="num">Seats</th>
+					<th class="num start fix">Per MP</th>
+					<th class="num fix">Total</th>
 				{/if}
-				<th class="num">Actual seats</th>
-				<th class="num">Change</th>
-				{#if weighted}
-					<th class="num">MPs</th>
-					<th class="num">Electorate</th>
-					<th class="num">List</th>
-					<th class="num">Vote weight</th>
-				{/if}
+				<th class="num start">Electorate</th>
+				<th class="num">List</th>
+				<th class="num">Total</th>
 			</tr>
 		</thead>
 		<tbody>
 			{#each parties as p (p)}
 				{@const s = result.seats[p]}
+				{@const a = actual.seats[p]}
 				<tr>
 					<td><span class="swatch" style:background={colour(p)}></span>{name(p)}</td>
 					{#if singleVote}<td class="num">{pct(share(actual, p))}</td>{/if}
 					<td class="num">{pct(share(result, p))}</td>
+					<td class="num">{won?.[p] ?? s?.electorate ?? 0}</td>
+					<td class="num start" class:fix={!weighted}>{s?.electorate ?? 0}</td>
+					<td class="num" class:fix={!weighted}>{s?.list ?? 0}</td>
+					<td class="num" class:fix={!weighted}>{#if weighted}{s?.total ?? 0}{:else}<strong>{s?.total ?? 0}</strong>{/if}</td>
 					{#if weighted}
-						<td class="num"><strong>{fmtSeats(effective(p))}</strong></td>
-					{:else}
-						<td class="num">{s?.electorate ?? 0}</td>
-						<td class="num">{s?.list ?? 0}</td>
-						<td class="num"><strong>{s?.total ?? 0}</strong></td>
+						<td class="num start fix">{s?.weight !== undefined ? s.weight.toFixed(3) : 1}</td>
+						<td class="num fix"><strong>{fmtSeats(effective(p))}</strong></td>
 					{/if}
-					<td class="num">{seatsOf(actual, p)}</td>
-					<td class="num">{change((weighted ? effective(p) : seatsOf(result, p)) - seatsOf(actual, p))}</td>
-					{#if weighted}
-						<td class="num">{s?.total ?? 0}</td>
-						<td class="num">{s?.electorate ?? 0}</td>
-						<td class="num">{s?.list ?? 0}</td>
-						<td class="num">{s?.weight !== undefined ? s.weight.toFixed(3) : 1}</td>
-					{/if}
+					<td class="num start">{a?.electorate ?? 0}</td>
+					<td class="num">{a?.list ?? 0}</td>
+					<td class="num">{a?.total ?? 0}</td>
+					<td class="num start">{change((weighted ? effective(p) : seatsOf(result, p)) - seatsOf(actual, p))}</td>
 				</tr>
 			{/each}
 			{#if result.other_seats || result.other_votes}
@@ -175,21 +177,18 @@
 					<td><span class="swatch" style:background={colour(null)}></span>Candidates with no party list</td>
 					{#if singleVote}<td class="num">—</td>{/if}
 					<td class="num">{pct(result.other_votes / (Object.values(result.votes).reduce((a, b) => a + /** @type {number} */ (b), 0) + result.other_votes))}</td>
+					<td class="num">{result.other_seats}</td>
+					<td class="num start" class:fix={!weighted}>{result.other_seats}</td>
+					<td class="num" class:fix={!weighted}>0</td>
+					<td class="num" class:fix={!weighted}>{#if weighted}{result.other_seats}{:else}<strong>{result.other_seats}</strong>{/if}</td>
 					{#if weighted}
-						<td class="num"><strong>{result.other_seats}</strong></td>
-					{:else}
-						<td class="num">{result.other_seats}</td>
-						<td class="num">0</td>
-						<td class="num"><strong>{result.other_seats}</strong></td>
+						<td class="num start fix">1</td>
+						<td class="num fix"><strong>{result.other_seats}</strong></td>
 					{/if}
+					<td class="num start">{actual.other_seats}</td>
+					<td class="num">0</td>
 					<td class="num">{actual.other_seats}</td>
-					<td class="num">{change(result.other_seats - actual.other_seats)}</td>
-					{#if weighted}
-						<td class="num">{result.other_seats}</td>
-						<td class="num">{result.other_seats}</td>
-						<td class="num">0</td>
-						<td class="num">1</td>
-					{/if}
+					<td class="num start">{change(result.other_seats - actual.other_seats)}</td>
 				</tr>
 			{/if}
 		</tbody>
@@ -197,12 +196,24 @@
 </div>
 
 <style>
+	/* The chart column is wider than the 304px chart so each bloc's parties fit on one line under it
+	   (the longest, weighted votes' left bloc, is about 341px). */
 	.result {
-		display: grid; grid-template-columns: minmax(0, 304px) minmax(0, 1fr); gap: 1em 2em; align-items: start;
+		display: grid; grid-template-columns: minmax(0, 348px) minmax(0, 1fr); gap: 1em 2em; align-items: start;
 		margin: 1em 0;
 	}
 	@media (max-width: 680px) { .result { grid-template-columns: minmax(0, 1fr); } }
 	.figures-table { min-width: 0; }
+	/* The figures column is as wide as its table, and text under the table (children) wraps to that
+	   width rather than widening it. */
+	.figures { width: fit-content; max-width: 100%; }
+	.figures > :global(:not(table)) { contain: inline-size; }
+	/* The seats table's column groups: a heading over each, and a line where each starts. */
+	.grouped th.group { text-align: center; font-weight: 600; border-bottom: 1px solid var(--border); }
+	.grouped thead tr:first-child th[rowspan] { vertical-align: bottom; }
+	.grouped .start { border-left: 1px solid var(--grid); }
+	/* This fix's columns (votes in the House, if weighted), tinted like the Gallagher working box. */
+	.grouped .fix { background: var(--surface-2); }
 	.figures-table th[scope='row'] { font-weight: 400; color: var(--text-2); border-bottom-color: var(--grid); }
 	.figures-table td.num { font-variant-numeric: normal; vertical-align: top; }
 	.figures-table td:nth-child(2) { font-weight: 600; }

@@ -20,10 +20,12 @@
 </svelte:head>
 
 <h1>A bigger House</h1>
-<p>
-	<strong>How it works:</strong> Make the House bigger by adding more list seats, keeping the same
-	{data.electorates.length} electorates. This makes overhangs less likely, but not impossible.
-</p>
+<div class="explainer">
+	<p>
+		<strong>How it works:</strong> Make the House bigger by adding more list seats, keeping the same
+		{data.electorates.length} electorates. This makes overhangs less likely, but not impossible.
+	</p>
+</div>
 
 <VoterWarning narrowed />
 

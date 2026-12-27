@@ -17,24 +17,30 @@ export const FIXES = [
 	{ slug: 'bigger-house', title: 'A bigger House', nav: 'Bigger House' },
 	{ slug: 'balancing-seats', title: 'Balancing seats', nav: 'Balancing seats' },
 	{ slug: 'party-vote-coverage', title: 'Party vote coverage', nav: 'Party vote coverage' },
-	{ slug: 'overhang-transfer', title: 'Overhang transfer', nav: 'Overhang transfer' },
 	{ slug: 'weighted-votes', title: 'Weighted MP votes', nav: 'Weighted votes' },
-	{ slug: 'single-vote', title: 'Single-vote MMP', nav: 'Single vote' }
+	{ slug: 'single-vote', title: 'Single-vote MMP', nav: 'Single vote' },
+	{ slug: 'overhang-transfer', title: 'Overhang transfer', nav: 'Overhang transfer' }
 ];
 
 export const PRESETS = /** @type {const} */ (['A', 'B', 'C', 'D']);
-/** What each single-vote preset assumes, in a few words and in full. */
+/** What each single-vote preset assumes: in a few words, and in full (a line for each group of electorates). */
 export const PRESET_TEXT = {
-	A: { short: 'Electorate vote everywhere', long: 'Everyone votes as they did in the electorate vote.' },
+	A: { short: 'Electorate vote everywhere', long: ['Voters in all electorates vote as they did in the electorate vote.'] },
 	B: {
 		short: 'Electorate vote in Māori electorates',
-		long: 'Voters in the Māori electorates vote as they did in the electorate vote; everyone else as they did in the party vote.'
+		long: [
+			'Voters in Māori electorates vote as they did in the electorate vote.',
+			'Voters in general electorates vote as they did in the party vote.'
+		]
 	},
 	C: {
 		short: 'Electorate vote where a minor party won',
-		long: 'Voters in electorates won by a candidate who isn’t from National or Labour vote as they did in the electorate vote; everyone else as they did in the party vote.'
+		long: [
+			'Voters in electorates won by a minor party vote as they did in the electorate vote.',
+			'Voters in electorates won by National or Labour vote as they did in the party vote.'
+		]
 	},
-	D: { short: 'Party vote everywhere', long: 'Everyone votes as they did in the party vote.' }
+	D: { short: 'Party vote everywhere', long: ['Voters in all electorates vote as they did in the party vote.'] }
 };
 
 /** A party's name for tables and charts; "Other" for the group of candidates with no party list. */

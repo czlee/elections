@@ -29,16 +29,17 @@
 
 <details class="working" id={WORKING_ID}>
 	<summary>Working for the Gallagher indices</summary>
-	<p class="small">The Gallagher index is defined as</p>
+	<p class="small">The Gallagher index (<a href="https://en.wikipedia.org/wiki/Gallagher_index" target="_blank" rel="noopener">Wikipedia</a>) is defined as</p>
 	<div class="formula">{@html f.gallagher}</div>
 	<p class="small">
 		where {@html f.V_i} and {@html f.S_i} are party {@html f.i}’s percentages of the vote and of the
 		{weighted ? 'votes in the House' : 'seats'}.{#if weighted} (Here, the index counts votes in the House, not MPs.){/if}
-		Every party that stood counts, with {@html f.S_i_zero} if it won no seats.
+		Every party that stood is included, with {@html f.S_i_zero} if it won no seats.
 	</p>
 	<p class="small">
 		For the bloc Gallagher index, {@html f.i} runs over the left, right and unaligned blocs, and “other” for everyone else.
 	</p>
+	<p class="small">The Gallagher index ranges from 0 (perfectly proportional) to 100.</p>
 	<div class="tables">
 		{#each tables as t (t.title)}
 			{@const total = t.rows.reduce((/** @type {number} */ a, /** @type {any} */ r) => a + r.squared, 0)}

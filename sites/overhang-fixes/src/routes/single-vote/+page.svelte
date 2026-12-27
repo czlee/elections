@@ -11,7 +11,7 @@
 	import { singleVote, presetModes, TieError } from '#lib/seats.js';
 
 	const DEFAULT = 'B';
-	/** The loud warning shows for preset A, or this many electorates following the electorate vote. */
+	/** The electorate-vote warning shows for preset A, or this many electorates following the electorate vote. */
 	const LOUD_AT = 30;
 	const actual = data.fixes.actual.result;
 	const presetSets = Object.fromEntries(PRESETS.map((k) => [k, new Set(presetModes(data, k))]));
@@ -50,6 +50,8 @@
 	const totalOf = (/** @type {any} */ r) => Object.values(r.votes).reduce((a, b) => a + /** @type {number} */ (b), 0) + r.other_votes;
 	const dropped = $derived(result ? actual.qualified.filter((/** @type {string} */ p) => !result.qualified.includes(p)) : []);
 	const added = $derived(result ? result.qualified.filter((/** @type {string} */ p) => !actual.qualified.includes(p)) : []);
+	/** The party-vote warning: Te Pāti Māori, which campaigned for electorate votes, drops out. */
+	const tpmOut = $derived(!loud && dropped.includes('te-pati-maori'));
 	const shareText = (/** @type {string} */ p) => `${name(p)} (${pct((result?.votes[p] ?? 0) / totalOf(result))})`;
 
 	const names = Object.fromEntries(Object.keys(actual.votes).map((p) => [p, name(p)]));
@@ -95,15 +97,27 @@
 </svelte:head>
 
 <h1>Single-vote MMP</h1>
-<p>
-	<strong>How it works:</strong> Each voter casts one vote instead of two: it both elects their local MP and counts as
-	their party vote. In other words, “split voting” isn’t allowed.
-</p>
-<p>
-	<strong>The catch</strong> is that we don’t know how split voters would have used their one vote, and the result
-	depends on whether we follow their electorate vote or their party vote. Choose an assumption preset (A–D), or pick by
-	electorate below.<sup class="fn-ref"><a href="#note-split-data" id="ref-split-data" aria-describedby="notes-heading">1</a></sup>
-</p>
+<div class="explainer">
+	<p>
+		<strong>How it works:</strong> Each voter casts one vote instead of two: it both elects their local MP and counts as
+		their party vote. In other words, “split voting” isn’t allowed.
+	</p>
+</div>
+<div class="warning" role="note">
+	<p>
+		<strong>Warning: This rests on significant assumptions about voter behaviour!</strong>
+	</p>
+	<p>
+		We don’t know how split voters would have used their one vote. We have to assume either that their single vote will
+		follow their electorate vote, or that it will follow their party vote. In reality, this will differ between voters,
+		depending on their electorate, and chosen party and candidate.
+	</p>
+	<p>
+		You can choose an assumption preset (A–D), or pick by electorate
+		below.<sup class="fn-ref"><a href="#note-split-data" id="ref-split-data" aria-describedby="notes-heading">1</a></sup>
+		Note that some assumptions are extremely unrealistic!
+	</p>
+</div>
 
 <div class="toggle presets" role="group" aria-label="Assumption">
 	{#each PRESETS as k (k)}
@@ -113,16 +127,17 @@
 	{/each}
 </div>
 
-<div class="assumptions">
-	<h2>Assumptions</h2>
+<div class="assumptions" role="group" aria-label="What this assumes">
 	<ul>
 		{#if preset}
-			<li>{PRESET_TEXT[preset].long}</li>
+			{#each PRESET_TEXT[preset].long as line (line)}<li>{line}</li>{/each}
 		{:else}
+			{@const rest = data.electorates.length - mode.size}
 			<li>
-				Your choice: voters in {mode.size} electorate{mode.size === 1 ? '' : 's'} vote as they did in the electorate
-				vote; everyone else as they did in the party vote.
+				Voters in {mode.size} electorate{mode.size === 1 ? '' : 's'} (custom choice) vote as they did in the electorate
+				vote.
 			</li>
+			<li>Voters in {rest} electorate{rest === 1 ? '' : 's'} (custom choice) vote as they did in the party vote.</li>
 		{/if}
 		<li>
 			Where the party vote decides an electorate, the party with the most votes there wins it. (Parties would stand
@@ -130,28 +145,23 @@
 		</li>
 		<li>A vote for a candidate with no party list counts as a vote for no party.</li>
 	</ul>
+	{#if loud && result}
+		<p class="unrealistic">
+			<strong>Warning: This is a very unrealistic assumption!</strong> Minor parties frequently run party-vote-only
+			campaigns, knowing that their voters will give their electorate vote to a candidate more likely to win. Parties
+			without an electorate stronghold look like they’re tossed out of Parliament under this assumption, when more
+			likely they would have campaigned for the vote everywhere just like they did for the party vote.
+		</p>
+	{:else if tpmOut}
+		<p class="unrealistic">
+			<strong>Warning: This is a very unrealistic assumption!</strong> Te Pāti Māori ran an electorate-vote-only campaign
+			in {data.election}, so it looks like they’re tossed out of Parliament under this assumption, when more likely they
+			would have campaigned for the vote everywhere (including the general electorates).
+		</p>
+	{/if}
 </div>
 
-{#if loud && result}
-	<div class="warning" role="note">
-		<p>
-			<strong>Warning: this assumption isn’t realistic!</strong>
-			Minor parties frequently run party-vote-only campaigns, knowing that their voters will give their electorate vote
-			to a candidate more likely to win. In particular, counting
-			{#if mode.size === data.electorates.length}everyone’s <em>electorate</em> vote as their <em>only</em> vote{:else}the
-				<em>electorate</em> vote as the <em>only</em> vote in {mode.size} of the {data.electorates.length} electorates{/if}
-			{#if dropped.length}
-				pushes {listJoin(dropped.map(shareText))} under the 5% threshold, so {dropped.length === 1 ? 'it gets' : 'they get'} no seats.
-			{:else}
-				shrinks the minor parties’ votes.
-			{/if}
-		</p>
-		<p>
-			Without split voting, parties would stand candidates in all electorates (or as many as they can) and campaign for
-			the single vote everywhere, so it’s more likely that their result would follow their party vote.
-		</p>
-	</div>
-{:else if dropped.length || added.length}
+{#if !loud && !tpmOut && (dropped.length || added.length)}
 	<p class="callout">
 		{#if dropped.length}Under this assumption, {listJoin(dropped.map(shareText))} {dropped.length === 1 ? 'falls' : 'fall'} short of the 5% threshold and {dropped.length === 1 ? 'wins' : 'win'} no electorate, so {dropped.length === 1 ? 'it gets' : 'they get'} no seats.{/if}
 		{#if added.length}{listJoin(added.map(shareText))} {added.length === 1 ? 'qualifies' : 'qualify'} for list seats, which {added.length === 1 ? 'it' : 'they'} didn’t in the actual result.{/if}
@@ -254,10 +264,8 @@
 
 <style>
 	.warning p { margin: 0.3em 0; }
-	.fn-ref { line-height: 0; }
-	.fn-ref a { text-decoration: none; padding: 0 0.1em; }
-	.notes { margin-top: 2em; border-top: 1px solid var(--border); padding-top: 0.5em; }
-	.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+	/* The unrealistic-assumption warning: red text inside the assumptions box. */
+	.unrealistic { color: var(--warn-text); margin: 0.5em 0 0.3em; max-width: var(--measure); }
 	.presets { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 1em 0; }
 	.presets button {
 		font: inherit; font-size: 0.9rem; padding: 0.3em 0.8em; border-radius: 4px; cursor: pointer; text-align: left;

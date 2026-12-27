@@ -226,7 +226,8 @@
 	/* The moved votes, and over them, the dashed box for the votes P needs: they can spill past it, or
 	   leave it part empty, when the slider is off the share the transfer found. */
 	.boxed { display: flex; flex: none; position: relative; }
-	.need {
+	/* (Only in the bars: the legend's key for it is a .need too.) */
+	.boxed > .need {
 		position: absolute; top: 0; bottom: 0; left: 0; box-sizing: border-box; border: 1px dashed var(--text);
 		pointer-events: none;
 	}

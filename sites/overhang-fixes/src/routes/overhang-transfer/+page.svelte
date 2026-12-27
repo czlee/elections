@@ -1,6 +1,7 @@
 <script>
 	import Result from '#lib/components/Result.svelte';
 	import GallagherWorking from '#lib/components/GallagherWorking.svelte';
+	import VoterWarning from '#lib/components/VoterWarning.svelte';
 	import TransferBars from '#lib/components/TransferBars.svelte';
 	import { colour } from '$common/parties.js';
 	import { pct, pp, votes as fmtVotes } from '$common/format.js';
@@ -29,33 +30,30 @@
 </svelte:head>
 
 <h1>Overhang transfer</h1>
-<p>
-	<strong>How it works:</strong> If a party wins more electorates than its party vote entitles it to, some of the party
-	votes on ballots that elected its electorate MPs count for it instead. First come party votes for parties that didn’t
-	make it into Parliament, then the same fraction of each other party’s, just enough for the party’s share of 120 seats
-	to cover its electorates. Ben Smith proposes this in <a href={PROPOSAL} target="_blank" rel="noopener">Every voter counts equally</a>, which
-	explains it in full.
-</p>
-
-<div class="assumptions">
-	<h2>Assumptions</h2>
-	<ul>
-		<li>Everyone votes as they did. (Under different rules, some tactical voting would probably change.)</li>
-		{#if estimated}
-			<li>
-				The Electoral Commission publishes the {data.election} split votes (how each electorate’s voters cast their
-				party votes) on 29 January 2027. Until then, they’re estimated as the proposal does: from how each party’s voters
-				split in {t.rates_from}, scaled to add up to each winner’s {data.election} candidate vote. The real figures could
-				change the result by a seat or so.
-			</li>
-		{/if}
-		<li>
-			If even all of a party’s split votes aren’t enough, it keeps its electorates as overhang. (So does the proposal’s
-			report; its {data.election} model instead takes the seat from other parties’ list seats, keeping the House at 120.)
-		</li>
-		<li>The Gallagher indices compare seats with the party vote as cast, before any transfer.</li>
-	</ul>
+<div class="explainer">
+	<p>
+		<strong>How it works:</strong> If a party is in overhang, some of the party votes on ballots that elected its MPs
+		are “transferred” to the overhang party instead—just enough to cover the overhang.
+	</p>
+	<p>
+		Ben Smith proposes this in <a href={PROPOSAL} target="_blank" rel="noopener">Every voter counts equally</a>; see his
+		site for a full explanation.
+	</p>
 </div>
+
+<VoterWarning />
+
+<ul class="notes-list">
+	{#if estimated}
+		<li>
+			Split vote data for {data.election} isn’t available yet,<sup class="fn-ref"><a href="#note-release"
+				id="ref-release" aria-describedby="notes-heading">1</a></sup> so for now split votes are estimated as in Smith’s
+			proposal, based on {t.rates_from} split voting patterns.<sup class="fn-ref"><a href="#note-estimate"
+				id="ref-estimate" aria-describedby="notes-heading">2</a></sup>
+		</li>
+	{/if}
+	<li>The Gallagher indices compare seats with the party vote as cast, before any transfer.</li>
+</ul>
 
 <Result {result} />
 
@@ -138,8 +136,6 @@
 	</p>
 	</details>
 {/each}
-<p class="small muted">A party’s own party votes, and informal party votes, don’t move.</p>
-
 <h2>Votes after the transfer</h2>
 <div class="table-wrap">
 	<table>
@@ -179,7 +175,31 @@
 
 <GallagherWorking {result} />
 
+{#if estimated}
+	<section class="notes small muted" aria-labelledby="notes-heading">
+		<h2 id="notes-heading" class="visually-hidden">Notes</h2>
+		<p id="note-release">
+			<sup>1</sup> The <a href="https://elections.nz/media-and-news/2026/2026-general-election-official-results"
+				target="_blank" rel="noopener">Electoral Commission</a> says they’ll release full statistics on 29 January 2027.
+			<a href="#ref-release" aria-label="Back to the text">↩</a>
+		</p>
+		<p id="note-estimate">
+			<sup>2</sup> We take the percentage of voters for each party (e.g. ACT) that split-vote for the overhang party’s
+			candidate (e.g. National) in {t.rates_from}, across all general or all Māori electorates (as appropriate to the
+			electorate). For each electorate that elected an MP from an overhang party, we then take the party votes as cast in
+			that electorate, and apply the aforementioned percentages to take a first guess at how many split voters (e.g. party
+			ACT, candidate National) there were in that electorate. These first guesses won’t add to the actual number of votes
+			the winning candidate (e.g. from National) got, so we scale the first guesses to fit the winning candidate’s vote
+			count. We’ll replace this estimate with actual {data.election} split vote data once the Electoral Commission
+			releases final statistics.
+			<a href="#ref-estimate" aria-label="Back to the text">↩</a>
+		</p>
+	</section>
+{/if}
+
 <style>
+	.notes-list { margin: 1em 0; padding-left: 1.2em; max-width: var(--measure); }
+	.notes-list li { margin: 0.2em 0; }
 	h3 { font-size: 1.05rem; margin: 1.2em 0 0.3em; }
 	.in-numbers summary { cursor: pointer; color: var(--text-2); }
 	tr.total td { font-weight: 600; }
