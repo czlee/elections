@@ -9,6 +9,7 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { DRAFT } from '#lib/config.js';
 	import { FIXES } from '#lib/site.js';
 
 	/** @type {{children: import('svelte').Snippet}} */
@@ -18,11 +19,18 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} type="image/svg+xml" />
+	{#if DRAFT}<meta name="robots" content="noindex, nofollow" />{/if}
 </svelte:head>
+
+{#if DRAFT}
+	<div class="draft-banner" role="note">
+		<strong>DRAFT</strong> · Work in progress: numbers, wording and layout may change. Not an official result.
+	</div>
+{/if}
 
 <header>
 	<nav>
-		<a class="brand" href={href('/')}>Overhang fixes</a>
+		<a class="brand" href={href('/')}>Overhang fixes{#if DRAFT}<span class="draft-tag">DRAFT</span>{/if}</a>
 		<span class="fixes" role="group" aria-label="Fixes">
 			{#each FIXES as f (f.slug)}
 				<a href={href(`/${f.slug}/`)} aria-current={page.route.id === `/${f.slug}` ? 'page' : undefined}>{f.nav}</a>
@@ -39,7 +47,7 @@
 	<p>
 		By Chuan-Zheng Lee. Not an official result. The method and design decisions are mine; the code, including the
 		data processing and this website, was largely written by <a href="https://claude.ai/">Claude</a>, under my
-		direction.
+		direction. I wrote the longer explanations myself, and reviewed or rewrote all the other text.
 	</p>
 	<p>
 		Data: <a href="https://www.electionresults.govt.nz/">Electoral Commission</a>. Code:
@@ -49,6 +57,13 @@
 
 <style>
 	header { border-bottom: 1px solid var(--border); }
+	.draft-banner {
+		background: #fab219; color: #1a1a19; font-size: 0.85rem; text-align: center; padding: 0.35em 16px;
+	}
+	.draft-tag {
+		font-size: 0.65rem; font-weight: 700; letter-spacing: 0.05em; vertical-align: 0.2em; margin-left: 0.5em;
+		padding: 0.1em 0.4em; border-radius: 3px; background: #fab219; color: #1a1a19;
+	}
 	nav, main, footer { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
 	nav { display: flex; flex-wrap: wrap; gap: 0.3em 1.2em; align-items: baseline; padding-block: 0.7em; }
 	nav a { color: var(--text-2); text-decoration: none; }
