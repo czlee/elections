@@ -64,6 +64,7 @@
 		border: 1px solid var(--warn-border); border-left-width: 4px; background: var(--warn-bg);
 		padding: 0.6em 0.9em; margin: 1em 0; max-width: var(--measure); border-radius: 4px;
 	}
+	:global(.warning .heading) { font-size: 16px; }
 	:global(.warning strong:first-child) { color: var(--warn-text); }
 	/* "How it works": the warning box's shape, in the accent colour. */
 	:global(.explainer) {

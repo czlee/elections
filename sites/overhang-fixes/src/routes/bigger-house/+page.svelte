@@ -2,6 +2,7 @@
 	import Result from '#lib/components/Result.svelte';
 	import GallagherWorking from '#lib/components/GallagherWorking.svelte';
 	import VoterWarning from '#lib/components/VoterWarning.svelte';
+	import ProsCons from '#lib/components/ProsCons.svelte';
 	import { data, name, listJoin } from '#lib/site.js';
 	import { outcome, actualInputs } from '#lib/seats.js';
 	import { resolve } from '$app/paths';
@@ -28,6 +29,27 @@
 </div>
 
 <VoterWarning narrowed />
+
+<ProsCons method="a bigger House">
+	<p>
+		Adding more list seats while keeping the same number of electorates gives the list seats more room to “absorb”
+		electorate seats. However, it wouldn’t thwart a well-executed overhang strategy, so Te Pāti Māori’s overhang would
+		remain.
+	</p>
+	{#snippet pros()}
+		<li>
+			Reduces the likelihood of “natural” overhangs, which in turn reduces the scope for “opportunistic” exaggeration of
+			overhang
+		</li>
+		<li>
+			Straightforward and arguably due anyway—the number of electorates has increased since MMP was first used in 1996,
+			when there were just 65. There are now {data.electorates.length}, but still only 120 seats before overhang.
+		</li>
+	{/snippet}
+	{#snippet cons()}
+		<li>No protection against a deliberate overhang strategy</li>
+	{/snippet}
+</ProsCons>
 
 <div class="control">
 	<label for="size">House before overhang: <strong>{size} seats</strong></label>

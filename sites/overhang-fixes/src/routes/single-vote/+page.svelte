@@ -7,6 +7,7 @@
 	import { votes as fmtVotes, pct, candidateName } from '$common/format.js';
 	import Result from '#lib/components/Result.svelte';
 	import GallagherWorking from '#lib/components/GallagherWorking.svelte';
+	import ProsCons from '#lib/components/ProsCons.svelte';
 	import { data, name, listJoin, PRESETS, PRESET_TEXT } from '#lib/site.js';
 	import { singleVote, presetModes, TieError } from '#lib/seats.js';
 
@@ -104,7 +105,7 @@
 	</p>
 </div>
 <div class="warning" role="note">
-	<p>
+	<p class="heading">
 		<strong>Warning: This rests on significant assumptions about voter behaviour!</strong>
 	</p>
 	<p>
@@ -118,6 +119,29 @@
 		Note that some assumptions are extremely unrealistic!
 	</p>
 </div>
+
+<ProsCons method="single-vote MMP">
+	<p>
+		This eliminates split-vote strategies by banning split voting altogether. Voters would cast just one vote, which would
+		count as both their party vote and their electorate vote.
+	</p>
+	<p>
+		Lesotho adopted single-vote MMP after their 2007 election, in which both major parties teamed up with a minor party
+		to run an overt distortion strategy. (Lesotho doesn’t add extra seats in case of overhang; it reduces the available
+		list seats to keep the total seats fixed.)
+	</p>
+	{#snippet pros()}
+		<li>Eliminates tactical voting based on split voting</li>
+	{/snippet}
+	{#snippet cons()}
+		<li>Voters who support a party but don’t like their local candidate wouldn’t be able to express this</li>
+		<li>
+			Voters who support a minor party would functionally not be able to influence who becomes their local MP (without
+			sacrificing their vote for their preferred minor party)
+		</li>
+		<li>Overhangs are still very possible, just harder to strategically engineer</li>
+	{/snippet}
+</ProsCons>
 
 <div class="toggle presets" role="group" aria-label="Assumption">
 	{#each PRESETS as k (k)}

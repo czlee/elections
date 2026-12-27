@@ -2,6 +2,7 @@
 	import Result from '#lib/components/Result.svelte';
 	import GallagherWorking from '#lib/components/GallagherWorking.svelte';
 	import VoterWarning from '#lib/components/VoterWarning.svelte';
+	import ProsCons from '#lib/components/ProsCons.svelte';
 	import TransferBars from '#lib/components/TransferBars.svelte';
 	import { colour } from '$common/parties.js';
 	import { pct, pp, votes as fmtVotes } from '$common/format.js';
@@ -42,6 +43,47 @@
 </div>
 
 <VoterWarning />
+
+<ProsCons method="overhang transfer">
+	<p>
+		This method, proposed by Ben Smith in
+		<a href={PROPOSAL} target="_blank" rel="noopener">Every voter counts equally</a>, “transfers” the party votes of
+		voters who elected an MP from an overhang party to the overhang party.
+	</p>
+	<p>
+		In this way, the overhang party itself has no seats taken from it. Instead, the parties supported by its winning
+		candidates’ voters have their party votes <em>transferred</em> to the overhang party. One way to think of this is that
+		party votes are rearranged <em>within</em> blocs to cover the overhang MPs, in a way that maintains the balance of
+		power. (This isn’t strictly true—they’re rearranged according to voters, not blocs—but it’s likely true in practice, as
+		most split voters split within blocs.)
+	</p>
+	<p>More precisely:</p>
+	<ol>
+		<li>
+			Wasted party votes are transferred first: Voters who cast their electorate vote for a winning candidate of the
+			overhang party, and their party vote for a party that didn’t get into Parliament, have their party vote transferred
+			to the overhang party. If this is more than enough, only as many as are needed to cover the overhang are transferred.
+		</li>
+		<li>
+			Other split votes are transferred next: Voters who cast their electorate vote for a winning candidate of the
+			overhang party, and their party vote for any other party, have a fraction of their party vote transferred to the
+			overhang party. This fraction is the same for all such votes, and is only as much as is needed to cover the overhang.
+		</li>
+		<li>
+			If <em>all</em> split votes were <em>fully</em> transferred and this still wasn’t enough to cover the overhang, any
+			remaining post-transfer overhang seats remain as overhang seats.
+		</li>
+	</ol>
+	<p>See <a href="{PROPOSAL}report/transfer-explainer.html" target="_blank" rel="noopener">Ben Smith’s explainer</a> for more details.</p>
+	{#snippet pros()}
+		<li>All winning candidates still go to Parliament</li>
+		<li>Restores <em>bloc</em> proportionality, so the balance of power would reflect the party vote</li>
+	{/snippet}
+	{#snippet cons()}
+		<li>Complicated to both implement and explain</li>
+		<li>Maintains <em>party</em> disproportionality, because all overhang MPs still keep their seats</li>
+	{/snippet}
+</ProsCons>
 
 <ul class="notes-list">
 	{#if estimated}

@@ -30,7 +30,6 @@
 
 <style>
 	.warning p { margin: 0.3em 0; }
-	.heading { font-size: 1rem; }
 	/* Only the heading takes the warning colour (the layout colours a warning's first <strong>). */
 	.warning p + p strong { color: inherit; }
 </style>

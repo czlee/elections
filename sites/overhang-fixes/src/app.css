@@ -17,6 +17,9 @@
 	--warn-bg: #f7e1db;
 	--warn-border: #c0392b;
 	--warn-text: #9b2617;
+	/* "Pros:" and "Cons:". The green is bluer and darker than the Green Party's. */
+	--pro: #0f5c46;
+	--con: #8b1a1a;
 }
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme='light']) {
@@ -34,6 +37,8 @@
 		--warn-bg: #3a1f1b;
 		--warn-border: #d9534f;
 		--warn-text: #f2a097;
+		--pro: #7cc9b0;
+		--con: #f0948c;
 	}
 }
 :root[data-theme='dark'] {
@@ -51,6 +56,8 @@
 	--warn-bg: #3a1f1b;
 	--warn-border: #d9534f;
 	--warn-text: #f2a097;
+	--pro: #7cc9b0;
+	--con: #f0948c;
 }
 
 /* Footnotes: the marks in the text, and the notes at the foot of the page. */
