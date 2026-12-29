@@ -101,12 +101,11 @@
 </div>
 <div class="warning" role="note">
 	<p class="heading">
-		<strong>Warning: This rests on significant assumptions about voter behaviour!</strong>
+		<strong>Warning: We don’t know how split voters would have voted, so we have to guess!</strong>
 	</p>
 	<p>
-		We don’t know how split voters would have used their one vote. We have to assume either that their single vote will
-		follow their electorate vote, or that it will follow their party vote. In reality, this will differ between voters,
-		depending on their electorate, and chosen party and candidate.
+		We have to assume either that their single vote will follow their electorate vote, or that it will follow their party
+		vote. In reality, this will differ between voters, depending on their electorate, and chosen party and candidate.
 	</p>
 	<p>
 		You can choose an assumption preset (A–D), or pick by electorate

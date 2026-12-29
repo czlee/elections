@@ -113,9 +113,9 @@
 	<p>
 		{name(x.party)} won {x.electorates} electorates on a party vote entitling it to {x.entitlement_before}.
 		{#if x.covered}
-			It needs {fmtVotes(x.total)} more votes: all {fmtVotes(x.wasted_used)} for parties not in Parliament,
-			then the same share, <strong>{pct(x.f, 1)}</strong>, of every other party’s votes on ballots that elected a
-			{name(x.party)} MP.
+			It needs {fmtVotes(x.total)} more party votes. From ballots that elected a {name(x.party)} MP, it gets all
+			{fmtVotes(x.wasted_used)} for parties not in Parliament, then the same share, <strong>{pct(x.f, 1)}</strong>, of
+			every other party’s.
 		{:else}
 			Every party gives up <strong>all</strong> its votes on ballots that elected a {name(x.party)} MP,
 			{fmtVotes(x.total)} in all, and it still isn’t enough, so {name(x.party)} keeps
@@ -168,7 +168,7 @@
 					<td class="num">{fmtVotes(rows.reduce((a, r) => a + r.total, 0))}</td>
 					<td class="num">{fmtVotes(rows.reduce((a, r) => a + r.total - r.split, 0))}</td>
 					<td class="num">{fmtVotes(x.wasted + split)}</td>
-					<td class="num">{fmtVotes(x.wasted + split - x.total)}</td>
+					<td class="num">{fmtVotes(rows.reduce((a, r) => a + r.split - r.moved, 0))}</td>
 					<td class="num">−{fmtVotes(x.total)}</td>
 					<td></td>
 				</tr>
@@ -176,7 +176,7 @@
 		</table>
 	</div>
 	<p class="small muted">
-		{#if x.covered}Moves: all the votes for parties not in Parliament, then {pct(x.f, 2)} of each other party’s.{:else}Moves:
+		{#if x.covered}Moves: all of the party votes for parties not in Parliament, then {pct(x.f, 2)} of each other party’s.{:else}Moves:
 		all of them, {fmtVotes(x.needed - x.total)} short of what {name(x.party)} needs.{/if}
 	</p>
 	</details>
@@ -233,9 +233,9 @@
 			candidate (e.g. National) in {t.rates_from}, across all general or all Māori electorates (as appropriate to the
 			electorate). For each electorate that elected an MP from an overhang party, we then take the party votes as cast in
 			that electorate, and apply the aforementioned percentages to take a first guess at how many split voters (e.g. party
-			ACT, candidate National) there were in that electorate. These first guesses won’t add to the actual number of votes
-			the winning candidate (e.g. from National) got, so we scale the first guesses to fit the winning candidate’s vote
-			count. We’ll replace this estimate with actual {data.election} split vote data once the Electoral Commission
+			ACT, candidate National) there were in that electorate. These first guesses won’t add to the actual number of
+			electorate votes the winning candidate (e.g. from National) got, so we scale the first guesses to fit the winning
+			candidate’s vote count. We’ll replace this estimate with actual {data.election} split vote data once the Electoral Commission
 			releases final statistics.
 			<a href="#ref-estimate" aria-label="Back to the text">↩</a>
 		</p>

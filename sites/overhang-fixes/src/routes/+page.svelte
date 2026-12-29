@@ -2,18 +2,13 @@
 	import Term from '$common/Term.svelte';
 	import Parliament from '$common/Parliament.svelte';
 	import WeightedParliament from '#lib/components/WeightedParliament.svelte';
-	import { pct } from '$common/format.js';
 	import { colour } from '$common/parties.js';
 	import { resolve } from '$app/paths';
-	import { data, name, chart, PRESET_TEXT } from '#lib/site.js';
+	import { data, chart, PRESET_TEXT } from '#lib/site.js';
 
 	const href = (/** @type {string} */ path) => resolve(/** @type {any} */ (path));
 	const f = data.fixes;
 	const actual = f.actual.result;
-	const totalVotes = Object.values(actual.votes).reduce((a, b) => a + /** @type {number} */ (b), 0);
-	const overhangers = Object.entries(actual.overhang_by_party).map(([p, n]) => ({
-		p, n, won: actual.seats[p].electorate, ent: actual.entitlement[p] ?? 0, share: actual.votes[p] / totalVotes
-	}));
 
 	/** "Electorate vote everywhere" → "electorate vote everywhere", to go after "Follow". */
 	const lowerFirst = (/** @type {string} */ s) => s[0].toLowerCase() + s.slice(1);
@@ -79,11 +74,11 @@
 <h1>Overhang fixes: What the {data.election} Parliament would have looked like under different rules</h1>
 
 <p>
-	In {data.election},
-	{#each overhangers as o, i (o.p)}{i ? ' ' : ''}{name(o.p)} won {o.won} electorates, but only enough party votes for {o.ent} seat{o.ent === 1 ? '' : 's'} ({pct(o.share, 1)}).{/each}
-	Under current MMP rules, this introduced {actual.overhang}
-	<Term tip="Electorates a party won beyond its share of the House from the party vote">overhang</Term> seats, making for
-	a Parliament of {actual.house} seats instead of 120.
+	The 2026 election resulted in an
+	<Term tip="Electorates a party won beyond its share of the House from the party vote">overhang</Term> of 10 seats: six
+	for National and four for Te Pāti Māori. Some of this was strategically engineered. There’s concern that, with the
+	genie out of the bottle, parties will be incentivised at the next election to go all in on distortionary voting
+	strategies to inflate the size of their bloc—potentially making all 71 electorate seats overhang.
 </p>
 <p>
 	There are currently a number of proposals going around for how to fix this. This shows what the {data.election}

@@ -100,7 +100,7 @@
 	const evColour = (/** @type {string} */ k) => (k === 'none' ? 'transparent' : colour(k === 'other' ? null : k));
 
 	/**
-	 * A segment's tooltip: "1,234 voters with party vote ACT and electorate vote National", and a note.
+	 * A segment's tooltip: "1,234 ballots with party vote ACT and electorate vote National", and a note.
 	 * @param {number} n @param {string | null} pv party vote (null: a party not in Parliament)
 	 * @param {string} ev electorate vote, as in `ev` @param {string} [note]
 	 */
@@ -108,21 +108,21 @@
 		const pvPart = pv === null ? 'a party vote for a party not in Parliament' : `party vote ${name(pv)}`;
 		const evPart = ev === 'none' ? 'no valid electorate vote'
 			: ev === 'other' ? 'an electorate vote for a candidate with no party list' : `electorate vote ${name(ev)}`;
-		return `${fmt(n)} voters with ${pvPart} and ${evPart}${note}`;
+		return `${fmt(n)} ballots with ${pvPart} and ${evPart}${note}`;
 	}
 
 	/**
-	 * The tooltip for the votes on ballots that elected P's MPs that stay, or that move: "95,091 voters: 57.4% of
-	 * the 165,528 voters with party vote ACT who elected a National MP. These stay; …"
+	 * The tooltip for the votes on ballots that elected P's MPs that stay, or that move: "95,091 ballots: 57.4% of
+	 * the 165,528 ballots with party vote ACT that elected a National MP. These stay; …"
 	 * @param {{id: string | null, split: number, moved: number}} s @param {boolean} moves
 	 */
 	function shareTip(s, moves) {
 		const share = s.split > 0 ? s.moved / s.split : 0;
 		const who = s.id === null ? 'a party vote for a party not in Parliament' : `party vote ${name(s.id)}`;
-		const of = `of the ${fmt(s.split)} voters with ${who} who elected a ${name(P)} MP.`;
+		const of = `of the ${fmt(s.split)} ballots with ${who} that elected a ${name(P)} MP.`;
 		return moves
-			? `${fmt(s.moved)} voters: ${pctOf(share)} ${of} ${share >= 1 ? 'All of them move' : 'This is the share that moves'} to ${name(P)}.`
-			: `${fmt(s.split - s.moved)} voters: ${pctOf(1 - share)} ${of} These stay; the other ${pctOf(share)} move to ${name(P)}.`;
+			? `${fmt(s.moved)} ballots: ${pctOf(share)} ${of} ${share >= 1 ? 'All of them move' : 'This is the share that moves'} to ${name(P)}.`
+			: `${fmt(s.split - s.moved)} ballots: ${pctOf(1 - share)} ${of} These stay; the other ${pctOf(share)} move to ${name(P)}.`;
 	}
 
 	// One tooltip for the chart, in the style of $common/Term.svelte's: fixed to the viewport, kept inside
