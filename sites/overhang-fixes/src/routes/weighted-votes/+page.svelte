@@ -47,6 +47,15 @@
 		<li>Complicates counting votes in Parliament in some circumstances</li>
 		<li>Upends a core tenet of Parliament, that every MP has one vote</li>
 	{/snippet}
+	{#snippet after()}
+		<p class="muted"><strong>Similar alternative:</strong></p>
+		<ul class="muted">
+			<li>
+				Instead of “weighting” votes, designate some MPs as non-voting (choosing by either list ranking or electorate vote
+				share), able to participate in parliamentary processes but not vote
+			</li>
+		</ul>
+	{/snippet}
 </ProsCons>
 
 <Result {result} weighted />

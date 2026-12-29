@@ -31,6 +31,10 @@
 		candidate only takes their seat if their party’s seat entitlement from the party vote would “cover” it.
 	</p>
 	<p>
+		The winning candidates in the overhang party who don’t take their seats are the ones who won their electorates with
+		the smallest share of the electorate vote.
+	</p>
+	<p>
 		Germany adopted this (<i>Zweitstimmendeckung</i>) in 2023. In their 2025 election, 23 electorate winners missed out
 		on a seat for want of party vote coverage. Some in Germany have proposed taking the runner-up or allowing voters to
 		cast a backup electorate vote. As far as I can tell, this is still unresolved in Germany.
@@ -48,6 +52,15 @@
 	{/snippet}
 	{#snippet cons()}
 		<li>Some electorates won’t have a local MP, even if the overhang wasn’t deliberate</li>
+	{/snippet}
+	{#snippet after()}
+		<p class="muted"><strong>Similar alternatives:</strong></p>
+		<ul class="muted">
+			<li>Choose the MPs within the overhang party by list ranking (rather than electorate vote share)</li>
+			<li>
+				Make the “uncovered” winners non-voting MPs instead, able to participate in parliamentary processes but not vote
+			</li>
+		</ul>
 	{/snippet}
 </ProsCons>
 

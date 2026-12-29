@@ -46,11 +46,11 @@
 		voters who elected an MP from an overhang party to the overhang party.
 	</p>
 	<p>
-		In this way, the overhang party itself has no seats taken from it. Instead, the parties supported by its winning
-		candidates’ voters have their party votes <em>transferred</em> to the overhang party. One way to think of this is that
-		party votes are rearranged <em>within</em> blocs to cover the overhang MPs, in a way that maintains the balance of
-		power. (This isn’t strictly true—they’re rearranged according to voters, not blocs—but it’s likely true in practice, as
-		most split voters split within blocs.)
+		In this way, the overhang party itself has no seats taken from it. Instead, its winning candidates’ voters have their
+		party vote counted <em>in part</em> towards the overhang party instead of their original party vote—only enough to
+		cover the overhang. One way to think of this is that party votes are rearranged <em>within</em> blocs to cover the
+		overhang MPs, in a way that maintains the balance of power. (This isn’t strictly true—they’re rearranged according to
+		voters, not blocs—but it’s likely true in practice, as most split voters split within blocs.)
 	</p>
 	<p>More precisely:</p>
 	<ol>
@@ -70,13 +70,21 @@
 		</li>
 	</ol>
 	<p>See <a href="{PROPOSAL}report/transfer-explainer.html" target="_blank" rel="noopener">Ben Smith’s explainer</a> for more details.</p>
+	<p class="muted">
+		(Germany has a similar provision for voters who elect successful independent candidates: their party votes
+		<a href="https://www.gesetze-im-internet.de/bwahlg/__4.html" target="_blank" rel="noopener">don’t count at all</a>.)
+	</p>
 	{#snippet pros()}
-		<li>All winning candidates still go to Parliament</li>
+		<li>All winning candidates still go to Parliament with a full vote</li>
 		<li>Restores <em>bloc</em> proportionality, so the balance of power would reflect the party vote</li>
 	{/snippet}
 	{#snippet cons()}
 		<li>Complicated to both implement and explain</li>
 		<li>Maintains <em>party</em> disproportionality, because all overhang MPs still keep their seats</li>
+		<li>
+			Overhangs are still possible if electorates are won with small electorate vote shares, just harder to strategically
+			engineer
+		</li>
 	{/snippet}
 </ProsCons>
 
