@@ -69,7 +69,7 @@
 			<line class="majority" x1={geometry.cx} x2={geometry.cx} y1={geometry.cy - R0 - P * (geometry.lanes - 0.4)} y2={geometry.cy - R0 + P * 1.6 * s} />
 			{#if compact}
 				<text class="maj" x={geometry.cx} y={geometry.cy - R0 + P * 3.4 * s} text-anchor="middle" style:font-size="{34 * s}px">{total}</text>
-				<text x={geometry.cx} y={geometry.cy - R0 + P * 4.6 * s} text-anchor="middle" style:font-size="{16 * s}px">seats</text>
+				<text x={geometry.cx} y={geometry.cy - R0 + P * 4.75 * s} text-anchor="middle" style:font-size="{19 * s}px">seats</text>
 			{:else}
 			<text class="maj" x={geometry.cx} y={geometry.cy - R0 + P * 2.6 * s} text-anchor="middle" style:font-size={fontSize(11)}>{total} seats</text>
 			{#if overhang}

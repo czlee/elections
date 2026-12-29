@@ -98,8 +98,12 @@ function fixData(/** @type {string} */ slug) {
 	};
 }
 
-/** Everything the home card shows: every fix, small. */
-const homeData = () => ({ year, draft: DRAFT, actual: sizeOf(actual), fixes: FIXES.map((x) => fixData(x.slug)) });
+/** Everything the home card shows: the current rules and every fix, small. */
+const homeData = () => ({
+	year, draft: DRAFT, actual: sizeOf(actual),
+	current: { chart: chartProps(actual), weighted: false, overhang: actual.overhang },
+	fixes: FIXES.map((x) => fixData(x.slug))
+});
 
 /** The fix a route is about, if any (the weighted votes designs page counts as weighted votes). */
 const slugOf = (/** @type {string | null} */ routeId) => FIXES.find((x) => x.slug === routeId?.split('/')[1])?.slug;
@@ -131,8 +135,8 @@ export function pageMeta(/** @type {string | null} */ routeId) {
 
 const { T, text, textWidth, fitText, wrap, horseshoe: drawHorseshoe, frame, png } = cardKit({ css: appCss, Resvg });
 
-/** A fix's chart in a box; compact, with only the House size inside it, for the home card. */
-function horseshoe(/** @type {ReturnType<typeof fixData>} */ d, /** @type {number[]} */ [x, y, width, height], compact = false) {
+/** A result's chart in a box; compact, with only the House size inside it, for the home card. */
+function horseshoe(/** @type {Pick<ReturnType<typeof fixData>, 'chart' | 'weighted' | 'overhang'>} */ d, /** @type {number[]} */ [x, y, width, height], compact = false) {
 	const { weights, ...props } = d.chart;
 	const svg = d.weighted
 		? drawHorseshoe({ ...props, weights, compact }, WeightedParliament)
@@ -208,11 +212,13 @@ function fixSvg(/** @type {ReturnType<typeof fixData>} */ d) {
 
 function homeSvg(/** @type {ReturnType<typeof homeData>} */ d) {
 	const out = [kicker('New Zealand election', d.draft)];
-	out.push(text(72, 172, 'Overhang fixes', { size: fitText('Overhang fixes', 60, 410, 700), weight: 700 }));
-	const sub = paragraph(`What the ${d.year} Parliament would have looked like under different rules`, 236, 390, 46, { size: 36, weight: 600, fill: T('accent') });
+	out.push(text(72, 160, 'Overhang fixes', { size: fitText('Overhang fixes', 60, 410, 700), weight: 700 }));
+	const sub = paragraph(`What the ${d.year} Parliament would have looked like under different rules`, 220, 390, 40, { size: 32, weight: 600, fill: T('accent') });
 	out.push(sub.svg);
-	out.push(text(72, sub.end + 66, 'Under current rules:', { size: 26, fill: T('text-2') }));
-	out.push(text(72, sub.end + 102, d.actual.join(', '), { size: 26, weight: 600, fill: T('text-2') }));
+	out.push(horseshoe(d.current, [39, 350, 196, 186], true));
+	out.push(text(228, 427, 'Under current rules:', { size: 21, fill: T('text-2') }));
+	out.push(text(228, 456, `${d.actual[0]},`, { size: 21, weight: 600, fill: T('text-2') }));
+	out.push(text(228, 484, d.actual[1], { size: 21, weight: 600, fill: T('text-2') }));
 	d.fixes.forEach((x, i) => {
 		const left = 500 + (i % 3) * 216, top = 48 + Math.floor(i / 3) * 252;
 		out.push(horseshoe(x, [left, top, 196, 186], true));

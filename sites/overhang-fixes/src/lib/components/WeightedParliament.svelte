@@ -149,7 +149,7 @@
 				<!-- a close-up: no labels -->
 			{:else if compact}
 				<text class="maj" x={geometry.cx} y={geometry.cy - R0 + P * 3.4 * s} text-anchor="middle" style:font-size="{34 * s}px">{votes}</text>
-				<text x={geometry.cx} y={geometry.cy - R0 + P * 4.6 * s} text-anchor="middle" style:font-size="{16 * s}px">votes</text>
+				<text x={geometry.cx} y={geometry.cy - R0 + P * 4.75 * s} text-anchor="middle" style:font-size="{19 * s}px">votes</text>
 			{:else}
 				<text class="maj" x={geometry.cx} y={geometry.cy - R0 + P * 2.6 * s} text-anchor="middle" style:font-size={fontSize(11)}>{votes} votes</text>
 				<text x={geometry.cx} y={geometry.cy - R0 + P * 3.6 * s} text-anchor="middle" style:font-size={fontSize(10)}>({total} MPs)</text>
