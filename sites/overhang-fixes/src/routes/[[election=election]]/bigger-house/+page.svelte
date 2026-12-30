@@ -3,11 +3,12 @@
 	import GallagherWorking from '#lib/components/GallagherWorking.svelte';
 	import VoterWarning from '#lib/components/VoterWarning.svelte';
 	import ProsCons from '#lib/components/ProsCons.svelte';
-	import { name, listJoin } from '#lib/site.js';
+	import { namer, listJoin } from '#lib/site.js';
 	import { electionData, pageHref } from '#lib/election.js';
 	import { outcome, actualInputs } from '#lib/seats.js';
 
 	const data = electionData();
+	const name = namer(data.election);
 	const [MIN, MAX] = data.slider;
 	const PRESETS = Object.keys(data.fixes.enlarge.presets).map(Number);
 	const inputs = actualInputs(data);

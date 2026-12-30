@@ -68,7 +68,7 @@
 </script>
 
 {#snippet card(/** @type {typeof rows[number]} */ row)}
-	{@const c = chart(row.r)}
+	{@const c = chart(row.r, data.election)}
 	{@const isActual = row.r === actual}
 	{@const linked = hasPage(row)}
 	<svelte:element this={linked ? 'a' : 'div'} class="card" class:actual={isActual} href={linked ? pageHref(row.path) : undefined}>

@@ -11,11 +11,12 @@
 <script>
 	// The Gallagher and bloc Gallagher working for a result, collapsed.
 	import { colour } from '$common/parties.js';
-	import { name, BLOC_NAMES } from '#lib/site.js';
+	import { namer, BLOC_NAMES } from '#lib/site.js';
 	import { electionData } from '#lib/election.js';
 	import { page } from '$app/state';
 
 	const data = electionData();
+	const name = namer(data.election);
 
 	/** @type {{result: any, weighted?: boolean}} */
 	let { result, weighted = false } = $props();

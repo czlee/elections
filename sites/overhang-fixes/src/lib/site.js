@@ -67,8 +67,12 @@ export const PRESET_TEXT = {
  */
 export const warnsUnrealistic = (/** @type {string} */ id) => id !== '2017';
 
-/** A party's name for tables and charts; "Other" for the group of candidates with no party list. */
-export const name = (/** @type {string | null} */ id) => (id === null || id === 'other' ? 'Other' : shortName(id));
+/**
+ * A function giving a party's name for tables and charts, as it was called at the election ("Māori Party" in 2017);
+ * "Other" for the group of candidates with no party list.
+ */
+export const namer = (/** @type {string} */ election) => (/** @type {string | null} */ id) =>
+	id === null || id === 'other' ? 'Other' : shortName(id, undefined, election);
 
 /** An election's blocs in the House's order, left to right: not every election has an unaligned one. */
 export const blocsOf = (/** @type {any} */ data) => ['left', 'unaligned', 'right'].filter((b) => data.blocs[b]);
@@ -81,8 +85,10 @@ export const BLOC_NAMES = /** @type {Record<string, string>} */ ({
 /**
  * A result's seats as the Parliament chart takes them, and the names it shows.
  * @param {any} result
+ * @param {string} election
  */
-export function chart(result) {
+export function chart(result, election) {
+	const name = namer(election);
 	/** @type {Record<string, {total: number, electorate: number}>} */
 	const seats = {};
 	for (const [p, s] of Object.entries(result.seats)) seats[p] = { total: s.total, electorate: s.electorate };

@@ -6,10 +6,11 @@
 	import TransferBars from '#lib/components/TransferBars.svelte';
 	import { colour } from '$common/parties.js';
 	import { pct, pp, votes as fmtVotes } from '$common/format.js';
-	import { name, listJoin } from '#lib/site.js';
+	import { namer, listJoin } from '#lib/site.js';
 	import { electionData } from '#lib/election.js';
 
 	const data = electionData();
+	const name = namer(data.election);
 	const t = data.fixes.transfer;
 	const result = t.result;
 	const PROPOSAL = 'https://bjsmith.github.io/equalcount/';

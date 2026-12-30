@@ -5,10 +5,11 @@
 	import ProsCons from '#lib/components/ProsCons.svelte';
 	import { colour } from '$common/parties.js';
 	import { pct, candidateName } from '$common/format.js';
-	import { name } from '#lib/site.js';
+	import { namer } from '#lib/site.js';
 	import { electionData } from '#lib/election.js';
 
 	const data = electionData();
+	const name = namer(data.election);
 	const c = data.fixes.coverage;
 	const result = c.result;
 	/** Electorates each party won: its electorate MPs, and the electorates left without one. */

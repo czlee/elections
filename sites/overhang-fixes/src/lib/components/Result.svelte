@@ -6,12 +6,13 @@
 	import Term from '$common/Term.svelte';
 	import { colour } from '$common/parties.js';
 	import { pct } from '$common/format.js';
-	import { chart, name, partiesOf, listJoin, blocsOf } from '#lib/site.js';
+	import { chart, namer, partiesOf, listJoin, blocsOf } from '#lib/site.js';
 	import { electionData } from '#lib/election.js';
 	import CancelledNote from '#lib/components/CancelledNote.svelte';
 	import { WORKING_ID, openWorking } from '#lib/components/GallagherWorking.svelte';
 
 	const data = electionData();
+	const name = namer(data.election);
 
 	/**
 	 * @type {{
@@ -30,7 +31,7 @@
 	let { result, weighted = false, singleVote = false, balancing = false, won, children } = $props();
 
 	const actual = data.fixes.actual.result;
-	const c = $derived(chart(result));
+	const c = $derived(chart(result, data.election));
 	/** Each party's vote per MP, where it's below 1. */
 	const weights = $derived(Object.fromEntries(Object.entries(result.seats)
 		.filter(([, s]) => /** @type {any} */ (s).weight !== undefined).map(([p, s]) => [p, /** @type {any} */ (s).weight])));

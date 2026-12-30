@@ -8,11 +8,12 @@
 	import Result from '#lib/components/Result.svelte';
 	import GallagherWorking from '#lib/components/GallagherWorking.svelte';
 	import ProsCons from '#lib/components/ProsCons.svelte';
-	import { name, listJoin, warnsUnrealistic, PRESETS, PRESET_TEXT } from '#lib/site.js';
+	import { namer, listJoin, warnsUnrealistic, PRESETS, PRESET_TEXT } from '#lib/site.js';
 	import { electionData } from '#lib/election.js';
 	import { singleVote, presetModes, contested, TieError } from '#lib/seats.js';
 
 	const data = electionData();
+	const name = namer(data.election);
 	/** @type {{data: any}} */
 	let { data: pageData } = $props();
 
@@ -86,7 +87,7 @@
 		const who = winnerName(e, id, short);
 		if (who) return `${who} (${id ? name(id) : 'independent'}) wins`;
 		if (!id) return 'an independent wins';
-		const p = partyOf(id);
+		const p = partyOf(id, undefined, data.election);
 		return `${prose(p)} ${verb(p, 'wins', 'win')}`;
 	}
 	/** "Naisi Chen (Labour)" for a table cell. */
@@ -191,7 +192,7 @@
 		</p>
 	{:else if tpmOut && data.election === '2020'}
 		<p class="unrealistic">
-			<strong>Warning: This is an unrealistic assumption!</strong> Te Pāti Māori won one electorate in 2020,
+			<strong>Warning: This is an unrealistic assumption!</strong> The Māori Party won one electorate in 2020,
 			Waiariki, but didn’t win the party vote there, because many of its electorate voters gave their party vote to
 			another party. So it looks like they’re tossed out of Parliament under this assumption, when more likely many of
 			those voters would have stuck with them.

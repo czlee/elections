@@ -4,10 +4,11 @@
 	import VoterWarning from '#lib/components/VoterWarning.svelte';
 	import ProsCons from '#lib/components/ProsCons.svelte';
 	import { pct } from '$common/format.js';
-	import { name } from '#lib/site.js';
+	import { namer } from '#lib/site.js';
 	import { electionData } from '#lib/election.js';
 
 	const data = electionData();
+	const name = namer(data.election);
 	const b = data.fixes.balancing;
 	const result = b.result;
 	const actual = data.fixes.actual.result;

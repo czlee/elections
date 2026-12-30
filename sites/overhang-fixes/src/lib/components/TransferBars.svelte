@@ -6,7 +6,8 @@
 	// vote's.
 	import { colour } from '$common/parties.js';
 	import { votes as fmt } from '$common/format.js';
-	import { name } from '#lib/site.js';
+	import { namer } from '#lib/site.js';
+	import { electionId } from '#lib/election.js';
 	import { transferEntitlements } from '#lib/transfer.js';
 
 	/**
@@ -23,6 +24,7 @@
 	 */
 	let { x, votes, notInParliament, max, ev, legend = false, estimated = false, transfers, qualified, otherSeats } = $props();
 
+	const name = namer(electionId());
 	const P = $derived(x.party);
 	// The share slider: the share of each party's votes on ballots that elected P's MPs that moves. It starts
 	// at the share the transfer found; the bars follow it.

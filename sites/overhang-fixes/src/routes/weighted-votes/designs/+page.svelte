@@ -11,7 +11,7 @@
 
 	const data = electionData();
 	const result = data.fixes.weighted.result;
-	const c = chart(result);
+	const c = chart(result, data.election);
 	const weights = Object.fromEntries(Object.entries(result.seats)
 		.filter(([, s]) => /** @type {any} */ (s).weight !== undefined).map(([p, s]) => [p, /** @type {any} */ (s).weight]));
 	const common = { seats: c.seats, names: c.names, majority: result.majority, mark: result.overhang_by_party, weights, highlightLabel: 'overhang' };
