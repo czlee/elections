@@ -1,7 +1,7 @@
 {
  "election": "2026",
- "updated": "2026-11-27T00:00:00",
- "generated": "2026-12-03",
+ "updated": "2026-12-08T00:00:00",
+ "generated": "2026-12-31",
  "total_seats": 120,
  "threshold": 0.05,
  "near": 0.01,
@@ -72,23 +72,23 @@
   {
    "party": "Labour Party",
    "id": "labour",
-   "votes": 863238,
-   "share": 0.29881303891806194,
+   "votes": 863241,
+   "share": 0.298812008681475,
    "qualified": true,
    "entitlement": 36,
    "electorates": 22,
    "overhang": 0,
    "last": {
-    "quotient": 12158.281690140846,
+    "quotient": 12158.323943661971,
     "divisor": 71
    },
    "next": {
-    "quotient": 11825.17808219178,
+    "quotient": 11825.219178082192,
     "divisor": 73
    },
    "gain": {
     "direction": "gain",
-    "votes": 17730,
+    "votes": 17736,
     "house": {
      "parties": [
       {
@@ -155,7 +155,7 @@
    },
    "lose": {
     "direction": "lose",
-    "votes": 20487,
+    "votes": 20488,
     "house": {
      "parties": [
       {
@@ -225,23 +225,23 @@
   {
    "party": "National Party",
    "id": "national",
-   "votes": 819012,
-   "share": 0.2835040448061366,
+   "votes": 819014,
+   "share": 0.2835027744028024,
    "qualified": true,
    "entitlement": 34,
    "electorates": 40,
    "overhang": 6,
    "last": {
-    "quotient": 12224.059701492537,
+    "quotient": 12224.089552238805,
     "divisor": 67
    },
    "next": {
-    "quotient": 11869.739130434782,
+    "quotient": 11869.768115942028,
     "divisor": 69
    },
    "gain": {
     "direction": "gain",
-    "votes": 13684,
+    "votes": 13691,
     "house": {
      "parties": [
       {
@@ -308,7 +308,7 @@
    },
    "lose": {
     "direction": "lose",
-    "votes": 26726,
+    "votes": 26725,
     "house": {
      "parties": [
       {
@@ -378,23 +378,23 @@
   {
    "party": "Green Party",
    "id": "green",
-   "votes": 406356,
-   "share": 0.14066163820706223,
+   "votes": 406365,
+   "share": 0.14066377976468633,
    "qualified": true,
    "entitlement": 17,
    "electorates": 3,
    "overhang": 0,
    "last": {
-    "quotient": 12313.818181818182,
+    "quotient": 12314.09090909091,
     "divisor": 33
    },
    "next": {
-    "quotient": 11610.171428571428,
+    "quotient": 11610.42857142857,
     "divisor": 35
    },
    "gain": {
     "direction": "gain",
-    "votes": 16026,
+    "votes": 16022,
     "house": {
      "parties": [
       {
@@ -461,7 +461,7 @@
    },
    "lose": {
     "direction": "lose",
-    "votes": 14655,
+    "votes": 14663,
     "house": {
      "parties": [
       {
@@ -532,7 +532,7 @@
    "party": "ACT New Zealand",
    "id": "act",
    "votes": 304521,
-   "share": 0.1054110748418943,
+   "share": 0.10541034507824751,
    "qualified": true,
    "entitlement": 13,
    "electorates": 1,
@@ -547,7 +547,7 @@
    },
    "gain": {
     "direction": "gain",
-    "votes": 21317,
+    "votes": 21320,
     "house": {
      "parties": [
       {
@@ -614,7 +614,7 @@
    },
    "lose": {
     "direction": "lose",
-    "votes": 7778,
+    "votes": 7777,
     "house": {
      "parties": [
       {
@@ -684,23 +684,23 @@
   {
    "party": "New Zealand First Party",
    "id": "nz-first",
-   "votes": 277565,
-   "share": 0.0960801553537864,
+   "votes": 277568,
+   "share": 0.09608052864229069,
    "qualified": true,
    "entitlement": 12,
    "electorates": 0,
    "overhang": 0,
    "last": {
-    "quotient": 12068.04347826087,
+    "quotient": 12068.173913043478,
     "divisor": 23
    },
    "next": {
-    "quotient": 11102.6,
+    "quotient": 11102.72,
     "divisor": 25
    },
    "gain": {
     "direction": "gain",
-    "votes": 26393,
+    "votes": 26391,
     "house": {
      "parties": [
       {
@@ -767,7 +767,7 @@
    },
    "lose": {
     "direction": "lose",
-    "votes": 4562,
+    "votes": 4564,
     "house": {
      "parties": [
       {
@@ -834,7 +834,7 @@
    },
    "threshold": {
     "direction": "drop below",
-    "votes": 140127,
+    "votes": 140129,
     "house": {
      "parties": [
       {
@@ -895,23 +895,23 @@
   {
    "party": "Opportunity Party",
    "id": "top",
-   "votes": 175093,
-   "share": 0.06060909207342612,
+   "votes": 175097,
+   "share": 0.0606100570803521,
    "qualified": true,
    "entitlement": 7,
    "electorates": 0,
    "overhang": 0,
    "last": {
-    "quotient": 13468.692307692309,
+    "quotient": 13469.0,
     "divisor": 13
    },
    "next": {
-    "quotient": 11672.866666666667,
+    "quotient": 11673.133333333333,
     "divisor": 15
    },
    "gain": {
     "direction": "gain",
-    "votes": 5928,
+    "votes": 5926,
     "house": {
      "parties": [
       {
@@ -978,7 +978,7 @@
    },
    "lose": {
     "direction": "lose",
-    "votes": 20787,
+    "votes": 20791,
     "house": {
      "parties": [
       {
@@ -1045,7 +1045,7 @@
    },
    "threshold": {
     "direction": "drop below",
-    "votes": 32262,
+    "votes": 32265,
     "house": {
      "parties": [
       {
@@ -1107,7 +1107,7 @@
    "party": "Te Pāti Māori",
    "id": "te-pati-maori",
    "votes": 18310,
-   "share": 0.006338074485355967,
+   "share": 0.006338030606699413,
    "qualified": true,
    "entitlement": 1,
    "electorates": 5,
@@ -1260,7 +1260,7 @@
    "party": "Aotearoa Legalise Cannabis Party",
    "id": "alcp",
    "votes": 6230,
-   "share": 0.0021565376321009107,
+   "share": 0.002156522702334098,
    "qualified": false,
    "entitlement": 0,
    "electorates": 0,
@@ -1269,7 +1269,7 @@
    "next": null,
    "gain": {
     "direction": "gain",
-    "votes": 145489,
+    "votes": 145490,
     "house": {
      "parties": [
       {
@@ -1345,7 +1345,7 @@
    "lose": null,
    "threshold": {
     "direction": "reach",
-    "votes": 145489,
+    "votes": 145490,
     "house": {
      "parties": [
       {
@@ -1423,7 +1423,7 @@
    "party": "Animal Justice Party Aotearoa New Zealand",
    "id": "animal-justice",
    "votes": 3136,
-   "share": 0.0010855380440238293,
+   "share": 0.0010855305288153664,
    "qualified": false,
    "entitlement": 0,
    "electorates": 0,
@@ -1432,7 +1432,7 @@
    "next": null,
    "gain": {
     "direction": "gain",
-    "votes": 148746,
+    "votes": 148747,
     "house": {
      "parties": [
       {
@@ -1508,7 +1508,7 @@
    "lose": null,
    "threshold": {
     "direction": "reach",
-    "votes": 148746,
+    "votes": 148747,
     "house": {
      "parties": [
       {
@@ -1586,7 +1586,7 @@
    "party": "NZ Outdoors & Freedom Party",
    "id": "nz-outdoors",
    "votes": 2991,
-   "share": 0.0010353457556362478,
+   "share": 0.0010353385879103192,
    "qualified": false,
    "entitlement": 0,
    "electorates": 0,
@@ -1595,7 +1595,7 @@
    "next": null,
    "gain": {
     "direction": "gain",
-    "votes": 148899,
+    "votes": 148900,
     "house": {
      "parties": [
       {
@@ -1671,7 +1671,7 @@
    "lose": null,
    "threshold": {
     "direction": "reach",
-    "votes": 148899,
+    "votes": 148900,
     "house": {
      "parties": [
       {
@@ -1749,7 +1749,7 @@
    "party": "Conservative Party NZ",
    "id": "conservative",
    "votes": 2246,
-   "share": 0.0007774612394379849,
+   "share": 0.0007774558570533523,
    "qualified": false,
    "entitlement": 0,
    "electorates": 0,
@@ -1758,7 +1758,7 @@
    "next": null,
    "gain": {
     "direction": "gain",
-    "votes": 149683,
+    "votes": 149684,
     "house": {
      "parties": [
       {
@@ -1834,7 +1834,7 @@
    "lose": null,
    "threshold": {
     "direction": "reach",
-    "votes": 149683,
+    "votes": 149684,
     "house": {
      "parties": [
       {
@@ -1912,7 +1912,7 @@
    "party": "Women’s Rights Party",
    "id": "womens-rights",
    "votes": 2231,
-   "share": 0.0007722689337427178,
+   "share": 0.0007722635873045543,
    "qualified": false,
    "entitlement": 0,
    "electorates": 0,
@@ -1921,7 +1921,7 @@
    "next": null,
    "gain": {
     "direction": "gain",
-    "votes": 149699,
+    "votes": 149700,
     "house": {
      "parties": [
       {
@@ -1997,7 +1997,7 @@
    "lose": null,
    "threshold": {
     "direction": "reach",
-    "votes": 149699,
+    "votes": 149700,
     "house": {
      "parties": [
       {
@@ -2074,8 +2074,8 @@
   {
    "party": "New Zealand Loyal",
    "id": "nz-loyal",
-   "votes": 2043,
-   "share": 0.0007071920356953709,
+   "votes": 2042,
+   "share": 0.0007068409884696997,
    "qualified": false,
    "entitlement": 0,
    "electorates": 0,
@@ -2084,7 +2084,7 @@
    "next": null,
    "gain": {
     "direction": "gain",
-    "votes": 149897,
+    "votes": 149899,
     "house": {
      "parties": [
       {
@@ -2160,7 +2160,7 @@
    "lose": null,
    "threshold": {
     "direction": "reach",
-    "votes": 149897,
+    "votes": 149899,
     "house": {
      "parties": [
       {
@@ -2238,7 +2238,7 @@
    "party": "Vision New Zealand",
    "id": "vision-nz",
    "votes": 1963,
-   "share": 0.0006794997386539467,
+   "share": 0.0006794950344593635,
    "qualified": false,
    "entitlement": 0,
    "electorates": 0,
@@ -2247,7 +2247,7 @@
    "next": null,
    "gain": {
     "direction": "gain",
-    "votes": 149981,
+    "votes": 149982,
     "house": {
      "parties": [
       {
@@ -2323,7 +2323,7 @@
    "lose": null,
    "threshold": {
     "direction": "reach",
-    "votes": 149981,
+    "votes": 149982,
     "house": {
      "parties": [
       {
@@ -2401,7 +2401,7 @@
    "party": "Te Tai Tokerau Party",
    "id": "te-tai-tokerau",
    "votes": 1554,
-   "share": 0.0005379228700296654,
+   "share": 0.0005379191459754717,
    "qualified": false,
    "entitlement": 0,
    "electorates": 0,
@@ -2410,7 +2410,7 @@
    "next": null,
    "gain": {
     "direction": "gain",
-    "votes": 150412,
+    "votes": 150413,
     "house": {
      "parties": [
       {
@@ -2486,7 +2486,7 @@
    "lose": null,
    "threshold": {
     "direction": "reach",
-    "votes": 150412,
+    "votes": 150413,
     "house": {
      "parties": [
       {
@@ -2564,7 +2564,7 @@
    "party": "Alliance Party",
    "id": "alliance",
    "votes": 1322,
-   "share": 0.00045761520860953517,
+   "share": 0.00045761204052739615,
    "qualified": false,
    "entitlement": 0,
    "electorates": 0,
@@ -2573,7 +2573,7 @@
    "next": null,
    "gain": {
     "direction": "gain",
-    "votes": 150656,
+    "votes": 150657,
     "house": {
      "parties": [
       {
@@ -2649,7 +2649,7 @@
    "lose": null,
    "threshold": {
     "direction": "reach",
-    "votes": 150656,
+    "votes": 150657,
     "house": {
      "parties": [
       {
@@ -2727,7 +2727,7 @@
    "party": "Free Palestine",
    "id": "free-palestine",
    "votes": 1079,
-   "share": 0.0003734998563462091,
+   "share": 0.00037349727059686873,
    "qualified": false,
    "entitlement": 0,
    "electorates": 0,
@@ -2736,7 +2736,7 @@
    "next": null,
    "gain": {
     "direction": "gain",
-    "votes": 150912,
+    "votes": 150913,
     "house": {
      "parties": [
       {
@@ -2812,7 +2812,7 @@
    "lose": null,
    "threshold": {
     "direction": "reach",
-    "votes": 150912,
+    "votes": 150913,
     "house": {
      "parties": [
       {
@@ -2892,7 +2892,7 @@
    "rank": 113,
    "party": "Labour Party",
    "seat": 34,
-   "quotient": 12884.149253731342,
+   "quotient": 12884.194029850747,
    "allocated": true,
    "id": "labour"
   },
@@ -2900,7 +2900,7 @@
    "rank": 114,
    "party": "National Party",
    "seat": 33,
-   "quotient": 12600.184615384615,
+   "quotient": 12600.215384615385,
    "allocated": true,
    "id": "national"
   },
@@ -2908,7 +2908,7 @@
    "rank": 115,
    "party": "Labour Party",
    "seat": 35,
-   "quotient": 12510.695652173914,
+   "quotient": 12510.739130434782,
    "allocated": true,
    "id": "labour"
   },
@@ -2916,7 +2916,7 @@
    "rank": 116,
    "party": "Green Party",
    "seat": 17,
-   "quotient": 12313.818181818182,
+   "quotient": 12314.09090909091,
    "allocated": true,
    "id": "green"
   },
@@ -2924,7 +2924,7 @@
    "rank": 117,
    "party": "National Party",
    "seat": 34,
-   "quotient": 12224.059701492537,
+   "quotient": 12224.089552238805,
    "allocated": true,
    "id": "national"
   },
@@ -2940,7 +2940,7 @@
    "rank": 119,
    "party": "Labour Party",
    "seat": 36,
-   "quotient": 12158.281690140846,
+   "quotient": 12158.323943661971,
    "allocated": true,
    "id": "labour"
   },
@@ -2948,7 +2948,7 @@
    "rank": 120,
    "party": "New Zealand First Party",
    "seat": 12,
-   "quotient": 12068.04347826087,
+   "quotient": 12068.173913043478,
    "allocated": true,
    "id": "nz-first"
   },
@@ -2956,7 +2956,7 @@
    "rank": 121,
    "party": "National Party",
    "seat": 35,
-   "quotient": 11869.739130434782,
+   "quotient": 11869.768115942028,
    "allocated": false,
    "id": "national"
   },
@@ -2964,7 +2964,7 @@
    "rank": 122,
    "party": "Labour Party",
    "seat": 37,
-   "quotient": 11825.17808219178,
+   "quotient": 11825.219178082192,
    "allocated": false,
    "id": "labour"
   },
@@ -2972,7 +2972,7 @@
    "rank": 123,
    "party": "Opportunity Party",
    "seat": 8,
-   "quotient": 11672.866666666667,
+   "quotient": 11673.133333333333,
    "allocated": false,
    "id": "top"
   },
@@ -2980,7 +2980,7 @@
    "rank": 124,
    "party": "Green Party",
    "seat": 18,
-   "quotient": 11610.171428571428,
+   "quotient": 11610.42857142857,
    "allocated": false,
    "id": "green"
   },
@@ -2988,7 +2988,7 @@
    "rank": 125,
    "party": "National Party",
    "seat": 36,
-   "quotient": 11535.38028169014,
+   "quotient": 11535.408450704226,
    "allocated": false,
    "id": "national"
   },
@@ -2996,7 +2996,7 @@
    "rank": 126,
    "party": "Labour Party",
    "seat": 38,
-   "quotient": 11509.84,
+   "quotient": 11509.88,
    "allocated": false,
    "id": "labour"
   },
@@ -3012,7 +3012,7 @@
    "rank": 128,
    "party": "National Party",
    "seat": 37,
-   "quotient": 11219.342465753425,
+   "quotient": 11219.369863013699,
    "allocated": false,
    "id": "national"
   }
@@ -3023,12 +3023,12 @@
    "electorate": "Wairarapa",
    "winner": "McANULTY, Kieran",
    "winner_party": "Labour Party",
-   "winner_votes": 19688,
+   "winner_votes": 19683,
    "runner_up": "BUTTERICK, Mike",
    "runner_up_party": "National Party",
-   "runner_up_votes": 19607,
-   "margin": 81,
-   "margin_pct": 0.17706079087153256,
+   "runner_up_votes": 19612,
+   "margin": 71,
+   "margin_pct": 0.15516073340763564,
    "winner_party_id": "labour",
    "runner_up_party_id": "national"
   },
@@ -3037,12 +3037,12 @@
    "electorate": "Hamilton East",
    "winner": "DANSEY, Georgie",
    "winner_party": "Labour Party",
-   "winner_votes": 16200,
+   "winner_votes": 16223,
    "runner_up": "HAMILTON, Ryan",
    "runner_up_party": "National Party",
-   "runner_up_votes": 16027,
-   "margin": 173,
-   "margin_pct": 0.48007548007548007,
+   "runner_up_votes": 16034,
+   "margin": 189,
+   "margin_pct": 0.5239520958083832,
    "winner_party_id": "labour",
    "runner_up_party_id": "national"
   },
