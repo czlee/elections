@@ -119,8 +119,8 @@
 		{@const gain = w.direction === 'gain'}
 		{@const barRank = data.ladder.find((/** @type {any} */ r) => r.id === w.bar.id && r.seat === w.bar.seat)?.rank}
 		{@const expected = gain ? first : first + 1}
-		{@const P = party(p.id, p.party)}
-		{@const B = party(w.bar.id)}
+		{@const P = party(p.id, p.party, data.election)}
+		{@const B = party(w.bar.id, undefined, data.election)}
 		<h4>Votes to {gain ? 'gain' : 'lose'} for {prose(P)} to {gain ? 'gain' : 'lose'} a seat: {fmtVotes(w.change)}</h4>
 		<ul>
 			<li>{possessive(P, prose(P, true))} {ordinal(w.seat)} quotient {gain ? 'would be' : 'is'} {fmtVotes(p.votes)} ÷ {w.divisor} = {dec.format(p.votes / w.divisor)}.</li>
@@ -148,7 +148,7 @@
 				{/if}
 			{:else}
 				<h4>Votes to lose</h4>
-				{@const P = party(shownParty.id, shownParty.party)}
+				{@const P = party(shownParty.id, shownParty.party, data.election)}
 				<p class="muted">{prose(P, true)} {verb(P, 'has', 'have')} no seat to lose from {its(P)} party vote.</p>
 			{/if}
 		{:else}

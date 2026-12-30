@@ -12,7 +12,7 @@ import { cardKit, COMMON_SOURCE } from '$common/og.js';
 import { votes, candidateName } from '$common/format.js';
 import { party } from '$common/parties.js';
 import { prose, possessive } from '$common/grammar.js';
-import { DATA, ELECTIONS, partyKey, seatsOf } from '#lib/elections.js';
+import { DATA, ELECTIONS, blocsOf, partyKey, seatsOf } from '#lib/elections.js';
 import appCss from '../../app.css?raw';
 import ogSource from './og.js?raw';
 
@@ -47,8 +47,8 @@ function closestParty(/** @type {any} */ d, /** @type {'gain' | 'lose'} */ dir) 
 	const other = changedParties(d.house, best.house).filter((c) => c.id !== partyKey(best.p) && c.change * (best.dir === 'gain' ? -1 : 1) > 0);
 	const known = new Map([...d.parties, ...d.house.parties].map((/** @type {any} */ p) => [partyKey(p), p]));
 	const o = other.length === 1 ? known.get(other[0].id) : undefined;
-	return { id: partyKey(best.p), name: best.p.name, party: party(best.p.id, best.p.party),
-		dir: /** @type {'gain' | 'lose'} */ (best.dir), votes: best.votes, other: o ? party(o.id, o.party) : null };
+	return { id: partyKey(best.p), name: best.p.name, party: party(best.p.id, best.p.party, d.election),
+		dir: /** @type {'gain' | 'lose'} */ (best.dir), votes: best.votes, other: o ? party(o.id, o.party, d.election) : null };
 }
 
 /** The closest loss and the closest gain (either may be missing). */
@@ -123,7 +123,7 @@ const { T, partyColour, text, fitText, wrap, horseshoe: drawHorseshoe, frame, pn
 
 /** The site's horseshoe chart, as drawn on a card. */
 function horseshoe(/** @type {NonNullable<ReturnType<typeof electionData>>} */ d) {
-	return drawHorseshoe({ seats: d.seats, names: d.names, majority: Math.floor(d.houseSize / 2) + 1, overhang: Math.max(0, d.houseSize - d.totalSeats) });
+	return drawHorseshoe({ seats: d.seats, names: d.names, blocs: blocsOf(d.year), majority: Math.floor(d.houseSize / 2) + 1, overhang: Math.max(0, d.houseSize - d.totalSeats) });
 }
 
 const kicker = (/** @type {string} */ s, y = 92) =>

@@ -12,18 +12,18 @@ export const DATA = Object.fromEntries(
 
 /**
  * margins.json has party ids only (and "party", the official name); fill in the short names the pages
- * show, from sites/common/data/parties.json. An independent (null id) is shown by its "party".
+ * show, as the parties were called at that election, from sites/common/data/parties.json. An independent (null id) is shown by its "party".
  * @param {any} d
  */
 function withNames(d) {
-	const named = (/** @type {any} */ p) => { p.name = shortName(p.id, p.party); };
+	const named = (/** @type {any} */ p) => { p.name = shortName(p.id, p.party, d.election); };
 	const houses = [d.house, ...d.parties.flatMap((/** @type {any} */ p) => [p.gain, p.lose, p.threshold].map((s) => s?.house))];
 	for (const h of houses) h?.parties.forEach(named);
 	d.parties.forEach(named);
 	d.ladder.forEach(named);
 	for (const e of d.electorates) {
-		e.winner_party_name = shortName(e.winner_party_id, e.winner_party);
-		e.runner_up_party_name = shortName(e.runner_up_party_id, e.runner_up_party);
+		e.winner_party_name = shortName(e.winner_party_id, e.winner_party, d.election);
+		e.runner_up_party_name = shortName(e.runner_up_party_id, e.runner_up_party, d.election);
 	}
 	return d;
 }
@@ -50,6 +50,15 @@ export const OTHER_ELECTIONS = ELECTIONS.filter((e) => e.id !== DEFAULT_ID);
 
 /** An election's page path. */
 export const electionPath = (/** @type {string} */ id) => (id === DEFAULT_ID ? '/' : `/${id}/`);
+
+/**
+ * The parties in each bloc, for the Parliament chart, in elections where they weren't today's (undefined for the
+ * rest). NZ First was unaligned in 2017. Keep these the same as BLOCS in scripts/overhang-fixes/fixes.py.
+ */
+export const blocsOf = (/** @type {string} */ election) =>
+	/** @type {Record<string, {left: string[], right: string[]}>} */ ({
+		2017: { left: ['labour', 'green'], right: ['national', 'act'] }
+	})[election.slice(0, 4)];
 
 /** A party's key for colours and seat charts: its party_id, or "independent" for no party. */
 export const partyKey = (/** @type {{id?: string | null}} */ p) => p.id ?? 'independent';
