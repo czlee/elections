@@ -50,10 +50,6 @@
 </script>
 
 <svelte:window onhashchange={readHash} />
-<svelte:head>
-	<title>What if the threshold were different?</title>
-	<meta name="description" content="What New Zealand’s Parliaments since 2008 would have looked like with a different party vote threshold, or without coat-tailing." />
-</svelte:head>
 
 <h1>What if the threshold were different?</h1>
 <Byline />
