@@ -80,5 +80,4 @@ npm run preview
 
 Pushing to `main` deploys via `../../.github/workflows/pages.yml`.
 `DRAFT` in `src/lib/config.js` adds a DRAFT label and asks search engines not
-to index the site. It's on (`true`) for now, and the site isn't linked from the
-landing page (`../index.html`).
+to index the site. It's off.

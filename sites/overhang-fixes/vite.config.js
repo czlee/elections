@@ -3,7 +3,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
 // To be served from https://czlee.nz/elections/overhang-fixes/ (GitHub Pages for czlee/elections,
-// with the build copied into an overhang-fixes/ folder). A draft for now: see DRAFT in src/lib/config.js.
+// with the build copied into an overhang-fixes/ folder).
 const base = process.env.BASE_PATH ?? '/elections/overhang-fixes';
 
 export default defineConfig({
