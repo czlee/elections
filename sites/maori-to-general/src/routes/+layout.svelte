@@ -75,6 +75,7 @@
 		boundaries and 2025 regional council boundaries for the coastline, CC BY 4.0). Code:
 		<a href="https://github.com/czlee/elections">czlee/elections</a>.
 	</p>
+	<p><a href="https://czlee.nz/elections/">More election data nerdery</a></p>
 </footer>
 
 <style>

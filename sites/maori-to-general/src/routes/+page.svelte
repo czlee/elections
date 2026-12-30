@@ -1,4 +1,5 @@
 <script>
+	import Byline from '$common/Byline.svelte';
 	import Parliament from '$common/Parliament.svelte';
 	import GeoMap from '$common/GeoMap.svelte';
 	import Term from '$common/Term.svelte';
@@ -126,7 +127,7 @@
 </script>
 
 <h1>The 2026 election if there were no Māori electorates</h1>
-<p class="byline">By Chuan-Zheng Lee<span class="credit">, with implementation by Claude</span></p>
+<Byline />
 <p class="lede">
 	What would the 2026 <strong>electorate</strong> results have been if there were no Māori electorates, and
 	every Māori-roll voter had voted in the general electorate for their area instead? This applies a few
@@ -361,8 +362,6 @@
 <style>
 	.footnotes { margin-top: 2em; padding-top: 0.6em; border-top: 1px solid var(--border); max-width: var(--measure); }
 	sup a { text-decoration: none; }
-	.byline { color: var(--text-2); margin: 0 0 1em; }
-	.credit { color: var(--text-3); }
 	.lede { font-size: 1.05rem; }
 	.lede + .lede { margin-top: 0.6em; }
 	/* Party colour, pulled towards the text colour so light party colours stay readable. */

@@ -1,4 +1,5 @@
 <script>
+	import Byline from '$common/Byline.svelte';
 	import Parliament from '$common/Parliament.svelte';
 	import GeoMap from '$common/GeoMap.svelte';
 	import Term from '$common/Term.svelte';
@@ -73,7 +74,7 @@
 </script>
 
 <h1>Projected final result, 2026 general election</h1>
-<p class="byline">By Chuan-Zheng Lee<span class="credit">, with implementation by Claude</span></p>
+<Byline />
 <p class="lede">
 	This projection applies the impact of the <strong>{base}
 	<Term tip="In a slight abuse of terminology, we’re using “special votes” to mean the difference between the preliminary and final counts. This also picks up any corrections to ordinary votes in the official count.">special votes</Term></strong>
@@ -223,8 +224,6 @@
 {/if}
 
 <style>
-	.byline { margin-top: -0.4em; color: var(--text-2); font-size: 0.9rem; }
-	.byline .credit { color: var(--text-3); }
 	.lede { font-size: 1.05rem; }
 	.lede + .lede { margin-top: 0.6em; }
 	.aside { color: var(--text-3); font-size: 0.85rem; }

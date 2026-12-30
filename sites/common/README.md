@@ -15,6 +15,7 @@ the defaults. Code here doesn't import from a site's `#lib/`.
 | File | What it is | Per-site part |
 |---|---|---|
 | `Parliament.svelte`, `horseshoe.js` | The horseshoe chart, and its geometry (where each seat goes) as a plain module, snapshot-tested by `tests/horseshoe.test.js` | Props (seats, names, majority, ...) |
+| `Byline.svelte` | The byline under the main heading, with the link to the landing page (each `+layout.svelte` has the same link in its footer) | — |
 | `Term.svelte` | A term with a hover/tap tooltip | — |
 | `parties.js`, `parties.css` | Party order and colours (light and dark); `party(id)` and `shortName(id)` for display names: today's, or with an election (their third argument), the party's name at that election | — |
 | `grammar.js` | Party names in running text: `prose(p)` ("the Greens", or the short name), `possessive`, `verb(p, 'gains', 'gain')`, `it`, `its` and `adjective`, each taking a record from `party(id)` | — |

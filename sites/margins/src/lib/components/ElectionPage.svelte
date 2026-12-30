@@ -1,4 +1,5 @@
 <script>
+	import Byline from '$common/Byline.svelte';
 	import PartyVote from '#lib/components/PartyVote.svelte';
 	import Quotients from '#lib/components/Quotients.svelte';
 	import Closest from '#lib/components/Closest.svelte';
@@ -13,7 +14,7 @@
 </script>
 
 <h1>{e.year} New Zealand election margins{e.prelim ? ', preliminary count' : ''}</h1>
-<p class="byline">By Chuan-Zheng Lee<span class="credit">, with implementation by Claude</span></p>
+<Byline />
 <p class="muted">
 	From the Electoral Commission’s <a href={e.official} target="electionresults" rel="noopener">{e.prelim ? 'preliminary ' : ''}results</a>.
 </p>
@@ -36,8 +37,6 @@
 <Closest data={d} official={e.official} />
 
 <style>
-	.byline { margin-top: -0.4em; color: var(--text-2); font-size: 0.9rem; }
-	.byline .credit { color: var(--text-3); }
 	.alert {
 		margin: 1rem 0;
 		padding: 0.75rem 1rem;

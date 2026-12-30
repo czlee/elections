@@ -102,6 +102,7 @@
 		A <a href={SIMPLE_URL}>simpler version</a> of this projection uses one special-vote multiplier
 		per party, rather than separate ones for overseas and domestic special votes.
 	</p>
+	<p><a href="https://czlee.nz/elections/">More election data nerdery</a></p>
 </footer>
 
 <style>

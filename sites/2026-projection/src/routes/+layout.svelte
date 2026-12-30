@@ -98,6 +98,7 @@
 			for the coastline, CC BY 4.0){/if}. Code:
 		<a href="https://github.com/czlee/elections">czlee/elections</a>.
 	</p>
+	<p><a href="https://czlee.nz/elections/">More election data nerdery</a></p>
 </footer>
 
 <style>
