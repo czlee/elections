@@ -1,8 +1,8 @@
 """Downloads electorate-level results from the Electoral Commission's XML feed
 and writes tidy CSVs.
 
-XML feeds exist for 2017, 2020 and 2023 (official results) and 2026
-(preliminary results); all share the same layout. Earlier elections have no XML
+XML feeds exist for the official results of 2017, 2020, 2023 and 2026, and
+for 2026's preliminary results (since taken down); all share the same layout. Earlier elections have no XML
 feed, only CSVs (see the old CSV-based scripts in czlee/elections-2020). Choose a feed with --election, or give any feed's
 URL with --base. Raw XML is saved under <outdir>/raw/ and tidy CSVs are written
 to <outdir>/ (default: data/elections/<election>).

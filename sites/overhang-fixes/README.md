@@ -39,7 +39,7 @@ venv/bin/python scripts/export_boundaries.py --boundaries 2020   # 2020 and 2023
 venv/bin/python scripts/export_boundaries.py --boundaries 2014   # 2017
 ```
 
-This also writes the test cases in `tests/fixtures/`, and CSVs to `results/overhang-fixes/<election>/`.
+`fixes.py` also writes the test cases in `tests/fixtures/`, and CSVs to `results/overhang-fixes/<election>/`.
 
 The overhang transfer also needs the Electoral Commission's split vote statistics, which have to be
 downloaded by hand, because their website blocks scripts. Until the 2026 statistics are out (due

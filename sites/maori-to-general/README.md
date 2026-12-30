@@ -4,7 +4,7 @@ A small explainer for `scripts/maori-to-general/maori_to_general.py`: what the 2
 electorate results would have been with no Māori electorates, if every
 Māori-roll voter had voted in the general electorate for their area. Served at
 https://czlee.nz/elections/maori-to-general/. A static SvelteKit site, built
-like `../2026-projection/` (and sharing its design, with copies of its components).
+like `../2026-projection/` (and sharing its design), with the shared code in `../common/`.
 
 ## Data
 
@@ -42,6 +42,6 @@ npm run check
 npm run build      # writes build/
 ```
 
-Pushing to `main` deploys both sites via `../../.github/workflows/pages.yml`.
+Pushing to `main` deploys via `../../.github/workflows/pages.yml`.
 `DRAFT` in `src/lib/config.js` adds a DRAFT banner and asks search engines not
 to index the site. It's off (`false`): the site is public.

@@ -1,7 +1,7 @@
 # Shared site code
 
-Code that all four sites (`2026-projection`, `2026-projection-complicated`, `maori-to-general`,
-`margins`) use, so that the parts that should look and behave the same do, and a fix lands
+Code that all five sites (`2026-projection`, `2026-projection-complicated`, `maori-to-general`,
+`margins`, `overhang-fixes`) use, so that the parts that should look and behave the same do, and a fix lands
 everywhere at once. Each site imports it as `$common/...`, an alias set in its `vite.config.js`
 (which also lets the dev server read this folder). It isn't a package and has no `node_modules`:
 packages resolve from the importing site's, which is why `og.js` takes resvg as an argument
@@ -21,7 +21,7 @@ the defaults. Code here doesn't import from a site's `#lib/`.
 | `data/parties.json` | Party display names by party_id (`short`, and `plural`/`prose`/`adjective`/`former` where set), written by `scripts/parties.py` from `scripts/party_names.toml`. Every site export rewrites it; run `python3 scripts/parties.py` after editing the TOML | Each site's data loader (`server/data.js`, or `elections.js` on the margins site) fills names in by id: the exported data has party ids, not names |
 | `base.css` | Layout and typography | Theme colours (`--surface`, `--text`, `--accent`, ...) in the site's `app.css`, which imports this; `--measure` (text column width, default `72ch`) can be overridden there too |
 | `format.js` | Number and candidate-name formatting | — |
-| `GeoMap.svelte`, `data/electorates-<year>.topo.json` | The electorate map (the sites with electorates), and the boundaries it draws (2025's, used in 2026; 2020's, used in 2020 and 2023; 2014's, used in 2014 and 2017), from `scripts/export_boundaries.py` | Props: `leader(e)` (who leads in whatever the page is showing, so a page can have any number of views), `describe` (the hover caption), `href`, `flipLabel`, `ariaLabel`, `maori` for the Māori electorates panel, and `boundaries` for boundaries other than 2025's |
+| `GeoMap.svelte`, `data/electorates-<year>.topo.json` | The electorate map (the sites with electorates), and the boundaries it draws (2025's, used in 2026; 2020's, used in 2020 and 2023; 2014's, used in 2014 and 2017), from `scripts/export_boundaries.py` | Props: `leader(e)` (who leads in whatever the page is showing, so a page can have any number of views), `describe` (the hover caption), `href`, `flipLabel`, `ariaLabel`, `maori` for the Māori electorates panel, `boundaries` for boundaries other than 2025's, `onselect` and `selected` to make electorates buttons rather than links, `caption` for a formatted hover caption, and `omittedText` and `omittedLabel` for why an electorate is left out |
 | `og.js` | Social card drawing: colour tokens, fonts, text measuring and fitting, the horseshoe as SVG, PNG output | The site's `src/lib/server/og.js` has the card layouts and wording, and calls `cardKit({ css, Resvg })` |
 
 A change here changes every site (and, since the card-image URLs hash `COMMON_SOURCE`, which includes

@@ -40,7 +40,7 @@ refetch it when the numbers change. To see a card, build and open
 
 ## Develop
 
-Node version is in `../.nvmrc` (`fnm use` or `nvm use`).
+Node version is in `../../.nvmrc` (`fnm use` or `nvm use`).
 
 ```
 npm install
