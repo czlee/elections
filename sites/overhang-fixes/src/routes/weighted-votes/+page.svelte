@@ -4,7 +4,6 @@
 	import VoterWarning from '#lib/components/VoterWarning.svelte';
 	import ProsCons from '#lib/components/ProsCons.svelte';
 	import { data } from '#lib/site.js';
-	import { page } from '$app/state';
 
 	const result = data.fixes.weighted.result;
 </script>
@@ -34,7 +33,7 @@
 	</p>
 	<p>
 		Note: If we actually ran weighted MP votes, it’s not likely that Te Pāti Māori MPs would have
-		{@html page.data.formulas.tpm_weight} of a vote each. Te Pāti Māori would campaign more vigorously for the party vote,
+		⅕ of a vote each. Te Pāti Māori would campaign more vigorously for the party vote,
 		knowing that they need it to gain votes in Parliament. If all voters who cast electorate votes for Te Pāti Māori
 		candidates also gave their party vote to Te Pāti Māori, that would entitle Te Pāti Māori to four votes. I suspect that
 		Te Pāti Māori voters in the general electorates could round out the fifth.
