@@ -1,34 +1,130 @@
-# Scripts for collating NZ elections data
+# New Zealand election data nerdery
 
 © Chuan-Zheng Lee 2026
 
-This is a collection of Python scripts that download and parse CSV files from the New Zealand Electoral Commission's results website, https://electionresults.govt.nz/. It produces aggregated statistics that aren't already presented in the statistics published by the Electoral Commission.
+*READMEs in this repository were mostly or wholly written by Claude.*
 
-My previous scripts have been moved to [czlee/elections-2020](https://github.com/czlee/elections-2020).
+Analyses of New Zealand general election results, and the websites that present them, at
+**https://czlee.nz/elections/**. Python scripts download results from the
+[Electoral Commission](https://electionresults.govt.nz/) and do the calculations, and each analysis
+has its own static site.
 
-## Setup
+My earlier scripts, for the 2020 election, are in [czlee/elections-2020](https://github.com/czlee/elections-2020).
 
-The scripts that download and project results (everything in `scripts/` except
-`concordance.py` and `export_boundaries.py`) use only the
-Python standard library (Python 3.11 or later, for `tomllib`).
+## The sites
 
-The electorate concordance (2023 → 2026 boundaries) needs geopandas. Install it
-in a virtual environment:
+| Site | What it shows | Code |
+|---|---|---|
+| [Election margins](https://czlee.nz/elections/margins/) | How many party votes each party would need to gain or lose a seat, and the closest electorates, 2017–2026 | [site](sites/margins/), [scripts](scripts/margins/) |
+| [2026 special votes projection](https://czlee.nz/elections/2026-projection/) | What the 2026 final result would be if special votes leaned as they did in a past election, projected from the preliminary count | [site](sites/2026-projection/), [scripts](scripts/2026-projection/) |
+| [The 2026 election without Māori electorates](https://czlee.nz/elections/maori-to-general/) | The 2026 preliminary result if all Māori-roll voters had voted in their general electorates | [site](sites/maori-to-general/), [scripts](scripts/maori-to-general/) |
+| [2026 special votes projection, overseas/domestic split](https://czlee.nz/elections/2026-projection-complicated/) | **Experimental**: a variant of the projection that treats overseas and domestic special votes separately. I haven't checked it as rigorously | [site](sites/2026-projection-complicated/), [scripts](scripts/2026-projection-complicated/) |
+| [Overhang fixes](https://czlee.nz/elections/overhang-fixes/) | **Draft**, not linked from the landing page: the 2026 Parliament under various fixes proposed for overhang | [site](sites/overhang-fixes/), [scripts](scripts/overhang-fixes/) |
+
+Each site's README covers its data commands and anything particular to it. The method behind each
+analysis is in the docstrings of its scripts.
+
+## How it fits together
+
+```
+Electoral Commission, Stats NZ, Wayback Machine
+        │  scripts/download.py etc.
+        ▼
+data/                           downloaded (gitignored; elections also in data-archive/)
+        │  scripts/<site>/
+        ▼
+results/                        CSVs, for looking at (gitignored)
+sites/<site>/src/lib/data/      JSON, for the site (committed)
+        │  npm run build, in GitHub Actions
+        ▼
+czlee.nz/elections/<site>/
+```
+
+The JSON is committed, so you don't need Python or any of the data to work on a site's pages.
+
+| Path | What's in it |
+|---|---|
+| `sites/<site>/` | One SvelteKit project per site, each with its own `package.json` |
+| `sites/common/` | Code the sites share: the horseshoe chart, map, party colours and names, base styles, social cards. See [its README](sites/common/README.md) |
+| `sites/index.html`, `sites/fonts/` | The landing page, and its copy of the font |
+| `scripts/<site>/` | Scripts that only one site uses |
+| `scripts/` | Scripts and modules that several sites use (see [below](#shared-scripts)) |
+| `data-archive/` | Compressed copies of the election data (see [below](#election-data)) |
+| `NOTES.md` | Working notes: quirks of the Electoral Commission's data, where things came from, and what's been checked |
+
+## Working on a site
+
+Use the Node version in `.nvmrc` (`fnm use` or `nvm use`). Then, for example:
+
+```
+cd sites/margins
+npm install
+npm run dev        # http://localhost:5173/elections/margins/
+npm run check      # svelte-check
+npm run build      # writes build/
+```
+
+A change in `sites/common/` affects every site. To check it:
+
+```
+node --test sites/common/tests/                             # horseshoe seat positions
+python3 scripts/horseshoe_lanes.py sites/common/horseshoe.js  # horseshoe lane table
+scripts/build_diff.sh                                       # compares the built pages and images with HEAD's
+```
+
+`build_diff.sh` needs `npm install` to have been run in each site it builds. It leaves out
+`overhang-fixes` unless you name the sites: `scripts/build_diff.sh HEAD overhang-fixes`.
+
+### Deployment
+
+Pushing to `main` builds all the sites and deploys them to GitHub Pages
+([`pages.yml`](.github/workflows/pages.yml)), if anything in `sites/` changed. A new site needs adding to
+that workflow, and to the landing page.
+
+## Regenerating the data
+
+Run every script from the repository root. Most need only Python 3.11 or later, with no packages.
+The exceptions are `concordance.py` and `export_boundaries.py`, which need geopandas:
 
 ```
 python3 -m venv venv
 venv/bin/pip install -r requirements.txt
 ```
 
+### Election data
+
+Start by restoring the archive, which has the results of the 2017, 2020, 2023 and 2026 elections:
+
+```
+mkdir -p data/elections
+for f in data-archive/*.tar.xz; do tar -C data/elections -xJf $f; done
+```
+
+This gives a folder in `data/elections/` for each official count (`2023`) and preliminary count
+(`2023-prelim`), with tidy CSVs and the raw downloads in `raw/`. For 2020's preliminary count, there's
+only a saved page of national totals.
+
+**The 2026 preliminary count can't be downloaded again**: the Electoral Commission has taken it down, so
+the archive has the only copy here (last updated 8 November 2026, with all voting places counted). To
+download the others again, use:
+
+```
+python3 scripts/download.py --election 2023               # official counts: 2017, 2020, 2023 or 2026
+python3 scripts/scrape_wayback_prelim.py --election 2023  # preliminary counts: 2017 or 2023 (slow)
+```
+
+The archive also has the results by voting place that some sites need. Those come from
+`download_specials.py` (for `2026-projection-complicated`) and `download_maori_places.py` (for
+`maori-to-general`), in those sites' script folders.
+
+It also has the 2023 split vote statistics that `overhang-fixes` uses, which have to be downloaded by hand
+otherwise. See [its README](sites/overhang-fixes/README.md#data).
+
 ### Stats NZ data
 
-The concordance also needs these datasets from
-[Stats NZ Datafinder](https://datafinder.stats.govt.nz/). They're free, but
-you need an account to download them. Export each one as **GeoPackage**, in
-**NZGD2000 / New Zealand Transverse Mercator 2000 (EPSG:2193)**, using the
-full-resolution versions (not "clipped" or "generalised"). Datafinder can put
-several layers into one zip; extract it into `data/statsnz/` (gitignored), which
-gives one folder per layer:
+You only need this for the electorate concordance (which matches past electorates to 2026's, for the
+projections) and the map's boundaries. Download these datasets from
+[Stats NZ Datafinder](https://datafinder.stats.govt.nz/), which is free but needs an account:
 
 | Dataset | Datafinder layer |
 |---|---|
@@ -39,82 +135,47 @@ gives one folder per layer:
 | General Electorates 2025 | [122741](https://datafinder.stats.govt.nz/layer/122741-general-electorates-2025/) |
 | Māori Electorates 2025 | [122742](https://datafinder.stats.govt.nz/layer/122742-maori-electorates-2025/) |
 | 2023 Census electoral population at meshblock level (2025 Meshblock) | [121975](https://datafinder.stats.govt.nz/layer/121975-2023-census-electoral-population-at-meshblock-level-2025-meshblock/) |
-| Regional Council 2025 Clipped (map coastline only; `export_boundaries.py`) | [120945](https://datafinder.stats.govt.nz/layer/120945-regional-council-2025-clipped/) |
+| Regional Council 2025 Clipped (map coastline only) | [120945](https://datafinder.stats.govt.nz/layer/120945-regional-council-2025-clipped/) |
 
-All are CC BY 4.0, credited in the site's footer.
+Export each as **GeoPackage**, in **NZGD2000 / New Zealand Transverse Mercator 2000 (EPSG:2193)**. Other than
+the last one, use the full-resolution versions, not "clipped" or "generalised". Extract them into
+`data/statsnz/`, which should end up with one folder per layer. All are CC BY 4.0.
 
-## Layout
-
-The scripts are in `scripts/`, and mirror `sites/`: the scripts that only one site uses are in
-`scripts/<site>/`, and the ones several sites use (`download.py`, `parties.py`, `seats.py`,
-`concordance.py`, `scrape_wayback_prelim.py`, `export_boundaries.py`, `horseshoe_lanes.py`) are in `scripts/`. Run them all
-from the repository root, e.g. `python3 scripts/download.py`. The scripts in `scripts/<site>/` add
-`scripts/` to `sys.path` to find the shared modules. `party_names.toml` is in `scripts/` (with `parties.py`) and `candidate_name_exceptions.toml` in
-`scripts/2026-projection-complicated/` (with `download_specials.py`); both are found relative to the script,
-not the working directory.
-
-Both `data/` and `results/` are gitignored. `data/` is what the scripts download: the Electoral Commission's
-results for each election in `data/elections/<year>` (official count) and `data/elections/<year>-prelim`
-(preliminary count), and Stats NZ's boundaries in `data/statsnz/`. `results/` is what the scripts compute:
-`concordance/`, `2026-projection/`, `2026-projection-complicated/`, `maori-to-general/` and `margins/`.
-
-The exception is `data-archive/`, which is committed. It has one `.tar.xz` for each folder in `data/elections/`
-(`2017`, `2017-prelim`, `2020`, `2020-prelim`, `2023`, `2023-prelim`, `2026`, `2026-prelim`), each holding
-the tidy CSVs and `raw/`, about 1.5 MB in all. The one that matters is `2026-prelim`: the Electoral
-Commission's 2026 preliminary count (last updated 8 November 2026, 100% of voting places), as downloaded by
-`download.py`, before they took the feed down. It can't be re-downloaded. The others can be re-downloaded
-(or, for the 2017 and 2023 preliminary counts, re-scraped from the Wayback Machine for as long as its copies
-last), so they're insurance. Restore them with
-`for f in data-archive/*.tar.xz; do tar -C data/elections -xJf $f; done`.
-
-Not archived: `data/statsnz/` (public downloads, 379 MB), `data/live-site/` and the two HTML pages saved by
-hand in `data/`. The `Zone.Identifier` files that WSL adds to downloads are left out too.
-
-There are two projections of the 2026 special votes, each with its own site:
-
-- `scripts/2026-projection/` is the main one: one special-vote multiplier per party. It's the one I've
-  checked carefully. Its CSVs are in `results/2026-projection/`.
-- `scripts/2026-projection-complicated/` is an experiment I haven't checked as rigorously: separate
-  multipliers for overseas and domestic special votes, and the official count's revisions to ordinary
-  votes. Its CSVs are in `results/2026-projection-complicated/`, so the two don't overwrite each other.
-
-## Running the 2026 projections
+Then:
 
 ```
-python3 scripts/download.py --election 2023  # 2023 official results
-python3 scripts/download.py                  # 2026 preliminary results
-python3 scripts/scrape_wayback_prelim.py     # 2023 preliminary count (slow: Wayback Machine)
-python3 scripts/2026-projection/project_specials.py      # national projection
-venv/bin/python scripts/concordance.py       # 2023 -> 2026 electorates (needs data/statsnz/)
-python3 scripts/2026-projection/project_electorates.py   # per-electorate projection
-python3 scripts/2026-projection/export_site_data.py      # JSON for the site (sites/2026-projection/src/lib/data/)
-venv/bin/python scripts/export_boundaries.py # map boundaries for the site (needs data/statsnz/ and sites/2026-projection/ npm install)
+venv/bin/python scripts/concordance.py               # 2023 to 2026; also --base 2020 and --base 2017
+venv/bin/python scripts/export_boundaries.py         # the map; needs npm install in sites/2026-projection/
 ```
 
-The experimental projection has the same three steps in `scripts/2026-projection-complicated/`, and also needs
-`python3 scripts/2026-projection-complicated/download_specials.py -e 2023` first (special votes by category,
-party and candidate; slow: Wayback Machine). See `sites/2026-projection-complicated/README.md`.
+### Each site's data
 
-The visualisation site is in `sites/2026-projection/` (see `sites/2026-projection/README.md`); it's deployed to
-https://czlee.nz/elections/2026-projection/ by GitHub Actions on pushes to `main`.
-Code all four sites share (the horseshoe chart, party colours, base styles, formatting and the
-social-card drawing) is in `sites/common/`; see `sites/common/README.md`.
+| Site | Commands |
+|---|---|
+| `margins` | [README](sites/margins/README.md#data) |
+| `2026-projection` | [README](sites/2026-projection/README.md#data) (needs the concordance) |
+| `2026-projection-complicated` | [README](sites/2026-projection-complicated/README.md#data) (needs the concordance) |
+| `maori-to-general` | [README](sites/maori-to-general/README.md#data) |
+| `overhang-fixes` | [README](sites/overhang-fixes/README.md#data) |
 
-Outputs are in `results/`. `project_electorates.py` reads the
-national projection's party votes for seat allocation, so run
-`project_specials.py` first.
+If you've restored the archive, skip the download commands in those READMEs.
 
-## Margins: seat thresholds and closest electorates
+### Shared scripts
 
-`scripts/margins/margins.py` takes one election's results and writes a page (`results/margins/<election>/index.html`,
-plus CSVs) with the party votes each party would need to gain or lose a seat, and the closest electorates.
-The method is in its docstring. For the final results on the day:
+| Script | What it does |
+|---|---|
+| `download.py` | Downloads an election's results from the Electoral Commission's XML feed |
+| `scrape_wayback_prelim.py` | Gets the 2017 and 2023 preliminary counts from the Wayback Machine |
+| `seats.py` | Allocates seats under MMP. Run it to check its results against the Electoral Commission's |
+| `parties.py`, `party_names.toml` | Link parties across elections, and set their display names. After editing the names, run `python3 scripts/parties.py` to update the sites |
+| `concordance.py` | Matches 2017, 2020 and 2023 electorates to 2026's, by population |
+| `export_boundaries.py` | Writes the electorate map's boundaries to `sites/common/data/` |
+| `horseshoe_lanes.py` | Works out the horseshoe chart's lane table, and checks or updates it in `sites/common/horseshoe.js` |
+| `build_diff.sh` | Compares what the sites would publish before and after a change |
 
-```
-python3 scripts/download.py --election 2026     # the final results (`--base <URL of a feed's /xml/>` for any other feed)
-python3 scripts/seats.py                        # checks the allocation against the Commission's seats
-python3 scripts/margins/margins.py 2026         # prints a summary, writes results/margins/2026/
-```
+## Data credits
 
-Test it on `2026-prelim`, `2023`, `2020`, `2017`, `2023-prelim` or `2017-prelim`.
-
+Election results are from the [Electoral Commission](https://electionresults.govt.nz/), some of them
+through the [Wayback Machine](https://web.archive.org/). Electorate boundaries and electoral populations
+are from [Stats NZ](https://datafinder.stats.govt.nz/), under CC BY 4.0. The sites' font is
+[Figtree](sites/fonts/LICENSE-figtree.txt), under the SIL Open Font License.
