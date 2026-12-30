@@ -72,6 +72,7 @@
 {/snippet}
 
 <h1>Overhang fixes: What the {data.election} Parliament would have looked like under different rules</h1>
+<p class="byline">By Chuan-Zheng Lee<span class="credit">, with implementation by Claude</span></p>
 
 <p>
 	The 2026 election resulted in an
@@ -135,6 +136,8 @@
 </details>
 
 <style>
+	.byline { margin-top: -0.4em; color: var(--text-2); font-size: 0.9rem; }
+	.byline .credit { color: var(--text-3); }
 	.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 1em; margin: 1em 0 1.5em; }
 	/* Each card spans three rows of the grid (heading, chart, lines) as a subgrid, so the headings
 	   in a row of cards share a height and the charts start level, however the headings wrap. */
