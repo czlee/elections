@@ -89,7 +89,7 @@ jobs:
           cp -r sites/maori-to-general/build _site/maori-to-general
           cp -r sites/margins/build _site/margins
           cp -r sites/overhang-fixes/build _site/overhang-fixes
-          cp sites/index.html _site/index.html
+          cp sites/index.html sites/favicon.svg sites/apple-touch-icon.png _site/
           cp -r sites/fonts _site/fonts
       - uses: actions/upload-pages-artifact@v3
         with:
