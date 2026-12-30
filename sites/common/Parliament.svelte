@@ -17,6 +17,7 @@
 	 *   majority: number,
 	 *   overhang?: number,
 	 *   compact?: boolean,
+	 *   blocs?: {left: string[], right: string[]},
 	 *   svgBlocs?: boolean
 	 * }}
 	 * compare: the other view's seats. A party with n more seats here than
@@ -27,12 +28,14 @@
 	 * overhang), with or without compare.
 	 * compact: a thumbnail: only the seats, the majority line and the House size, large, inside
 	 * the arch; no bloc totals, party list or legend.
+	 * blocs: the parties in each bloc, for the totals and the list under the chart, if not today's
+	 * (for an earlier election). It doesn't change where parties sit.
 	 * svgBlocs: draw the bloc totals as plain SVG text, for the social cards, which keep
 	 * only the <svg>; on the page they're HTML laid over it, so the names can be tooltips.
 	 */
 	let {
 		seats, names, compare = {}, mark = {}, highlightLabel = '', majority, overhang = 0,
-		compact = false, svgBlocs = false
+		compact = false, blocs: sides = { left: LEFT, right: RIGHT }, svgBlocs = false
 	} = $props();
 
 	const placed = $derived(placeSeats(seats, { compare, mark }));
@@ -48,11 +51,13 @@
 	const fontSize = (/** @type {number} */ px) => (s === 1 ? undefined : `${px * s}px`);
 	const blocTotal = (/** @type {string[]} */ ps) => ps.reduce((a, p) => a + (seats[p]?.total ?? 0), 0);
 	// Legend lines: left bloc, the middle, right bloc (largest party first).
-	const others = $derived(Object.keys(seats).filter((p) => seats[p]?.total && ![...LEFT, ...MIDDLE, ...RIGHT].includes(p)));
+	const HOUSE = [...LEFT, ...MIDDLE, ...RIGHT];
+	const others = $derived(Object.keys(seats).filter((p) => seats[p]?.total && !HOUSE.includes(p)));
+	const middle = $derived(HOUSE.filter((p) => !sides.left.includes(p) && !sides.right.includes(p)));
 	const blocs = $derived([
-		{ key: 'left', parties: LEFT.filter((p) => seats[p]?.total), label: 'left bloc' },
-		{ key: 'middle', parties: [...MIDDLE, ...others].filter((p) => seats[p]?.total), label: '' },
-		{ key: 'right', parties: [...RIGHT].reverse().filter((p) => seats[p]?.total), label: 'right bloc' }
+		{ key: 'left', parties: HOUSE.filter((p) => sides.left.includes(p) && seats[p]?.total), label: 'left bloc' },
+		{ key: 'middle', parties: [...middle, ...others].filter((p) => seats[p]?.total), label: '' },
+		{ key: 'right', parties: [...HOUSE].reverse().filter((p) => sides.right.includes(p) && seats[p]?.total), label: 'right bloc' }
 	]);
 	/** "A, B and C" */
 	const listJoin = (/** @type {string[]} */ xs) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`;

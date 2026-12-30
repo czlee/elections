@@ -1,10 +1,11 @@
 """Exports simplified electorate boundaries, clipped to land, as TopoJSON for the
 electorate sites' map (sites/common/data/electorates-<year>.topo.json): the 2025
-boundaries (the 2026 election) by default, or with --boundaries 2020 the 2020 ones
-(the 2020 and 2023 elections). Needs the venv (geopandas), Node with the site's dev
+boundaries (the 2026 election) by default, or with --boundaries the 2020 ones (the
+2020 and 2023 elections) or the 2014 ones (the 2014 and 2017 elections). Needs the venv (geopandas), Node with the site's dev
 dependencies (mapshaper), and in data/statsnz/:
 
-  - general-electorates-<year>, maori-electorates-<year> (as for concordance.py)
+  - general-electorates-<year>, maori-electorates-<year> (as for concordance.py; for 2014,
+    general-electoral-district-2014 and maori-electoral-district-2014)
   - a clipped layer covering all land, used as a land mask: any folder
     matching LAND_GLOB, e.g. "Regional Council 2025 Clipped" from Datafinder.
 
@@ -14,14 +15,17 @@ with the dissolved land mask. Without a land mask (--no-clip) the unclipped
 shapes are used, for testing.
 
 Coordinates stay in NZTM (EPSG:2193) metres; the site draws them with an
-identity projection. The Chatham Islands (east of CHATHAMS_X) are dropped
+identity projection. The 2014 layers' names have no macrons (or garbled ones), so
+they're matched to the names in data/elections/2017/party_votes.csv. The Chatham Islands (east of CHATHAMS_X) are dropped
 from the main map.
 """
 import argparse
+import csv
 import glob
 import os
 import subprocess
 import tempfile
+import unicodedata
 
 import geopandas as gpd
 
@@ -29,6 +33,10 @@ STATSNZ_DIR = "data/statsnz"
 LAYERS = {year: {"general": ("general-electorates-" + year, "GED{0}_V1_00_NAME".format(year)),
                  "maori": ("maori-electorates-" + year, "MED{0}_V1_00_NAME".format(year))}
           for year in ("2025", "2020")}
+LAYERS["2014"] = {"general": ("general-electoral-district-2014", "GED2014_V1_00_NAME"),
+                  "maori": ("maori-electoral-district-2014", "MED2014_V1_00_NAME")}
+# Boundaries whose layers don't spell the electorates' names with macrons: results to take the names from.
+NAMES_FROM = {"2014": "data/elections/2017/party_votes.csv"}
 LAND_GLOB = "*clipped*"
 CHATHAMS_X = 2200000  # NZTM easting; the Chathams are around 2.4M
 SIMPLIFY_M = 250  # mapshaper Visvalingam, tolerance in metres
@@ -41,6 +49,11 @@ def gpkg(folder):
     if len(files) != 1:
         raise FileNotFoundError("expected one .gpkg in {0}, found {1}".format(folder, files))
     return files[0]
+
+
+def plain(name):
+    """A name without macrons, to match by (as in concordance.py)."""
+    return unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().replace("\x81", "").lower()
 
 
 def land_mask():
@@ -61,12 +74,19 @@ def main():
     args = parser.parse_args()
     args.output = args.output or OUTPUT.format(args.boundaries)
 
+    names = {}
+    if args.boundaries in NAMES_FROM:
+        with open(NAMES_FROM[args.boundaries], newline="", encoding="utf-8") as f:
+            names = {plain(row["elec_name"]): row["elec_name"] for row in csv.DictReader(f)}
+
     land = None if args.no_clip else land_mask()
     with tempfile.TemporaryDirectory() as tmp:
         inputs = []
         for roll, (folder, name_col) in LAYERS[args.boundaries].items():
             layer = gpd.read_file(gpkg(folder)).to_crs(2193)
             layer = layer[[name_col, "geometry"]].rename(columns={name_col: "name"})
+            if names:
+                layer["name"] = [names[plain(n)] for n in layer["name"]]
             if land is not None:
                 layer["geometry"] = layer.geometry.intersection(land)
             # Drop the Chatham Islands (part of Wellington Bays, or Rongotai before 2025, and Te Tai Tonga).
