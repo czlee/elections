@@ -145,7 +145,7 @@ Then:
 
 ```
 venv/bin/python scripts/concordance.py               # 2023 to 2026; also --base 2020 and --base 2017
-venv/bin/python scripts/export_boundaries.py         # the map; needs npm install in sites/2026-projection/
+venv/bin/python scripts/export_boundaries.py         # the map; also --boundaries 2020; needs npm install in sites/2026-projection/
 ```
 
 ### Each site's data

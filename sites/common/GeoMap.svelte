@@ -1,6 +1,6 @@
 <script>
-	// Map of the 2026 electorates (2025 boundaries, clipped to land by
-	// scripts/export_boundaries.py), coloured by leading party, with insets for
+	// Map of the electorates (clipped to land by scripts/export_boundaries.py), on the 2025
+	// boundaries unless the page passes others as `boundaries`, coloured by leading party, with insets for
 	// the cities and, if `maori` is set, a separate map of the seven Māori
 	// electorates, which overlap the general ones.
 	//
@@ -8,7 +8,9 @@
 	// leading an electorate in whatever the page is showing, and `describe`
 	// gives the hover caption, so a page can have as many views as it likes.
 	// Electorates with `omitted` set (no projection) are drawn faded, with the
-	// preliminary leader's colour, and `flips` ones are hatched.
+	// preliminary leader's colour, and `flips` ones are hatched. A page where they're
+	// omitted for another reason says so with `omittedText` (the caption) and
+	// `omittedLabel` (the key), and leaves out `winner_party`.
 	//
 	// With `onselect`, an electorate is a button that calls it (instead of a link
 	// to `href`), and `selected(e)` outlines the ones the page has chosen. A
@@ -16,7 +18,7 @@
 	// plain text, so a page can format it.
 	import { geoIdentity, geoPath } from 'd3-geo';
 	import { feature } from 'topojson-client';
-	import topo from './data/electorates-2025.topo.json';
+	import topo2025 from './data/electorates-2025.topo.json';
 	import { colour } from './parties.js';
 
 	/** @typedef {{party: string | null, who: string, margin: number}} Leader */
@@ -34,15 +36,20 @@
 	 *   selected?: (e: any) => boolean,
 	 *   selectedLabel?: string,
 	 *   hint?: string,
+	 *   boundaries?: any,
+	 *   omittedText?: string,
+	 *   omittedLabel?: string,
 	 *   caption?: import('svelte').Snippet<[any, Leader, string]>
 	 * }}
 	 */
 	let {
 		electorates, names, leader: siteLeader, describe, href, flipLabel, ariaLabel, maori: showMaori = false,
-		onselect, selected, selectedLabel = '', hint = 'Hover over or tap an electorate.', caption
+		onselect, selected, selectedLabel = '', hint = 'Hover over or tap an electorate.', caption,
+		boundaries = topo2025, omittedText, omittedLabel = 'not projected'
 	} = $props();
 
-	const t = /** @type {any} */ (topo);
+	// svelte-ignore state_referenced_locally (a map's boundaries don't change)
+	const t = /** @type {any} */ (boundaries);
 	const general = /** @type {any} */ (feature(t, t.objects.general)).features;
 	const maori = /** @type {any} */ (feature(t, t.objects.maori)).features;
 
@@ -92,11 +99,11 @@
 		const l = leader(e);
 		if (!e || !l) return null;
 		const party = l.party ? names[l.party] ?? l.party : 'independent';
-		if (e.omitted) return { name: e.name, text: ` not projected (preliminary leader ${party})` };
+		if (e.omitted) return { name: e.name, text: ` ${omittedText ?? `not projected (preliminary leader ${party})`}` };
 		return { name: e.name, text: ` ${describe(e, l, party)}`, e, l, party };
 	});
 	const parties = $derived(
-		[...new Set(electorates.map((e) => leader(e)?.party))]
+		[...new Set(electorates.map((e) => leader(e)?.party))].filter((p) => p !== undefined)
 			.map((p) => ({ id: p, n: electorates.filter((e) => leader(e)?.party === p).length }))
 			.sort((a, b) => b.n - a.n)
 	);
@@ -108,6 +115,7 @@
 	function target(/** @type {any} */ e) {
 		if (!e) return {};
 		if (!onselect) return { href: href?.(e) };
+		if (e.omitted) return {};
 		const select = () => onselect?.(e);
 		return {
 			role: 'button', tabindex: 0, 'aria-pressed': selected?.(e) ?? false,
@@ -192,7 +200,7 @@
 		{/each}
 		<li><span class="flip-key"></span>{flipLabel}</li>
 		{#if selectedLabel && electorates.some((e) => selected?.(e))}<li><span class="selected-key"></span>{selectedLabel}</li>{/if}
-		{#if electorates.some((e) => e.omitted)}<li><span class="omit-key"></span>not projected</li>{/if}
+		{#if electorates.some((e) => e.omitted)}<li><span class="omit-key"></span>{omittedLabel}</li>{/if}
 	</ul>
 </figure>
 

@@ -1,9 +1,10 @@
-"""Exports simplified 2025 electorate boundaries, clipped to land, as TopoJSON
-for the electorate sites' map (sites/common/data/electorates-2025.topo.json). Needs the
-venv (geopandas), Node with the site's dev dependencies (mapshaper), and in
-data/statsnz/:
+"""Exports simplified electorate boundaries, clipped to land, as TopoJSON for the
+electorate sites' map (sites/common/data/electorates-<year>.topo.json): the 2025
+boundaries (the 2026 election) by default, or with --boundaries 2020 the 2020 ones
+(the 2020 and 2023 elections). Needs the venv (geopandas), Node with the site's dev
+dependencies (mapshaper), and in data/statsnz/:
 
-  - general-electorates-2025, maori-electorates-2025 (as for concordance.py)
+  - general-electorates-<year>, maori-electorates-<year> (as for concordance.py)
   - a clipped layer covering all land, used as a land mask: any folder
     matching LAND_GLOB, e.g. "Regional Council 2025 Clipped" from Datafinder.
 
@@ -25,15 +26,14 @@ import tempfile
 import geopandas as gpd
 
 STATSNZ_DIR = "data/statsnz"
-LAYERS = {
-    "general": ("general-electorates-2025", "GED2025_V1_00_NAME"),
-    "maori": ("maori-electorates-2025", "MED2025_V1_00_NAME"),
-}
+LAYERS = {year: {"general": ("general-electorates-" + year, "GED{0}_V1_00_NAME".format(year)),
+                 "maori": ("maori-electorates-" + year, "MED{0}_V1_00_NAME".format(year))}
+          for year in ("2025", "2020")}
 LAND_GLOB = "*clipped*"
 CHATHAMS_X = 2200000  # NZTM easting; the Chathams are around 2.4M
 SIMPLIFY_M = 250  # mapshaper Visvalingam, tolerance in metres
 MIN_ISLAND_KM2 = 4  # islands smaller than this are dropped (unless it's an electorate's only part)
-OUTPUT = "sites/common/data/electorates-2025.topo.json"
+OUTPUT = "sites/common/data/electorates-{0}.topo.json"
 
 
 def gpkg(folder):
@@ -56,18 +56,20 @@ def land_mask():
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--no-clip", action="store_true", help="skip the land mask (for testing)")
-    parser.add_argument("--output", default=OUTPUT)
+    parser.add_argument("--boundaries", choices=sorted(LAYERS), default="2025", help="the year of the boundaries")
+    parser.add_argument("--output", help="default: " + OUTPUT.format("<year>"))
     args = parser.parse_args()
+    args.output = args.output or OUTPUT.format(args.boundaries)
 
     land = None if args.no_clip else land_mask()
     with tempfile.TemporaryDirectory() as tmp:
         inputs = []
-        for roll, (folder, name_col) in LAYERS.items():
+        for roll, (folder, name_col) in LAYERS[args.boundaries].items():
             layer = gpd.read_file(gpkg(folder)).to_crs(2193)
             layer = layer[[name_col, "geometry"]].rename(columns={name_col: "name"})
             if land is not None:
                 layer["geometry"] = layer.geometry.intersection(land)
-            # Drop the Chatham Islands (part of Wellington Bays and Te Tai Tonga).
+            # Drop the Chatham Islands (part of Wellington Bays, or Rongotai before 2025, and Te Tai Tonga).
             # Keep polygons only: the intersection can leave line and point slivers.
             parts = layer.explode(index_parts=False)
             parts = parts[parts.geom_type == "Polygon"]
