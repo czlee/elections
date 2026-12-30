@@ -1,11 +1,11 @@
 # Overhang fixes
 
-An interactive explainer for `scripts/overhang-fixes/fixes.py`: what the 2026 and 2023 Parliaments would have
-looked like under various fixes proposed for overhang. Served at
+An interactive explainer for `scripts/overhang-fixes/fixes.py`: what the Parliaments elected from 2017 to
+2026 would have looked like under various fixes proposed for overhang. Served at
 https://czlee.nz/elections/overhang-fixes/. A static SvelteKit site, built like
 `../maori-to-general/`, with the shared code in `../common/`.
 
-2026's pages are at the site's root, and 2023's are the same pages under `2023/`. There's a page for each fix:
+2026's pages are at the site's root, and the other elections' are the same pages under `2023/` and so on. There's a page for each fix:
 
 | Page | Fix |
 |---|---|
@@ -15,6 +15,10 @@ https://czlee.nz/elections/overhang-fixes/. A static SvelteKit site, built like
 | `weighted-votes/` | Overhanging parties keep their MPs, but each MP has less than one vote |
 | `single-vote/` | One vote for both electorate and party, with a choice for each electorate of which actual vote to follow |
 | `overhang-transfer/` | Ben Smith's [Overhang Transfer](https://bjsmith.github.io/equalcount/) |
+
+2017 and 2020 had no overhang, so only a bigger House and single vote change anything. They have pages for just
+those two (`fixesOf()` in `src/lib/site.js`); the home page still shows a card for every fix, with "No change from
+actual result" and no link on the others.
 
 The method and assumptions for each are in the docstring of `fixes.py`.
 
@@ -28,10 +32,11 @@ python3 scripts/download.py --election 2026      # data/elections/2026/
 python3 scripts/overhang-fixes/fixes.py 2026     # prints a summary, writes this site's JSON
 ```
 
-and the same for 2023. The single-vote map's 2023 boundaries come from
+and the same for 2017, 2020 and 2023. The single-vote map's boundaries for them come from
 
 ```
-venv/bin/python scripts/export_boundaries.py --boundaries 2020
+venv/bin/python scripts/export_boundaries.py --boundaries 2020   # 2020 and 2023
+venv/bin/python scripts/export_boundaries.py --boundaries 2014   # 2017
 ```
 
 This also writes the test cases in `tests/fixtures/`, and CSVs to `results/overhang-fixes/<election>/`.
@@ -50,11 +55,12 @@ downloaded by hand, because their website blocks scripts. Until the 2026 statist
 `fixes.py` writes `src/lib/data/<election>.json`, and every election there gets its pages and a link in the
 header. Another election would need:
 
-- its blocs, in `BLOCS` in `fixes.py`;
-- official split vote statistics, or an entry in `ESTIMATE_FROM` in `fixes.py`;
+- its blocs, in `BLOCS` in `fixes.py`, from what the parties said publicly before the election. A party is only
+  "unaligned" if it mattered (a serious chance of getting in, or already in government); otherwise it's in "other";
+- official split vote statistics, or an entry in `ESTIMATE_FROM` in `fixes.py`, if it had overhang;
 - its boundaries, in `single-vote/+page.js`, if they aren't 2025's;
-- its own voter warning, in `VoterWarning.svelte`;
-- its own wording where a page's text is about one election (search `src/` for `'2023'`).
+- its own voter warning, in `VoterWarning.svelte`, if it had overhang;
+- its own wording where a page's text is about one election (search `src/` for `'2023'` and `'2026'`).
 
 In 2023, Port Waikato's election was cancelled after a candidate died. Its party votes count, but it elects
 no one under any fix, as in the general election result (122 seats, before the by-election made it 123).

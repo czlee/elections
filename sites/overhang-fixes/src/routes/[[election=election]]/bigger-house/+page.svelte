@@ -24,12 +24,13 @@
 	</p>
 </div>
 
-<VoterWarning narrowed />
+<!-- With no overhang to begin with, a bigger House wouldn't give voters a reason to vote differently. -->
+{#if data.fixes.actual.result.overhang}<VoterWarning narrowed />{/if}
 
 <ProsCons method="a bigger House">
 	<p>
 		Adding more list seats while keeping the same number of electorates gives the list seats more room to “absorb”
-		electorate seats. However, it wouldn’t thwart a well-executed overhang strategy{#if data.election !== '2023'}, so Te Pāti Māori’s overhang would
+		electorate seats. However, it wouldn’t thwart a well-executed overhang strategy{#if data.election === '2026'}, so Te Pāti Māori’s overhang would
 		remain{/if}.
 	</p>
 	{#snippet pros()}
@@ -39,7 +40,7 @@
 		</li>
 		<li>
 			Straightforward and arguably due anyway—the number of electorates has increased since MMP was first used in 1996,
-			when there were just 65. {#if data.election === '2023'}In 2023, there were {data.electorates.length}{:else}There are now {data.electorates.length}{/if}, but still only 120 seats before overhang.
+			when there were just 65. {#if data.election !== '2026'}In {data.election}, there were {data.electorates.length}{:else}There are now {data.electorates.length}{/if}, but still only 120 seats before overhang.
 		</li>
 	{/snippet}
 	{#snippet cons()}

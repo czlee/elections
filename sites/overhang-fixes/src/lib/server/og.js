@@ -25,9 +25,9 @@ const sizeOf = (/** @type {any} */ r, weighted = false) => weighted
 	: [`${r.house} seats`, `${r.overhang || 'no'} overhang`];
 
 /** What the chart components take, for a result. */
-function chartProps(/** @type {any} */ r) {
+function chartProps(/** @type {any} */ r, /** @type {any} */ blocs) {
 	return {
-		...chart(r), majority: r.majority, mark: r.overhang_by_party,
+		...chart(r), blocs, majority: r.majority, mark: r.overhang_by_party,
 		weights: Object.fromEntries(Object.entries(r.seats)
 			.filter(([, s]) => /** @type {any} */ (s).weight !== undefined).map(([p, s]) => [p, /** @type {any} */ (s).weight]))
 	};
@@ -96,14 +96,14 @@ function electionMeta(/** @type {any} */ data) {
 		const { title, nav } = /** @type {typeof FIXES[number]} */ (FIXES.find((x) => x.slug === slug));
 		return {
 			slug, title, nav, how, assumes, invite, weighted, year, draft: DRAFT,
-			size: sizeOf(result, weighted), actual: sizeOf(actual), overhang: weighted ? 0 : result.overhang, chart: chartProps(result)
+			size: sizeOf(result, weighted), actual: sizeOf(actual), overhang: weighted ? 0 : result.overhang, chart: chartProps(result, data.blocs)
 		};
 	}
 
 	/** Everything the home card shows: the current rules and every fix, small. */
 	const homeData = () => ({
 		year, draft: DRAFT, actual: sizeOf(actual),
-		current: { chart: chartProps(actual), weighted: false, overhang: actual.overhang },
+		current: { chart: chartProps(actual, data.blocs), weighted: false, overhang: actual.overhang },
 		fixes: FIXES.map((x) => fixData(x.slug))
 	});
 	return { HOME, PAGES, fixData, homeData };

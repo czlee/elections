@@ -103,12 +103,17 @@ BALANCING_LIMIT = 10000  # give up looking for a House with no overhang beyond t
 # from this election's national split-vote rates (as its 2026 model does).
 ESTIMATE_FROM = {"2026": "2023"}
 
-# Blocs by election, from pre-election announcements. Party ids are the sections of party_names.toml.
+# Blocs by election, from the parties' public statements before it. A party is "unaligned" only if it mattered: a
+# serious chance of getting in, or already in government. Otherwise it's in "other". Party ids are the sections of party_names.toml.
 BLOCS = {
     "2026": {"left": ["labour", "green", "te-pati-maori"], "right": ["national", "act", "nz-first"],
              "unaligned": ["top"]},
     # Two blocs: Opportunity (then TOP) wasn't a serious contender, so it's in "other".
     "2023": {"left": ["labour", "green", "te-pati-maori"], "right": ["national", "act", "nz-first"]},
+    # The Māori Party ruled out National. NZ First, then in government with Labour, said it could work with either.
+    "2020": {"left": ["labour", "green", "te-pati-maori"], "right": ["national", "act"], "unaligned": ["nz-first"]},
+    # The Māori Party supported National in the term before, but said it could work with either.
+    "2017": {"left": ["labour", "green"], "right": ["national", "act"], "unaligned": ["nz-first", "te-pati-maori"]},
 }
 BLOC_ORDER = ["left", "right", "unaligned", "other"]
 

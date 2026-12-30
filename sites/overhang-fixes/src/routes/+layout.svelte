@@ -12,7 +12,7 @@
 	import { page } from '$app/state';
 	import NavMenu from '#lib/components/NavMenu.svelte';
 	import { DRAFT } from '#lib/config.js';
-	import { FIXES, ELECTIONS, DEFAULT_ID, electionPath } from '#lib/site.js';
+	import { FIXES, ELECTIONS, DEFAULT_ID, electionPath, fixesOf } from '#lib/site.js';
 
 	/** @type {{data: any, children: import('svelte').Snippet}} */
 	let { data, children } = $props();
@@ -20,12 +20,12 @@
 	/** The fix this page is about, if any. */
 	const fix = $derived(FIXES.find((f) => page.route.id?.split('/').includes(f.slug)));
 	const href = (/** @type {string} */ id, /** @type {string} */ path) => resolve(/** @type {any} */ (electionPath(id, path)));
-	const fixLinks = $derived(FIXES.map((f) => ({
+	const fixLinks = $derived(fixesOf(election).map((f) => ({
 		href: href(election, `/${f.slug}/`), text: f.nav, current: f === fix ? /** @type {const} */ ('page') : undefined
 	})));
-	/** The same page for each election, newest first. */
+	/** The same page for each election, newest first (or its home page, if it hasn't got that one). */
 	const electionLinks = $derived(ELECTIONS.toReversed().map((id) => ({
-		href: href(id, fix ? `/${fix.slug}/` : '/'), text: id, current: id === election ? /** @type {const} */ ('true') : undefined
+		href: href(id, fix && fixesOf(id).includes(fix) ? `/${fix.slug}/` : '/'), text: id, current: id === election ? /** @type {const} */ ('true') : undefined
 	})));
 </script>
 

@@ -4,7 +4,7 @@
 	import Parliament from '$common/Parliament.svelte';
 	import WeightedParliament from '#lib/components/WeightedParliament.svelte';
 	import { colour } from '$common/parties.js';
-	import { chart, blocsOf, PRESET_TEXT } from '#lib/site.js';
+	import { chart, blocsOf, fixesOf, warnsUnrealistic, PRESET_TEXT } from '#lib/site.js';
 	import { resolve } from '$app/paths';
 	import { electionData, pageHref } from '#lib/election.js';
 
@@ -15,7 +15,7 @@
 
 	/** "Electorate vote everywhere" → "electorate vote everywhere", to go after "Follow". */
 	const lowerFirst = (/** @type {string} */ s) => s[0].toLowerCase() + s.slice(1);
-	/** @type {{label: string, sub?: string, path: string, r: any, weighted?: boolean, warn?: boolean, noCard?: boolean}[]} */
+	/** @type {{label: string, sub?: string, path: string, r: any, weighted?: boolean, warn?: boolean, noCard?: boolean, flips?: number}[]} */
 	const rows = [
 		{ label: 'Actual result', path: '/', r: actual },
 		...Object.entries(f.enlarge.presets).map(([n, x]) => ({ label: 'Bigger House', sub: `${n} seats before overhang`, path: '/bigger-house/', r: /** @type {any} */ (x).result })),
@@ -24,12 +24,16 @@
 		{ label: 'Weighted MP votes', path: '/weighted-votes/', r: f.weighted.result, weighted: true },
 		...Object.entries(f.single_vote.presets).map(([k, x]) => ({
 			label: 'Single vote', sub: `Assumption ${k}: Follow ${lowerFirst(PRESET_TEXT[/** @type {'A'} */ (k)].short)}`, path: `/single-vote/#${k}`,
-			r: /** @type {any} */ (x).result, warn: k === 'A' || k === 'D', noCard: k === 'A'
+			r: /** @type {any} */ (x).result, warn: warnsUnrealistic(data.election) && (k === 'A' || k === 'D'), noCard: k === 'A',
+			flips: /** @type {any} */ (x).flips.length
 		})),
 		{ label: 'Overhang transfer', sub: f.transfer.rates_from ? 'Split votes estimated' : undefined, path: '/overhang-transfer/', r: f.transfer.result }
 	];
 	// Single vote A is so unrealistic that it's in the table but has no card. (Single vote D is also
 	// marked unrealistic in the table, but keeps its card.)
+	/** The fixes with a page. The rest leave the result exactly as it was. */
+	const slugs = fixesOf(data.election).map((x) => x.slug);
+	const hasPage = (/** @type {typeof rows[number]} */ row) => slugs.includes(row.path.split('/')[1]);
 	const cards = rows.filter((row) => !row.noCard);
 	const fmt = (/** @type {number} */ n) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
 	/** The bloc with a majority on its own: 'left', 'right' or null. */
@@ -39,6 +43,16 @@
 	const blocParties = (/** @type {any} */ r, /** @type {string} */ b) =>
 		data.blocs[b].filter((/** @type {string} */ p) => r.seats[p]?.total);
 
+	/** Whether every party has as many seats as in the actual result (maybe not the same electorates). */
+	const sameTotals = (/** @type {any} */ r) =>
+		[...Object.keys(r.seats), ...Object.keys(actual.seats)].every((p) => r.seats[p]?.total === actual.seats[p]?.total);
+	/** A card's line under its chart. */
+	function cardLine(/** @type {typeof rows[number]} */ row) {
+		if (row.r !== actual && !hasPage(row)) return 'No change from actual result';
+		if (row.flips && sameTotals(row.r))
+			return `Same party totals, but ${row.flips} electorate${row.flips === 1 ? ' changes' : 's change'} hands`;
+		return overhangLine(row.r, row.weighted);
+	}
 	/** A card's plain line about the overhang. */
 	function overhangLine(/** @type {any} */ r, weighted = false) {
 		return r.overhang === 0
@@ -56,7 +70,8 @@
 {#snippet card(/** @type {typeof rows[number]} */ row)}
 	{@const c = chart(row.r)}
 	{@const isActual = row.r === actual}
-	<svelte:element this={isActual ? 'div' : 'a'} class="card" class:actual={isActual} href={isActual ? undefined : pageHref(row.path)}>
+	{@const linked = hasPage(row)}
+	<svelte:element this={linked ? 'a' : 'div'} class="card" class:actual={isActual} href={linked ? pageHref(row.path) : undefined}>
 		<span class="card-head">
 			<span class="card-title">{row.label}</span>
 			{#if row.sub}<span class="card-sub small muted">{row.sub}</span>{/if}
@@ -69,7 +84,7 @@
 			<Parliament seats={c.seats} names={c.names} majority={row.r.majority} mark={row.r.overhang_by_party} compact />
 		{/if}
 		<span class="card-lines small">
-			<span>{overhangLine(row.r, row.weighted)}</span>
+			<span>{cardLine(row)}</span>
 		</span>
 	</svelte:element>
 {/snippet}
@@ -87,6 +102,18 @@
 	There are currently a number of proposals going around for how to fix overhangs, prompted by
 	<a href={resolve(/** @type {any} */ ('/'))}>the 2026 election</a>. This shows what the {data.election} Parliament would have looked like under
 	each of them, assuming everyone votes as they did. Click on each card for details.
+</p>
+{:else if !actual.overhang}
+<p>
+	The {data.election} election didn’t produce any
+	<Term tip="Electorates a party won beyond its share of the House from the party vote">overhang</Term>, so most
+	overhang fixes wouldn’t have changed anything. The exceptions are a bigger House, which adds list seats anyway, and
+	single-vote MMP, which changes how people vote{#if data.election === '2020'}—and can create an overhang where there wasn’t one{/if}.
+</p>
+<p>
+	There are currently a number of proposals going around for how to fix overhangs, prompted by
+	<a href={resolve(/** @type {any} */ ('/'))}>the 2026 election</a>. This shows what the {data.election} Parliament would have looked like under
+	each of them, assuming everyone votes as they did. Click on the cards for a bigger House or single vote for details.
 </p>
 {:else}
 <p>
@@ -128,7 +155,7 @@
 			{#each rows as row (row.label + (row.sub ?? ''))}
 				<tr class:actual={row.r === actual}>
 					<td>
-						{#if row.r === actual}<strong>{row.label}</strong>{:else}<a href={pageHref(row.path)}>{row.label}</a>{/if}
+						{#if row.r === actual}<strong>{row.label}</strong>{:else if !hasPage(row)}{row.label}{:else}<a href={pageHref(row.path)}>{row.label}</a>{/if}
 						{#if row.sub}<br /><span class="small muted">{row.sub}</span>{/if}
 						{#if row.weighted}<br /><span class="small muted">votes, not seats</span>{/if}
 						{#if row.warn}<span class="small warn-mark">⚠ Unrealistic assumption</span>{/if}

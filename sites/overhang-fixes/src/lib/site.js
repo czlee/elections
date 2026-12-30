@@ -27,6 +27,19 @@ export const FIXES = [
 	{ slug: 'overhang-transfer', title: 'Overhang transfer', nav: 'Overhang transfer' }
 ];
 
+/** The fixes that change something even in an election with no overhang. */
+const ALWAYS = ['bigger-house', 'single-vote'];
+/**
+ * The fixes with a page for an election: all of them if it had overhang. Without any, the others would leave the
+ * result exactly as it was, so the home page shows them with no link.
+ */
+export const fixesOf = (/** @type {string} */ id) =>
+	FIXES.filter((f) => DATA[id].fixes.actual.result.overhang > 0 || ALWAYS.includes(f.slug));
+/** The elections with a page for a fix, as an og.png endpoint's entries() returns them. */
+export const entriesFor = (/** @type {string} */ slug) =>
+	ELECTIONS.filter((id) => fixesOf(id).some((f) => f.slug === slug))
+		.map((id) => ({ election: id === DEFAULT_ID ? undefined : id }));
+
 export const PRESETS = /** @type {const} */ (['A', 'B', 'C', 'D']);
 /** What each single-vote preset assumes: in a few words, and in full (a line for each group of electorates). */
 export const PRESET_TEXT = {
@@ -47,6 +60,12 @@ export const PRESET_TEXT = {
 	},
 	D: { short: 'Party vote everywhere', long: ['Voters in all electorates vote as they did in the party vote.'] }
 };
+
+/**
+ * Whether single-vote presets A and D get a warning that they're unrealistic. Not in 2017: hardly anything
+ * changes under either (only ACT's one seat, under D), so there's no misleading result to warn about.
+ */
+export const warnsUnrealistic = (/** @type {string} */ id) => id !== '2017';
 
 /** A party's name for tables and charts; "Other" for the group of candidates with no party list. */
 export const name = (/** @type {string | null} */ id) => (id === null || id === 'other' ? 'Other' : shortName(id));

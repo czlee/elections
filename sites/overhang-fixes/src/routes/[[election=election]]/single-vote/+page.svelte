@@ -8,7 +8,7 @@
 	import Result from '#lib/components/Result.svelte';
 	import GallagherWorking from '#lib/components/GallagherWorking.svelte';
 	import ProsCons from '#lib/components/ProsCons.svelte';
-	import { name, listJoin, PRESETS, PRESET_TEXT } from '#lib/site.js';
+	import { name, listJoin, warnsUnrealistic, PRESETS, PRESET_TEXT } from '#lib/site.js';
 	import { electionData } from '#lib/election.js';
 	import { singleVote, presetModes, contested, TieError } from '#lib/seats.js';
 
@@ -26,7 +26,7 @@
 	let mode = $state(new Set(presetSets[DEFAULT]));
 	const sameSet = (/** @type {Set<number>} */ a, /** @type {Set<number>} */ b) => a.size === b.size && [...a].every((x) => b.has(x));
 	const preset = $derived(PRESETS.find((k) => sameSet(mode, presetSets[k])) ?? null);
-	const loud = $derived(preset === 'A' || mode.size >= LOUD_AT);
+	const loud = $derived(warnsUnrealistic(data.election) && (preset === 'A' || mode.size >= LOUD_AT));
 
 	function choose(/** @type {string} */ k) {
 		mode = new Set(presetSets[k]);
@@ -173,9 +173,14 @@
 	{#if loud && result}
 		<p class="unrealistic">
 			<strong>Warning: This is a very unrealistic assumption!</strong> Minor parties frequently run party-vote-only
-			campaigns, knowing that their voters will give their electorate vote to a candidate more likely to win. Parties
-			without an electorate stronghold look like they’re tossed out of Parliament under this assumption, when more
-			likely they would have campaigned for the vote everywhere just like they did for the party vote.
+			campaigns, knowing that their voters will give their electorate vote to a candidate more likely to win.
+			{#if data.election === '2020'}
+			Parties that mostly campaign for the party vote look much smaller under this assumption, when more likely they
+			would have campaigned for the vote everywhere just like they did for the party vote.
+			{:else}
+			Parties without an electorate stronghold look like they’re tossed out of Parliament under this assumption, when
+			more likely they would have campaigned for the vote everywhere just like they did for the party vote.
+			{/if}
 		</p>
 	{:else if tpmOut && data.election === '2023'}
 		<p class="unrealistic">
@@ -183,6 +188,13 @@
 			didn’t win the party vote in any, because many of its electorate voters gave their party vote to another party. So
 			it looks like they’re tossed out of Parliament under this assumption, when more likely many of those voters would
 			have stuck with them.
+		</p>
+	{:else if tpmOut && data.election === '2020'}
+		<p class="unrealistic">
+			<strong>Warning: This is an unrealistic assumption!</strong> Te Pāti Māori won one electorate in 2020,
+			Waiariki, but didn’t win the party vote there, because many of its electorate voters gave their party vote to
+			another party. So it looks like they’re tossed out of Parliament under this assumption, when more likely many of
+			those voters would have stuck with them.
 		</p>
 	{:else if tpmOut}
 		<p class="unrealistic">
@@ -292,8 +304,8 @@
 	<h2 id="notes-heading" class="visually-hidden">Notes</h2>
 	<p id="note-split-data">
 		<sup>1</sup>
-		{#if data.election === '2023'}
-		Split voting data for 2023 is available but this page doesn’t use it: assumptions about split voters are by
+		{#if data.election !== '2026'}
+		Split voting data for {data.election} is available but this page doesn’t use it: assumptions about split voters are by
 		electorate, not by party. We might add party-based assumptions later, but no promises.
 		{:else}
 		Split-voting data for {data.election} (how each party’s voters cast their electorate vote) isn’t available

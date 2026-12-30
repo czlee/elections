@@ -1,7 +1,7 @@
 <script>
 	// The warning that voters wouldn't vote the same way under different rules, for the two-vote fixes.
-	// (Single-vote MMP has its own warning.) Each election's is written out in full: a new election needs its
-	// own, and the build fails without it.
+	// (Single-vote MMP has its own warning.) Each election's is written out in full: a new election with overhang
+	// needs its own, and the build fails without it.
 	import { electionData } from '#lib/election.js';
 
 	const data = electionData();

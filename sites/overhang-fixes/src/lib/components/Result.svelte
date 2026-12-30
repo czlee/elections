@@ -63,7 +63,7 @@
 				mark={result.overhang_by_party} highlightLabel="overhang" {weights} />
 		{:else}
 			<Parliament seats={c.seats} names={c.names} majority={result.majority} overhang={result.overhang}
-				mark={result.overhang_by_party} highlightLabel="overhang" />
+				mark={result.overhang_by_party} highlightLabel="overhang" blocs={data.blocs} />
 		{/if}
 	</div>
 	<div class="figures">
