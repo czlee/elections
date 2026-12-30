@@ -177,4 +177,10 @@
 	tr.actual td { background: var(--surface-2); }
 	.warn-mark { color: var(--warn-border); margin-left: 0.4em; white-space: nowrap; }
 	.card-warn { margin-left: 0; }
+	/* Phones: two cards across, with smaller horseshoes, rather than one. */
+	@media (max-width: 500px) {
+		.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5em; }
+		.card { padding: 0.6em 0.5em 0.7em; }
+		.card-warn { white-space: normal; }
+	}
 </style>
