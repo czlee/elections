@@ -93,7 +93,7 @@ venv/bin/pip install -r requirements.txt
 
 ### Election data
 
-Start by restoring the archive, which has the results of the 2017, 2020, 2023 and 2026 elections:
+Start by restoring the archive, which has the results of the elections from 2008 to 2026:
 
 ```
 mkdir -p data/elections
@@ -102,7 +102,8 @@ for f in data-archive/*.tar.xz; do tar -C data/elections -xJf $f; done
 
 This gives a folder in `data/elections/` for each official count (`2023`) and preliminary count
 (`2023-prelim`), with tidy CSVs and the raw downloads in `raw/`. For 2020's preliminary count, there's
-only a saved page of national totals.
+only a saved page of national totals. For 2008, 2011 and 2014, there's only the Electoral Commission's
+summary of national results (`raw/csv/e9_part1.csv`), which has to be downloaded by hand otherwise.
 
 **The 2026 preliminary count can't be downloaded again**: the Electoral Commission has taken it down, so
 the archive has the only copy here (last updated 8 November 2026, with all voting places counted). To

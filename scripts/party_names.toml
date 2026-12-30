@@ -29,6 +29,9 @@
 
 [act]
 short_name = "ACT"
+2008 = "ACT New Zealand"
+2011 = "ACT New Zealand"
+2014 = "ACT New Zealand"
 2017 = "ACT New Zealand"
 2020 = "ACT New Zealand"
 2023 = "ACT New Zealand"
@@ -40,6 +43,9 @@ short_name = "Advance NZ"
 
 [alcp]
 short_name = "Legalise Cannabis"
+2008 = "Aotearoa Legalise Cannabis Party"
+2011 = "Aotearoa Legalise Cannabis Party"
+2014 = "Aotearoa Legalise Cannabis Party"
 2017 = "Aotearoa Legalise Cannabis Party"
 2020 = "Aotearoa Legalise Cannabis Party"
 2023 = "Aotearoa Legalise Cannabis Party"
@@ -47,7 +53,9 @@ short_name = "Legalise Cannabis"
 
 [alliance]
 short_name = "Alliance"
-# Re-registered (p_no 68); the Alliance didn't stand in 2017 or 2023.
+# Re-registered for 2026 (p_no 68), having last had a list in 2011.
+2008 = "Alliance"
+2011 = "Alliance"
 2026 = "Alliance Party"
 
 [animal-justice]
@@ -57,7 +65,16 @@ short_name = "Animal Justice"
 
 [ban1080]
 short_name = "Ban1080"
+2014 = "Ban1080"
 2017 = "Ban1080"
+
+[bill-and-ben]
+short_name = "Bill and Ben"
+2008 = "The Bill and Ben Party"
+
+[civilian]
+short_name = "Civilian"
+2014 = "The Civilian Party"
 
 [conservative]
 short_name = "Conservative"
@@ -66,6 +83,8 @@ former = [
     { years = ["2020"], short_name = "New Conservative" },
     { years = ["2023"], short_name = "New Conservatives", plural = true, prose_name = "the New Conservatives" },
 ]
+2011 = "Conservative Party"
+2014 = "Conservative"
 2017 = "Conservative"
 2020 = "New Conservative"
 2023 = "New Conservatives"
@@ -74,6 +93,14 @@ former = [
 [democracynz]
 short_name = "DemocracyNZ"
 2023 = "DemocracyNZ"
+
+[family]
+short_name = "Family"
+2008 = "Family Party"
+
+[focus-nz]
+short_name = "Focus NZ"
+2014 = "Focus New Zealand"
 
 [free-palestine]
 short_name = "Free Palestine"
@@ -90,6 +117,9 @@ short_name = "Greens"
 plural = true
 prose_name = "the Greens"
 adjective = "Green"
+2008 = "Green Party"
+2011 = "Green Party"
+2014 = "Green Party"
 2017 = "Green Party"
 2020 = "Green Party"
 2023 = "Green Party"
@@ -102,9 +132,22 @@ short_name = "HeartlandNZ"
 [internet]
 short_name = "Internet"
 2017 = "Internet Party"
+part_of = { 2014 = "internet-mana" }
+
+[internet-mana]
+short_name = "Internet Mana"
+# The Internet Party and the Mana Movement's joint list in 2014. Their electorate candidates stood for their own party.
+2014 = "Internet MANA"
+
+[kiwi]
+short_name = "Kiwi"
+2008 = "Kiwi Party"
 
 [labour]
 short_name = "Labour"
+2008 = "Labour Party"
+2011 = "Labour Party"
+2014 = "Labour Party"
 2017 = "Labour Party"
 2020 = "Labour Party"
 2023 = "Labour Party"
@@ -114,12 +157,22 @@ short_name = "Labour"
 short_name = "Leighton Baker"
 2023 = ["Leighton Baker", "Leighton Baker Party"]  # official feed, preliminary overview page
 
+[libertarianz]
+short_name = "Libertarianz"
+2008 = "Libertarianz"
+2011 = "Libertarianz"
+
 [mana]
 short_name = "Mana"
+2011 = "Mana"
 2017 = "MANA"
+part_of = { 2014 = "internet-mana" }
 
 [national]
 short_name = "National"
+2008 = "National Party"
+2011 = "National Party"
+2014 = "National Party"
 2017 = "National Party"
 2020 = "National Party"
 2023 = "National Party"
@@ -135,10 +188,17 @@ short_name = "NewZeal"
 
 [nz-first]
 short_name = "NZ First"
+2008 = "New Zealand First Party"
+2011 = "New Zealand First Party"
+2014 = "New Zealand First Party"
 2017 = "New Zealand First Party"
 2020 = "New Zealand First Party"
 2023 = "New Zealand First Party"
 2026 = "New Zealand First Party"
+
+[nz-independent-coalition]
+short_name = "NZ Independent Coalition"
+2014 = "NZ Independent Coalition"
 
 [nz-loyal]
 short_name = "NZ Loyal"
@@ -153,6 +213,10 @@ former = [{ years = ["2017", "2020"], short_name = "NZ Outdoors" }]
 2026 = "NZ Outdoors & Freedom Party"
 part_of = { 2023 = "freedoms-nz" }
 
+[nz-pacific]
+short_name = "NZ Pacific"
+2008 = "New Zealand Pacific Party"
+
 [nz-peoples]
 short_name = "NZ People’s"
 2017 = "New Zealand People's Party"
@@ -161,13 +225,28 @@ short_name = "NZ People’s"
 short_name = "ONE"
 2020 = "ONE Party"
 
+[progressive]
+short_name = "Progressive"
+2008 = "Jim Anderton's Progressive"
+
+[ram]
+short_name = "RAM"
+2008 = "RAM - Residents Action Movement"
+
+[republic-of-nz]
+short_name = "Republic of NZ"
+2008 = "The Republic of New Zealand Party"
+
 [rock-the-vote]
 short_name = "Rock the Vote"
 part_of = { 2023 = "freedoms-nz" }
 
 [social-credit]
 short_name = "Social Credit"
-former = [{ years = ["2017"], short_name = "Democrats for Social Credit" }]
+former = [{ years = ["2008", "2011", "2014", "2017"], short_name = "Democrats for Social Credit" }]
+2008 = "Democrats for Social Credit"
+2011 = "Democrats for Social Credit"
+2014 = "Democrats for Social Credit"
 2017 = "Democrats for Social Credit"
 2020 = "Social Credit"
 
@@ -181,7 +260,10 @@ short_name = "TEA"
 
 [te-pati-maori]
 short_name = "Te Pāti Māori"
-former = [{ years = ["2017", "2020"], short_name = "Māori Party", prose_name = "the Māori Party" }]
+former = [{ years = ["2008", "2011", "2014", "2017", "2020"], short_name = "Māori Party", prose_name = "the Māori Party" }]
+2008 = "Maori Party"
+2011 = "Māori Party"
+2014 = "Māori Party"
 2017 = "Māori Party"
 2020 = "Māori Party"  # officially renamed Te Pāti Māori in July 2023
 2023 = "Te Pāti Māori"
@@ -201,6 +283,9 @@ former = [{ years = ["2017", "2020", "2023"], short_name = "TOP" }]
 
 [united-future]
 short_name = "United Future"
+2008 = "United Future"
+2011 = "United Future"
+2014 = "United Future"
 2017 = "United Future"
 
 [vision-nz]
@@ -213,3 +298,7 @@ part_of = { 2023 = "freedoms-nz" }
 short_name = "Women’s Rights"
 2023 = "Women’s Rights Party"
 2026 = "Women’s Rights Party"
+
+[workers]
+short_name = "Workers"
+2008 = "Workers Party"

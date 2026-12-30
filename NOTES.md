@@ -69,7 +69,7 @@ candidates as "other"), so their names, and Tākuta Ferris's, are in its `nation
 | 2023 | `https://www.electionresults.govt.nz/electionresults_2023/xml/` | official results (`updated="2024-11-10"`) |
 | 2020 | `https://www.electionresults.govt.nz/electionresults_2020/xml/` | official results (`updated="2020-11-20"`) |
 | 2017 | `https://www.electionresults.govt.nz/electionresults_2017/xml/` | official results (`updated="2017-10-07"`), 71 electorates, same layout (checked 10 November 2026) |
-| 2014, 2011, 2008 | none: `electionresults_YYYY/xml/election.xml` gives a 404 | CSVs only, which are blocked |
+| 2014, 2011, 2008 | none: `electionresults_YYYY/xml/election.xml` gives a 404 | CSVs only, which are blocked. The user downloaded the national summaries in a browser (31 December 2026): `electionresults_YYYY/e9/csv/e9_part1.csv`, linked from `e9/html/statistics.html`, saved as `data/elections/YYYY/raw/csv/e9_part1.csv`. `scripts/threshold/threshold.py` reads them |
 
 No 2023 preliminary feed found: `electionresults_2023_preliminary` gives a 404
 on both hosts. The 2023 preliminary count was recovered from the Wayback

@@ -114,6 +114,23 @@ BLOCS = {
     "2020": {"left": ["labour", "green", "te-pati-maori"], "right": ["national", "act"], "unaligned": ["nz-first"]},
     # The Māori Party supported National in the term before, but said it could work with either.
     "2017": {"left": ["labour", "green"], "right": ["national", "act"], "unaligned": ["nz-first", "te-pati-maori"]},
+    # 2008 to 2014 are only for the threshold site. The Māori Party said it could work with either (in 2011, but not
+    # with ACT). The Conservatives stay in "other". United Future preferred National each time, but is
+    # unaligned in 2014, when it didn't clearly rule out Labour.
+    # 2014: Internet Mana ruled out National (Labour had ruled out Internet Mana). NZ First refused to state a
+    # preference. United Future had set terms for working with Labour.
+    "2014": {"left": ["labour", "green", "internet-mana"], "right": ["national", "act"],
+             "unaligned": ["nz-first", "te-pati-maori", "united-future"]},
+    # Mana ruled out National. NZ First said it would work with neither. United Future's evidence is mixed: Dunne said on
+    # 14 November that "we can work with either side" (NZ Herald live blog), but interest.co.nz reported on 31 October
+    # and 24 November that he'd ruled out Labour (interest.co.nz/news/56462, 56868), and his 24 November release
+    # pitched it as the best ally for people "wanting a John Key-led government".
+    "2011": {"left": ["labour", "green", "mana"], "right": ["national", "act", "united-future"],
+             "unaligned": ["nz-first", "te-pati-maori"]},
+    # The Greens ruled out National (20 October) and United Future ruled out Labour (26 October). National
+    # had ruled out NZ First, which was in government with Labour, but Peters said he'd work with anyone.
+    "2008": {"left": ["labour", "green", "progressive"], "right": ["national", "act", "united-future"],
+             "unaligned": ["nz-first", "te-pati-maori"]},
 }
 BLOC_ORDER = ["left", "right", "unaligned", "other"]
 
