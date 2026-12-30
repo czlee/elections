@@ -1,12 +1,12 @@
 # Builds the projection site (sites/2026-projection/), the overseas/domestic-split projection
 # site (sites/2026-projection-complicated/) and the no-Māori-electorates site
-# (sites/maori-to-general/), the margins site (sites/margins/) and the overhang fixes site
-# (sites/overhang-fixes/) and deploys them to GitHub Pages. The user site's custom
+# (sites/maori-to-general/), the margins site (sites/margins/), the overhang fixes site
+# (sites/overhang-fixes/) and the threshold site (sites/threshold/) and deploys them to GitHub Pages. The user site's custom
 # domain (czlee.nz) covers this repo's project page, so this serves
 # https://czlee.nz/elections/2026-projection/,
 # https://czlee.nz/elections/2026-projection-complicated/ and
-# https://czlee.nz/elections/maori-to-general/, https://czlee.nz/elections/margins/ and
-# https://czlee.nz/elections/overhang-fixes/.
+# https://czlee.nz/elections/maori-to-general/, https://czlee.nz/elections/margins/,
+# https://czlee.nz/elections/overhang-fixes/ and https://czlee.nz/elections/threshold/.
 # The landing page at https://czlee.nz/elections/ is sites/index.html, with its own copy of the font in
 # sites/fonts/; the assemble step copies both into the Pages tree.
 #
@@ -45,6 +45,7 @@ jobs:
             sites/maori-to-general/package-lock.json
             sites/margins/package-lock.json
             sites/overhang-fixes/package-lock.json
+            sites/threshold/package-lock.json
       # Fails if the horseshoe chart's lane table is out of date with its constants; fix with --write.
       - name: Check the horseshoe lane table
         run: python3 scripts/horseshoe_lanes.py sites/common/horseshoe.js
@@ -81,6 +82,12 @@ jobs:
         working-directory: sites/overhang-fixes
         env:
           BASE_PATH: /elections/overhang-fixes
+      - run: npm ci
+        working-directory: sites/threshold
+      - run: npm run build
+        working-directory: sites/threshold
+        env:
+          BASE_PATH: /elections/threshold
       - name: Assemble Pages tree
         run: |
           mkdir -p _site
@@ -89,6 +96,7 @@ jobs:
           cp -r sites/maori-to-general/build _site/maori-to-general
           cp -r sites/margins/build _site/margins
           cp -r sites/overhang-fixes/build _site/overhang-fixes
+          cp -r sites/threshold/build _site/threshold
           cp sites/index.html sites/favicon.svg sites/apple-touch-icon.png _site/
           cp -r sites/fonts _site/fonts
       - uses: actions/upload-pages-artifact@v3
