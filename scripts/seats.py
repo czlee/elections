@@ -28,13 +28,15 @@ class TieError(Exception):
     pass
 
 
-def _quotients(votes, electorates, other_electorates, total_seats, threshold, waived=()):
+def _quotients(votes, electorates, other_electorates, total_seats, threshold, waived=(), coattailing=True):
     """Returns (qualified parties, seats to allocate, [(quotient, party, s)]
     sorted highest first), where quotient = votes / (2s + 1)."""
     total_votes = sum(votes.values())
     qualified = [p for p in votes
-                 if votes[p] >= threshold * total_votes or electorates.get(p, 0) > 0 or p in waived]
+                 if votes[p] >= threshold * total_votes or (coattailing and electorates.get(p, 0) > 0) or p in waived]
     to_allocate = total_seats - other_electorates
+    if not coattailing:  # electorates won by a party below the threshold are treated as an independent's
+        to_allocate -= sum(n for p, n in electorates.items() if p not in qualified)
     # Sainte-Laguë: the to_allocate highest quotients among qualified parties.
     quotients = sorted(((votes[p] / (2 * s + 1), p, s) for p in qualified for s in range(to_allocate)),
                        reverse=True)
@@ -55,7 +57,8 @@ def quotient_ladder(votes, electorates, other_electorates=0, before=10, after=10
     return ladder, to_allocate
 
 
-def allocate(votes, electorates, other_electorates=0, total_seats=TOTAL_SEATS, threshold=THRESHOLD, waived=()):
+def allocate(votes, electorates, other_electorates=0, total_seats=TOTAL_SEATS, threshold=THRESHOLD, waived=(),
+             coattailing=True):
     """Allocates seats.
 
     votes: {party: valid party votes}, for every party (used for the threshold).
@@ -63,12 +66,14 @@ def allocate(votes, electorates, other_electorates=0, total_seats=TOTAL_SEATS, t
     other_electorates: electorates won by candidates not from those parties
         (independents, unregistered parties).
     waived: parties that qualify whatever their vote (a threshold exemption).
+    coattailing: whether winning an electorate qualifies a party (the actual rule). If not, a party below
+        the threshold keeps the electorates it won, but they come out of total_seats, like an independent's.
 
     Returns {party: (electorate_seats, list_seats, total_seats)} for every
     party in `votes` or `electorates`.
     """
     qualified, to_allocate, quotients = _quotients(votes, electorates, other_electorates, total_seats, threshold,
-                                                   waived)
+                                                   waived, coattailing)
     if len(quotients) > to_allocate and quotients[to_allocate - 1][0] == quotients[to_allocate][0]:
         tied = sorted(p for q, p, _ in quotients if q == quotients[to_allocate][0])
         raise TieError("tie for the last seat between {0}".format(", ".join(map(str, tied))))

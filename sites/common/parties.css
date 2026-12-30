@@ -9,6 +9,11 @@
 	--party-nz-first: #4a4a48;
 	--party-national: #2563b8;
 	--party-act: #e0408f;
+	--party-conservative: #33ccff;
+	--party-mana: #9b4808;
+	--party-internet-mana: #9b4808;
+	--party-united-future: #742a85;
+	--party-progressive: #757572;
 	--party-other: #a3a29c;
 }
 @media (prefers-color-scheme: dark) {
@@ -20,6 +25,11 @@
 		--party-nz-first: #b8b8b2;
 		--party-national: #4a8ae0;
 		--party-act: #c42e7d;
+		--party-conservative: #33ccff;
+		--party-mana: #e76423;
+		--party-internet-mana: #e76423;
+		--party-united-future: #7d3fb5;
+		--party-progressive: #918f8a;
 		--party-other: #6a6964;
 	}
 }
@@ -31,5 +41,10 @@
 	--party-nz-first: #b8b8b2;
 	--party-national: #4a8ae0;
 	--party-act: #c42e7d;
+	--party-conservative: #33ccff;
+	--party-mana: #e76423;
+	--party-internet-mana: #e76423;
+	--party-united-future: #7d3fb5;
+	--party-progressive: #918f8a;
 	--party-other: #6a6964;
 }

@@ -53,11 +53,13 @@
 	// Legend lines: left bloc, the middle, right bloc (largest party first).
 	const HOUSE = [...LEFT, ...MIDDLE, ...RIGHT];
 	const others = $derived(Object.keys(seats).filter((p) => seats[p]?.total && !HOUSE.includes(p)));
-	const middle = $derived(HOUSE.filter((p) => !sides.left.includes(p) && !sides.right.includes(p)));
+	// A bloc's parties that aren't in HOUSE (in earlier elections) go after those that are.
+	const sideOnly = (/** @type {string[]} */ side) => side.filter((p) => !HOUSE.includes(p));
+	const middle = $derived([...HOUSE, ...others].filter((p) => !sides.left.includes(p) && !sides.right.includes(p)));
 	const blocs = $derived([
-		{ key: 'left', parties: HOUSE.filter((p) => sides.left.includes(p) && seats[p]?.total), label: 'left bloc' },
-		{ key: 'middle', parties: [...middle, ...others].filter((p) => seats[p]?.total), label: '' },
-		{ key: 'right', parties: [...HOUSE].reverse().filter((p) => sides.right.includes(p) && seats[p]?.total), label: 'right bloc' }
+		{ key: 'left', parties: [...HOUSE.filter((p) => sides.left.includes(p)), ...sideOnly(sides.left)].filter((p) => seats[p]?.total), label: 'left bloc' },
+		{ key: 'middle', parties: middle.filter((p) => seats[p]?.total), label: '' },
+		{ key: 'right', parties: [...HOUSE.toReversed().filter((p) => sides.right.includes(p)), ...sideOnly(sides.right)].filter((p) => seats[p]?.total), label: 'right bloc' }
 	]);
 	/** "A, B and C" */
 	const listJoin = (/** @type {string[]} */ xs) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`;

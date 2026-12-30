@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { inflateSync } from 'node:zlib';
 import { render } from 'svelte/server';
 import Parliament from './Parliament.svelte';
-import { HOUSE_ORDER } from './parties.js';
+import { COLOURED } from './parties.js';
 import partiesCss from './parties.css?raw';
 import ogSource from './og.js?raw';
 import parliamentSource from './Parliament.svelte?raw';
@@ -105,7 +105,7 @@ export function cardKit({ css, Resvg }) {
 	/** A light-theme colour token, e.g. T('text-2'). */
 	const T = (/** @type {string} */ name) => TOKENS[name] ?? '#000';
 	const partyColour = (/** @type {string | null | undefined} */ id) =>
-		T(id && HOUSE_ORDER.includes(id) ? `party-${id}` : 'party-other');
+		T(id && COLOURED.includes(id) ? `party-${id}` : 'party-other');
 	const resvgOptions = () => ({ font: { fontFiles: loadFonts(), loadSystemFonts: false, defaultFontFamily: 'Figtree' } });
 
 	/** A text element. */

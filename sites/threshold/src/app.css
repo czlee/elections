@@ -1,0 +1,36 @@
+@import '$common/parties.css';
+@import '$common/base.css';
+
+/* This site's theme colours (blue); party colours and the shared layout come from sites/common/. */
+:root {
+	color-scheme: light;
+	--surface: #edf4f9;
+	--surface-2: #dfebf2;
+	--border: #bbd0dc;
+	--grid: #cfdfe9;
+	--text: #0b0b0b;
+	--text-2: #4a5257;
+	--text-3: #5c666c;
+	--link: #2a4fae;
+	--accent: #1f6284;
+	--warn-bg: #f7e1db;
+	--warn-border: #c0392b;
+	--warn-text: #9b2617;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		color-scheme: dark;
+		--surface: #13191d;
+		--surface-2: #182329;
+		--border: #273a46;
+		--grid: #1d2b33;
+		--text: #edf0f2;
+		--text-2: #b8c4cc;
+		--text-3: #8f9ba3;
+		--link: #9bb3f2;
+		--accent: #69aed5;
+		--warn-bg: #3a1f1b;
+		--warn-border: #d9534f;
+		--warn-text: #f2a097;
+	}
+}

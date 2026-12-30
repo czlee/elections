@@ -68,7 +68,7 @@ no one under any fix, as in the general election result (122 seats, before the b
 ## Calculations in the browser
 
 The House size slider, the single-vote choices and the overhang transfer's sliders are worked out in the
-browser, by `src/lib/seats.js` and `src/lib/transfer.js`. These copy parts of `fixes.py`, which is the
+browser, by `src/lib/seats.js` (which gets the seat allocation from `../common/seats.js`) and `src/lib/transfer.js`. These copy parts of `fixes.py`, which is the
 authority, and `npm test` checks them against its output. They're plain JavaScript, so that Node can run
 the tests without a build.
 
