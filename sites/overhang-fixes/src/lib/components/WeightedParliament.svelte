@@ -48,7 +48,7 @@
 	const weightOf = (/** @type {string} */ p) => weights[p] ?? 1;
 	const fraction = (/** @type {number} */ w) => (w === 1 ? 'a full vote' : `${+w.toFixed(2)} of a vote`);
 
-	const laid = $derived(placeSized(seats, weights, placeSeats, P, { mark }));
+	const laid = $derived(placeSized(seats, weights, placeSeats, P, { mark, R }));
 	const order = $derived(laid.order);
 	const total = $derived(Object.values(seats).reduce((a, s) => a + s.total, 0));
 	const geometry = $derived(laid.geometry);

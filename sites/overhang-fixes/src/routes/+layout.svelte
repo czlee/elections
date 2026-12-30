@@ -10,12 +10,23 @@
 	import appleTouchIcon from '#lib/assets/apple-touch-icon.png';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import NavMenu from '#lib/components/NavMenu.svelte';
 	import { DRAFT } from '#lib/config.js';
-	import { FIXES } from '#lib/site.js';
+	import { FIXES, ELECTIONS, DEFAULT_ID, electionPath } from '#lib/site.js';
 
 	/** @type {{data: any, children: import('svelte').Snippet}} */
 	let { data, children } = $props();
-	const href = (/** @type {string} */ path) => resolve(/** @type {any} */ (path));
+	const election = $derived(page.params.election ?? DEFAULT_ID);
+	/** The fix this page is about, if any. */
+	const fix = $derived(FIXES.find((f) => page.route.id?.split('/').includes(f.slug)));
+	const href = (/** @type {string} */ id, /** @type {string} */ path) => resolve(/** @type {any} */ (electionPath(id, path)));
+	const fixLinks = $derived(FIXES.map((f) => ({
+		href: href(election, `/${f.slug}/`), text: f.nav, current: f === fix ? /** @type {const} */ ('page') : undefined
+	})));
+	/** The same page for each election, newest first. */
+	const electionLinks = $derived(ELECTIONS.toReversed().map((id) => ({
+		href: href(id, fix ? `/${fix.slug}/` : '/'), text: id, current: id === election ? /** @type {const} */ ('true') : undefined
+	})));
 </script>
 
 <svelte:head>
@@ -47,17 +58,23 @@
 
 <header>
 	<nav>
-		<a class="brand" href={href('/')}>Overhang fixes{#if DRAFT}<span class="draft-tag">DRAFT</span>{/if}</a>
-		<span class="fixes" role="group" aria-label="Fixes">
-			{#each FIXES as f (f.slug)}
-				<a href={href(`/${f.slug}/`)} aria-current={page.route.id === `/${f.slug}` ? 'page' : undefined}>{f.nav}</a>
+		<a class="brand" href={href(election, '/')}>Overhang fixes{#if DRAFT}<span class="draft-tag">DRAFT</span>{/if}</a>
+		<span class="links" role="group" aria-label="Fixes">
+			{#each fixLinks as f (f.href)}
+				<a href={f.href} aria-current={f.current}>{f.text}</a>
 			{/each}
+		</span>
+		<span class="menus">
+			<!-- In place of the links above, where they don't fit on one row. -->
+			<span class="fix"><NavMenu label="Fix" text={fix?.nav ?? 'Choose a fix'} items={fixLinks} /></span>
+			<span class="election"><NavMenu label="Election" text={election} items={electionLinks} /></span>
 		</span>
 	</nav>
 </header>
 
 <main>
-	{@render children()}
+	<!-- Recreated for each election, so that pages needn't react to it changing. -->
+	{#key election}{@render children()}{/key}
 </main>
 
 <footer>
@@ -85,10 +102,26 @@
 	nav { display: flex; flex-wrap: wrap; gap: 0.3em 1.2em; align-items: baseline; padding-block: 0.7em; }
 	nav a { color: var(--text-2); text-decoration: none; }
 	nav .brand { color: var(--text); font-weight: 700; margin-right: auto; }
-	.fixes { display: inline-flex; flex-wrap: wrap; gap: 0.15em; font-size: 0.9rem; }
-	.fixes a { padding: 0.05em 0.5em; border-radius: 4px; border: 1px solid transparent; }
-	.fixes a:hover { color: var(--text); }
-	.fixes a[aria-current='page'] { color: var(--text); font-weight: 600; border-color: var(--border); }
+	.links { display: inline-flex; flex-wrap: wrap; gap: 0.15em; font-size: 0.9rem; }
+	.links a { padding: 0.05em 0.5em; border-radius: 4px; border: 1px solid transparent; }
+	.links a:hover { color: var(--text); }
+	.links a[aria-current] { color: var(--text); font-weight: 600; border-color: var(--border); }
+	/* The election, at the far right, with a bar between it and the fixes. */
+	.menus { display: inline-flex; align-items: baseline; gap: 0.7em; font-size: 0.9rem; }
+	.election { border-left: 1px solid var(--border); padding-left: 1.2em; }
+	.fix { display: none; }
+	/* No room for the fixes in a row: they're a dropdown, beside the election. */
+	@media (max-width: 1000px) {
+		nav { column-gap: 0.7em; }
+		.links { display: none; }
+		.fix { display: inline; }
+		.menus { margin-left: auto; }
+		.election { padding-left: 0.7em; }
+	}
+	/* Small enough for the longest fix's name to fit on a 360px phone. */
+	@media (max-width: 400px) {
+		.menus { font-size: 0.85rem; }
+	}
 	main { padding-bottom: 3em; }
 	footer { border-top: 1px solid var(--border); color: var(--text-3); font-size: 0.8rem; padding-block: 1em 2em; }
 	footer a { color: var(--text-2); }

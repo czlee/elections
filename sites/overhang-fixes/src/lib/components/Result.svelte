@@ -6,8 +6,12 @@
 	import Term from '$common/Term.svelte';
 	import { colour } from '$common/parties.js';
 	import { pct } from '$common/format.js';
-	import { chart, name, partiesOf, data, listJoin } from '#lib/site.js';
+	import { chart, name, partiesOf, listJoin, blocsOf } from '#lib/site.js';
+	import { electionData } from '#lib/election.js';
+	import CancelledNote from '#lib/components/CancelledNote.svelte';
 	import { WORKING_ID, openWorking } from '#lib/components/GallagherWorking.svelte';
+
+	const data = electionData();
 
 	/**
 	 * @type {{
@@ -48,7 +52,7 @@
 	}
 	const overhangers = (/** @type {any} */ r) => /** @type {[string, number][]} */ (Object.entries(r.overhang_by_party));
 	const columns = $derived([{ r: result, weighted }, { r: actual, weighted: false }]);
-	const BLOCS = ['left', 'unaligned', 'right'];
+	const BLOCS = blocsOf(data);
 	const blocNames = Object.fromEntries(BLOCS.map((b) => [b, listJoin(data.blocs[b].map(name))]));
 </script>
 
@@ -116,7 +120,7 @@
 					{#each columns as { r }, i (i)}<td class="num">{r.gallagher.toFixed(2)}</td>{/each}
 				</tr>
 				<tr>
-					<th scope="row"><Term tip="The Gallagher index with each bloc (left, right, unaligned and other) taken as one party">Bloc Gallagher</Term></th>
+					<th scope="row"><Term tip="The Gallagher index with each bloc ({data.blocs.unaligned ? 'left, right, unaligned' : 'left, right'} and other) taken as one party">Bloc Gallagher</Term></th>
 					{#each columns as { r }, i (i)}<td class="num">{r.bloc_gallagher.toFixed(2)}</td>{/each}
 				</tr>
 			</tbody>
@@ -194,6 +198,7 @@
 		</tbody>
 	</table>
 </div>
+<CancelledNote />
 
 <style>
 	/* The chart column is wider than the 304px chart so each bloc's parties fit on one line under it

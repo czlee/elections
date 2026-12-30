@@ -7,7 +7,7 @@ import { Resvg } from '@resvg/resvg-js';
 import { cardKit, COMMON_SOURCE } from '$common/og.js';
 import WeightedParliament from '#lib/components/WeightedParliament.svelte';
 import { DRAFT } from '#lib/config.js';
-import { data, chart, FIXES } from '#lib/site.js';
+import { DATA, DEFAULT_ID, chart, electionPath, FIXES } from '#lib/site.js';
 import appCss from '../../app.css?raw';
 import ogSource from './og.js?raw';
 import weightedSource from '#lib/components/WeightedParliament.svelte?raw';
@@ -18,61 +18,6 @@ export const SITE_NAME = 'Overhang fixes';
 /** Where the site is served; og:url and og:image must be absolute. */
 export const SITE_ORIGIN = 'https://czlee.nz';
 export const CARD = { width: 1200, height: 630 };
-
-const f = data.fixes;
-const year = data.election;
-const actual = f.actual.result;
-/** The House size on the Bigger House card: the one its page opens on. */
-const SIZE = Object.keys(f.enlarge.presets)[0];
-
-const HOME = {
-	title: `Overhang fixes: the ${year} election under different rules`,
-	description: `What New Zealand’s ${year} Parliament would have looked like under the fixes proposed for overhang.`
-};
-
-const AS_THEY_DID = `Assumes everyone votes as they did in ${year}`;
-
-/**
- * What each fix's page and card say, by the page's slug.
- * description: the page's. how: how the fix works, on the card. assumes: the card's small print.
- * invite: what else the page lets you do, on the card above the site's address.
- * @type {Record<string, {description: string, how: string, assumes: string, result: any, weighted?: boolean, invite?: string}>}
- */
-const PAGES = {
-	'bigger-house': {
-		description: `New Zealand’s ${year} election with more list seats in the House.`,
-		how: `Provide more buffer before overhang by increasing Parliament’s size to ${SIZE}`,
-		assumes: AS_THEY_DID, result: f.enlarge.presets[SIZE].result,
-		invite: 'Try other House sizes on the site'
-	},
-	'balancing-seats': {
-		description: `New Zealand’s ${year} election with balancing seats (Ausgleichsmandate).`,
-		how: 'Keep adding list seats until every party’s share covers the electorates it won',
-		assumes: AS_THEY_DID, result: f.balancing.result
-	},
-	'party-vote-coverage': {
-		description: `New Zealand’s ${year} election with party vote coverage (Zweitstimmendeckung).`,
-		how: 'Electorate winners only take their seats if their party’s party vote covers them',
-		assumes: AS_THEY_DID, result: f.coverage.result
-	},
-	'weighted-votes': {
-		description: `New Zealand’s ${year} election with the votes of overhang parties’ MPs weighted down.`,
-		how: 'Votes of MPs in overhang parties are scaled down to match the party vote',
-		assumes: AS_THEY_DID, result: f.weighted.result, weighted: true
-	},
-	'single-vote': {
-		description: `New Zealand’s ${year} election if each voter had one vote, for both their electorate and the party vote.`,
-		how: 'Each voter casts one vote, which both elects their local MP and counts as their party vote',
-		assumes: 'Assumes electorate vote in Māori electorates, party vote elsewhere',
-		result: f.single_vote.presets.B.result,
-		invite: 'Try other assumptions on the site'
-	},
-	'overhang-transfer': {
-		description: `New Zealand’s ${year} election under the Overhang Transfer, which counts some split votes for the party in overhang.`,
-		how: 'An overhang party is transferred some party votes from ballots that elected its MPs',
-		assumes: AS_THEY_DID + (f.transfer.rates_from ? `,\nsplit votes estimated from ${f.transfer.rates_from} data` : ''), result: f.transfer.result
-	}
-};
 
 /** "124 seats, 4 overhang", in two parts. */
 const sizeOf = (/** @type {any} */ r, weighted = false) => weighted
@@ -88,44 +33,105 @@ function chartProps(/** @type {any} */ r) {
 	};
 }
 
-/** Everything a fix's card shows. */
-function fixData(/** @type {string} */ slug) {
-	const { how, assumes, result, weighted = false, invite } = PAGES[slug];
-	const { title, nav } = /** @type {typeof FIXES[number]} */ (FIXES.find((x) => x.slug === slug));
-	return {
-		slug, title, nav, how, assumes, invite, weighted, year, draft: DRAFT,
-		size: sizeOf(result, weighted), actual: sizeOf(actual), overhang: weighted ? 0 : result.overhang, chart: chartProps(result)
-	};
-}
+/** What an election's pages and cards say. */
+function electionMeta(/** @type {any} */ data) {
+	const f = data.fixes;
+	const year = data.election;
+	const actual = f.actual.result;
+	/** The House size on the Bigger House card: the one its page opens on. */
+	const SIZE = Object.keys(f.enlarge.presets)[0];
 
-/** Everything the home card shows: the current rules and every fix, small. */
-const homeData = () => ({
-	year, draft: DRAFT, actual: sizeOf(actual),
-	current: { chart: chartProps(actual), weighted: false, overhang: actual.overhang },
-	fixes: FIXES.map((x) => fixData(x.slug))
-});
+	const HOME = {
+		title: `Overhang fixes: the ${year} election under different rules`,
+		description: `What New Zealand’s ${year} Parliament would have looked like under the fixes proposed for overhang.`
+	};
+
+	const AS_THEY_DID = `Assumes everyone votes as they did in ${year}`;
+
+	/**
+	 * What each fix's page and card say, by the page's slug.
+	 * description: the page's. how: how the fix works, on the card. assumes: the card's small print.
+	 * invite: what else the page lets you do, on the card above the site's address.
+	 * @type {Record<string, {description: string, how: string, assumes: string, result: any, weighted?: boolean, invite?: string}>}
+	 */
+	const PAGES = {
+		'bigger-house': {
+			description: `New Zealand’s ${year} election with more list seats in the House.`,
+			how: `Provide more buffer before overhang by increasing Parliament’s size to ${SIZE}`,
+			assumes: AS_THEY_DID, result: f.enlarge.presets[SIZE].result,
+			invite: 'Try other House sizes on the site'
+		},
+		'balancing-seats': {
+			description: `New Zealand’s ${year} election with balancing seats (Ausgleichsmandate).`,
+			how: 'Keep adding list seats until every party’s share covers the electorates it won',
+			assumes: AS_THEY_DID, result: f.balancing.result
+		},
+		'party-vote-coverage': {
+			description: `New Zealand’s ${year} election with party vote coverage (Zweitstimmendeckung).`,
+			how: 'Electorate winners only take their seats if their party’s party vote covers them',
+			assumes: AS_THEY_DID, result: f.coverage.result
+		},
+		'weighted-votes': {
+			description: `New Zealand’s ${year} election with the votes of overhang parties’ MPs weighted down.`,
+			how: 'Votes of MPs in overhang parties are scaled down to match the party vote',
+			assumes: AS_THEY_DID, result: f.weighted.result, weighted: true
+		},
+		'single-vote': {
+			description: `New Zealand’s ${year} election if each voter had one vote, for both their electorate and the party vote.`,
+			how: 'Each voter casts one vote, which both elects their local MP and counts as their party vote',
+			assumes: 'Assumes electorate vote in Māori electorates, party vote elsewhere',
+			result: f.single_vote.presets.B.result,
+			invite: 'Try other assumptions on the site'
+		},
+		'overhang-transfer': {
+			description: `New Zealand’s ${year} election under the Overhang Transfer, which counts some split votes for the party in overhang.`,
+			how: 'An overhang party is transferred some party votes from ballots that elected its MPs',
+			assumes: AS_THEY_DID + (f.transfer.rates_from ? `,\nsplit votes estimated from ${f.transfer.rates_from} data` : ''), result: f.transfer.result
+		}
+	};
+
+	/** Everything a fix's card shows. */
+	function fixData(/** @type {string} */ slug) {
+		const { how, assumes, result, weighted = false, invite } = PAGES[slug];
+		const { title, nav } = /** @type {typeof FIXES[number]} */ (FIXES.find((x) => x.slug === slug));
+		return {
+			slug, title, nav, how, assumes, invite, weighted, year, draft: DRAFT,
+			size: sizeOf(result, weighted), actual: sizeOf(actual), overhang: weighted ? 0 : result.overhang, chart: chartProps(result)
+		};
+	}
+
+	/** Everything the home card shows: the current rules and every fix, small. */
+	const homeData = () => ({
+		year, draft: DRAFT, actual: sizeOf(actual),
+		current: { chart: chartProps(actual), weighted: false, overhang: actual.overhang },
+		fixes: FIXES.map((x) => fixData(x.slug))
+	});
+	return { HOME, PAGES, fixData, homeData };
+}
+const META = Object.fromEntries(Object.entries(DATA).map(([id, data]) => [id, electionMeta(data)]));
 
 /** The fix a route is about, if any (the weighted votes designs page counts as weighted votes). */
-const slugOf = (/** @type {string | null} */ routeId) => FIXES.find((x) => x.slug === routeId?.split('/')[1])?.slug;
+const slugOf = (/** @type {string | null} */ routeId) => FIXES.find((x) => routeId?.split('/').includes(x.slug))?.slug;
 
 /** Everything that draws a card, so a design change gives it a new URL too. */
 const LAYOUT = ogSource + COMMON_SOURCE + appCss + weightedSource + weightedLayoutSource + circlesSource;
 
 /** Title, description, and card (its path, version and alt text) for a page. */
-export function pageMeta(/** @type {string | null} */ routeId) {
+export function pageMeta(/** @type {string | null} */ routeId, election = DEFAULT_ID) {
+	const { HOME, PAGES, fixData, homeData } = META[election];
 	const slug = slugOf(routeId);
 	const card = slug ? fixData(slug) : homeData();
 	const version = createHash('sha1').update(JSON.stringify(card)).update(LAYOUT).digest('hex').slice(0, 10);
 	if (!slug) {
 		return {
-			...HOME, version, imagePath: '/og.png',
-			imageAlt: `The ${year} Parliament under each fix: ${homeData().fixes.map((x) => `${x.nav}, ${x.size.join(', ')}`).join('; ')}.`
+			...HOME, version, imagePath: electionPath(election, '/og.png'),
+			imageAlt: `The ${election} Parliament under each fix: ${homeData().fixes.map((x) => `${x.nav}, ${x.size.join(', ')}`).join('; ')}.`
 		};
 	}
 	const d = fixData(slug);
 	return {
-		title: routeId === '/weighted-votes/designs' ? 'Weighted MP votes: chart designs' : `${d.title}: overhang fixes, ${year}`,
-		description: PAGES[slug].description, version, imagePath: `/${slug}/og.png`,
+		title: routeId === '/weighted-votes/designs' ? 'Weighted MP votes: chart designs' : `${d.title}: overhang fixes, ${election}`,
+		description: PAGES[slug].description, version, imagePath: electionPath(election, `/${slug}/og.png`),
 		imageAlt: `${d.title}: ${d.size.join(', ')}. Under current rules: ${d.actual.join(', ')}. ${d.assumes.replace('\n', ' ')}.`
 	};
 }
@@ -133,10 +139,12 @@ export function pageMeta(/** @type {string | null} */ routeId) {
 // ---------------------------------------------------------------------------
 // Rendering
 
+/** @typedef {ReturnType<ReturnType<typeof electionMeta>['fixData']>} FixData */
+
 const { T, text, textWidth, fitText, wrap, horseshoe: drawHorseshoe, frame, png } = cardKit({ css: appCss, Resvg });
 
 /** A result's chart in a box; compact, with only the House size inside it, for the home card. */
-function horseshoe(/** @type {Pick<ReturnType<typeof fixData>, 'chart' | 'weighted' | 'overhang'>} */ d, /** @type {number[]} */ [x, y, width, height], compact = false) {
+function horseshoe(/** @type {Pick<FixData, 'chart' | 'weighted' | 'overhang'>} */ d, /** @type {number[]} */ [x, y, width, height], compact = false) {
 	const { weights, ...props } = d.chart;
 	const svg = d.weighted
 		? drawHorseshoe({ ...props, weights, compact }, WeightedParliament)
@@ -185,7 +193,7 @@ function legend(/** @type {string[][]} */ items, /** @type {number} */ x, /** @t
 	}).join('');
 }
 
-function fixSvg(/** @type {ReturnType<typeof fixData>} */ d) {
+function fixSvg(/** @type {FixData} */ d) {
 	const WIDTH = 580;
 	const out = [kicker(`Overhang fixes · ${d.year} election`, d.draft)];
 	out.push(text(72, 152, d.title, { size: fitText(d.title, 56, WIDTH, 700), weight: 700 }));
@@ -210,7 +218,7 @@ function fixSvg(/** @type {ReturnType<typeof fixData>} */ d) {
 	return out.join('');
 }
 
-function homeSvg(/** @type {ReturnType<typeof homeData>} */ d) {
+function homeSvg(/** @type {ReturnType<ReturnType<typeof electionMeta>['homeData']>} */ d) {
 	const out = [kicker('New Zealand election', d.draft)];
 	out.push(text(72, 160, 'Overhang fixes', { size: fitText('Overhang fixes', 60, 410, 700), weight: 700 }));
 	const sub = paragraph(`What the ${d.year} Parliament would have looked like under different rules`, 220, 390, 40, { size: 32, weight: 600, fill: T('accent') });
@@ -230,9 +238,9 @@ function homeSvg(/** @type {ReturnType<typeof homeData>} */ d) {
 
 /**
  * The GET handler for the og.png endpoint next to a page.
- * @param {string} pageRoute the page's route id
+ * @param {string} [slug] the page's fix, or the home page without one
  */
-export const ogGet = (pageRoute) => () => {
-	const slug = slugOf(pageRoute);
+export const ogGet = (slug) => (/** @type {{params: {election?: string}}} */ { params }) => {
+	const { fixData, homeData } = META[params.election ?? DEFAULT_ID];
 	return png(CARD, frame(CARD, slug ? fixSvg(fixData(slug)) : homeSvg(homeData())));
 };

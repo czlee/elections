@@ -118,6 +118,9 @@ export function blocOf(/** @type {Record<string, string[]>} */ blocs) {
 	return (/** @type {string} */ p) => Object.keys(blocs).find((b) => blocs[b].includes(p)) ?? 'other';
 }
 
+/** The electorates that elected someone: all but any whose election was cancelled. */
+export const contested = (/** @type {any} */ data) => data.electorates.filter((/** @type {any} */ e) => !e.cancelled);
+
 /** National party votes, electorates won by list parties, and electorates won by others. */
 export function actualInputs(/** @type {any} */ data) {
 	/** @type {Record<string, number>} */
@@ -127,6 +130,7 @@ export function actualInputs(/** @type {any} */ data) {
 	let other = 0;
 	for (const e of data.electorates) {
 		for (const [p, v] of Object.entries(e.party)) votes[p] = (votes[p] ?? 0) + /** @type {number} */ (v);
+		if (e.cancelled) continue;
 		if (e.winner === null) other++;
 		else won[e.winner] = (won[e.winner] ?? 0) + 1;
 	}
@@ -135,7 +139,8 @@ export function actualInputs(/** @type {any} */ data) {
 
 /**
  * Single-vote MMP: the electorates in `candidateMode` (ids) vote as they did in the electorate vote,
- * the rest as they did in the party vote. Throws TieError on a tie for an electorate or the last seat.
+ * the rest as they did in the party vote. An electorate whose election was cancelled counts its party
+ * votes, and elects no one. Throws TieError on a tie for an electorate or the last seat.
  * @param {any} data the site data for an election
  * @param {Iterable<number>} candidateMode
  */
@@ -164,6 +169,7 @@ export function singleVote(data, candidateMode) {
 				votes[p] += /** @type {number} */ (v);
 			}
 		}
+		if (e.cancelled) continue;
 		const ranked = [...tally].sort((a, b) => b[1] - a[1]);
 		if (ranked.length > 1 && ranked[0][1] === ranked[1][1]) throw new TieError(`${e.name}: tie for first`);
 		const key = ranked[0][0];
@@ -185,7 +191,7 @@ export function singleVote(data, candidateMode) {
 
 /** The electorates (ids) in candidate mode for a single-vote preset, as in fixes.py. */
 export function presetModes(/** @type {any} */ data, /** @type {string} */ preset) {
-	const es = data.electorates;
+	const es = contested(data);
 	if (preset === 'A') return es.map((/** @type {any} */ e) => e.id);
 	if (preset === 'B') return es.filter((/** @type {any} */ e) => e.maori).map((/** @type {any} */ e) => e.id);
 	if (preset === 'C') return es.filter((/** @type {any} */ e) => !data.major.includes(e.winner)).map((/** @type {any} */ e) => e.id);

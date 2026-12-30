@@ -12,7 +12,10 @@
 	// The Gallagher and bloc Gallagher working for a result, collapsed.
 	import { colour } from '$common/parties.js';
 	import { name, BLOC_NAMES } from '#lib/site.js';
+	import { electionData } from '#lib/election.js';
 	import { page } from '$app/state';
+
+	const data = electionData();
 
 	/** @type {{result: any, weighted?: boolean}} */
 	let { result, weighted = false } = $props();
@@ -37,7 +40,7 @@
 		Every party that stood is included, with {@html f.S_i_zero} if it won no seats.
 	</p>
 	<p class="small">
-		For the bloc Gallagher index, {@html f.i} runs over the left, right and unaligned blocs, and “other” for everyone else.
+		For the bloc Gallagher index, {@html f.i} runs over the {data.blocs.unaligned ? 'left, right and unaligned' : 'left and right'} blocs, and “other” for everyone else.
 	</p>
 	<p class="small">The Gallagher index ranges from 0 (perfectly proportional) to 100.</p>
 	<div class="tables">

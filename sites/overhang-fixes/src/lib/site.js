@@ -8,9 +8,14 @@ export const DATA = Object.fromEntries(
 	Object.entries(files).map(([path, d]) => [path.replace(/^.*\/(.*)\.json$/, '$1'), d])
 );
 
-/** The election every page shows, for now. */
+/** The election shown at `/`. */
 export const DEFAULT_ID = '2026';
-export const data = DATA[DEFAULT_ID];
+/** Every election, oldest first. */
+export const ELECTIONS = Object.keys(DATA).sort();
+/** The elections with pages under `/<id>/`: all but the default. */
+export const OTHER_ELECTIONS = ELECTIONS.filter((id) => id !== DEFAULT_ID);
+/** The path of an election's page: `path` is its path for the default election, e.g. "/bigger-house/". */
+export const electionPath = (/** @type {string} */ id, /** @type {string} */ path) => (id === DEFAULT_ID ? path : `/${id}${path}`);
 
 /** The fixes, in menu order. `slug` is the page's path. */
 export const FIXES = [
@@ -46,6 +51,9 @@ export const PRESET_TEXT = {
 /** A party's name for tables and charts; "Other" for the group of candidates with no party list. */
 export const name = (/** @type {string | null} */ id) => (id === null || id === 'other' ? 'Other' : shortName(id));
 
+/** An election's blocs in the House's order, left to right: not every election has an unaligned one. */
+export const blocsOf = (/** @type {any} */ data) => ['left', 'unaligned', 'right'].filter((b) => data.blocs[b]);
+
 /** Bloc names, for tables. */
 export const BLOC_NAMES = /** @type {Record<string, string>} */ ({
 	left: 'Left bloc', right: 'Right bloc', unaligned: 'Unaligned', other: 'Other'
@@ -64,16 +72,15 @@ export function chart(result) {
 	return { seats, names };
 }
 
-/** The parties a page lists: those with seats in either result, or 1% of the vote, largest vote first. */
-export function partiesOf(/** @type {any[]} */ ...results) {
+/** The parties a page lists: those with seats in either result, or 1% of the vote, largest actual vote first. */
+export function partiesOf(/** @type {any} */ result, /** @type {any} */ actual) {
 	const ids = new Set();
-	for (const r of results) {
+	for (const r of [result, actual]) {
 		const total = Object.values(r.votes).reduce((a, b) => a + /** @type {number} */ (b), 0) + r.other_votes;
 		for (const p of Object.keys(r.seats)) ids.add(p);
 		for (const [p, v] of Object.entries(r.votes)) if (/** @type {number} */ (v) >= 0.01 * total) ids.add(p);
 	}
-	const actual = data.fixes.actual.result.votes;
-	return [...ids].sort((a, b) => (actual[b] ?? 0) - (actual[a] ?? 0));
+	return [...ids].sort((a, b) => (actual.votes[b] ?? 0) - (actual.votes[a] ?? 0));
 }
 
 /** "A, B and C" */

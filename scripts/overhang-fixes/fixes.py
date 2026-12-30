@@ -71,7 +71,12 @@ party votes, each separately, plus one "other" group for candidates with no
 party list (their votes only count in single-vote candidate mode). Bloc
 Gallagher is the same over four groups: left, right, unaligned and other
 (every party in no bloc, plus candidates with no party list). Blocs are set
-per election, from pre-election announcements.
+per election, from pre-election announcements; an election needn't have an unaligned one.
+
+An electorate whose election was cancelled (2023's Port Waikato, where a candidate died) has party votes but
+no electorate result. As in the seats allocated after the general election, its party votes count and it elects
+no one, under every fix; the seat filled later by a by-election isn't included. It always follows the party
+vote under single vote, since there's no electorate vote to follow.
 """
 import argparse
 import csv
@@ -102,6 +107,8 @@ ESTIMATE_FROM = {"2026": "2023"}
 BLOCS = {
     "2026": {"left": ["labour", "green", "te-pati-maori"], "right": ["national", "act", "nz-first"],
              "unaligned": ["top"]},
+    # Two blocs: Opportunity (then TOP) wasn't a serious contender, so it's in "other".
+    "2023": {"left": ["labour", "green", "te-pati-maori"], "right": ["national", "act", "nz-first"]},
 }
 BLOC_ORDER = ["left", "right", "unaligned", "other"]
 
@@ -145,6 +152,8 @@ class Election:
             e["candidates"].append({"name": row["candidate"], "party": pid, "party_name": row["party"],
                                     "votes": int(row["votes"])})
         for e in self.electorates.values():
+            if not any(c["votes"] for c in e["candidates"]):
+                e["candidates"] = []  # its election was cancelled
             e["candidates"].sort(key=lambda c: -c["votes"])
         self.list_parties = sorted(list_parties)
         maori = [e for e in self.electorates.values() if e["maori"]]
@@ -160,6 +169,10 @@ class Election:
                                       "maori": plain(row["elec_name"]) in MAORI_ELECTORATES,
                                       "party": {}, "candidates": []}
         return self.electorates[e_id]
+
+    def contested(self):
+        """The electorates that elected someone: all but any whose election was cancelled."""
+        return [e for e in self.electorates.values() if e["candidates"]]
 
     def actual_winner(self, e):
         c = e["candidates"]
@@ -259,6 +272,7 @@ def actual_inputs(el):
     for e in el.electorates.values():
         for p, v in e["party"].items():
             votes[p] += v
+    for e in el.contested():
         w = el.actual_winner(e)
         if w["party"] is None:
             other += 1
@@ -273,7 +287,7 @@ def check_actual(el, result):
     """The actual allocation must match election.xml's seats."""
     import xml.etree.ElementTree as ET
     raw = os.path.join("data", "elections", el.election, "raw")
-    name_of = {p.get("p_no"): p.findtext("party_name") for p in ET.parse(os.path.join(raw, "parties.xml")).getroot().iter("party")}
+    name_of = {p.get("p_no"): p.findtext("short_name") for p in ET.parse(os.path.join(raw, "parties.xml")).getroot().iter("party")}
     year = el.election[:4]
     for party in ET.parse(os.path.join(raw, "election.xml")).getroot().find("partystatus"):
         pid = el.names.party_id(year, name_of[party.get("p_no")].strip())
@@ -302,7 +316,7 @@ def balancing(el, votes, won, other):
 def coverage(el, votes, won, other):
     ent = entitlements(votes, won, other, BASE)
     by_party = {}
-    for e in el.electorates.values():
+    for e in el.contested():
         w = el.actual_winner(e)
         if w["party"] is not None:
             share = w["votes"] / sum(c["votes"] for c in e["candidates"])
@@ -335,7 +349,7 @@ def coverage(el, votes, won, other):
 def weighted(el, votes, won, other):
     ent = entitlements(votes, won, other, BASE)
     weights = {p: ent.get(p, 0) / won[p] for p in won if won[p] > ent.get(p, 0)}
-    result = outcome(el, votes, won, other, weights={p: round(w, 6) for p, w in weights.items()})
+    result = outcome(el, votes, won, other, weights={p: round(w, 9) for p, w in weights.items()})
     assert abs(result["votes_in_house"] - BASE) < 1e-6
     return {"result": result}
 
@@ -370,7 +384,7 @@ def official_splits(el, P):
         by_name[plain(header[0].split("\n")[0].split(" ", 1)[1])] = (header, rows)
     year = el.election[:4]
     result = {}
-    for e in el.electorates.values():
+    for e in el.contested():
         winner = el.actual_winner(e)
         if winner["party"] != P:
             continue
@@ -447,7 +461,7 @@ def estimated_splits(el, P, q_parties, rates):
     time's non-qualifying parties' together. Returns ({electorate id: {party: ballots}}, {electorate id: k})."""
     splits, ks = {}, {}
     informal = {int(row["elec_id"]): int(row["total_party_informals"]) for row in read_csv(el.election, "electorate_stats.csv")}
-    for e in el.electorates.values():
+    for e in el.contested():
         winner = el.actual_winner(e)
         if winner["party"] != P:
             continue
@@ -635,7 +649,7 @@ def transfer(el, votes, won, other):
 
 def preset_modes(el, preset):
     """The electorates (ids) in candidate mode for a single-vote preset."""
-    es = el.electorates.values()
+    es = el.contested()
     if preset == "A":
         return sorted(e["id"] for e in es)
     if preset == "B":
@@ -666,6 +680,8 @@ def single_vote(el, candidate_mode):
             tally = Counter(e["party"])
             for p, v in e["party"].items():
                 votes[p] += v
+        if not e["candidates"]:
+            continue  # its election was cancelled: it elects no one
         ranked = tally.most_common()
         if len(ranked) > 1 and ranked[0][1] == ranked[1][1]:
             raise seats.TieError("{0}: tie for first".format(e["name"]))
@@ -694,7 +710,7 @@ def site_electorates(el):
              "candidates": [{"name": c["name"], "party": c["party"],
                              **({} if c["party"] else {"party_name": c["party_name"]}), "votes": c["votes"]}
                             for c in e["candidates"]],
-             "winner": el.actual_winner(e)["party"]}
+             **({"winner": el.actual_winner(e)["party"]} if e["candidates"] else {"winner": None, "cancelled": True})}
             for e in sorted(el.electorates.values(), key=lambda e: e["id"])]
 
 
@@ -734,7 +750,7 @@ def main(election, outdir, sitedir, n_fixtures):
 
     # Fixtures for the site's JavaScript: every slider House size, and random single-vote toggles.
     rng = random.Random(election)
-    ids = sorted(el.electorates)
+    ids = sorted(e["id"] for e in el.contested())
     toggles = []
     while len(toggles) < n_fixtures:
         modes = sorted(i for i in ids if rng.random() < rng.choice([0.1, 0.5, 0.9]))

@@ -1,13 +1,16 @@
 <script>
 	import Term from '$common/Term.svelte';
+	import CancelledNote from '#lib/components/CancelledNote.svelte';
 	import Parliament from '$common/Parliament.svelte';
 	import WeightedParliament from '#lib/components/WeightedParliament.svelte';
 	import { colour } from '$common/parties.js';
+	import { chart, blocsOf, PRESET_TEXT } from '#lib/site.js';
 	import { resolve } from '$app/paths';
-	import { data, chart, PRESET_TEXT } from '#lib/site.js';
+	import { electionData, pageHref } from '#lib/election.js';
 
-	const href = (/** @type {string} */ path) => resolve(/** @type {any} */ (path));
+	const data = electionData();
 	const f = data.fixes;
+	const BLOCS = blocsOf(data);
 	const actual = f.actual.result;
 
 	/** "Electorate vote everywhere" → "electorate vote everywhere", to go after "Follow". */
@@ -53,7 +56,7 @@
 {#snippet card(/** @type {typeof rows[number]} */ row)}
 	{@const c = chart(row.r)}
 	{@const isActual = row.r === actual}
-	<svelte:element this={isActual ? 'div' : 'a'} class="card" class:actual={isActual} href={isActual ? undefined : href(row.path)}>
+	<svelte:element this={isActual ? 'div' : 'a'} class="card" class:actual={isActual} href={isActual ? undefined : pageHref(row.path)}>
 		<span class="card-head">
 			<span class="card-title">{row.label}</span>
 			{#if row.sub}<span class="card-sub small muted">{row.sub}</span>{/if}
@@ -74,6 +77,18 @@
 <h1>Overhang fixes: What the {data.election} Parliament would have looked like under different rules</h1>
 <p class="byline">By Chuan-Zheng Lee<span class="credit">, with implementation by Claude</span></p>
 
+{#if data.election === '2023'}
+<p>
+	The 2023 election resulted in an
+	<Term tip="Electorates a party won beyond its share of the House from the party vote">overhang</Term> of two seats, both
+	for Te Pāti Māori: it won six electorates, on a party vote entitling it to four seats.
+</p>
+<p>
+	There are currently a number of proposals going around for how to fix overhangs, prompted by
+	<a href={resolve(/** @type {any} */ ('/'))}>the 2026 election</a>. This shows what the {data.election} Parliament would have looked like under
+	each of them, assuming everyone votes as they did. Click on each card for details.
+</p>
+{:else}
 <p>
 	The 2026 election resulted in an
 	<Term tip="Electorates a party won beyond its share of the House from the party vote">overhang</Term> of 10 seats: six
@@ -86,10 +101,12 @@
 	Parliament would have looked like under each of them, assuming everyone votes as they did. Click on each card for
 	details.
 </p>
+{/if}
 
 <div class="cards">
 	{#each cards as row (row.label + (row.sub ?? ''))}{@render card(row)}{/each}
 </div>
+<CancelledNote />
 
 <details class="numbers">
 <summary>Comparison by the numbers</summary>
@@ -100,7 +117,7 @@
 				<th>Fix</th>
 				<th class="num">House</th>
 				<th class="num"><Term tip="Electorates a party won beyond its share of the House from the party vote">Overhang</Term></th>
-				<th class="num"><Term tip="left bloc | unaligned | right bloc">Blocs</Term><br /><span class="small muted">L | U | R</span></th>
+				<th class="num"><Term tip={BLOCS.map((b) => (b === 'unaligned' ? b : `${b} bloc`)).join(' | ')}>Blocs</Term><br /><span class="small muted">{BLOCS.map((b) => b[0].toUpperCase()).join(' | ')}</span></th>
 				<th class="num">Majority</th>
 				<th>Majority bloc</th>
 				<th class="num"><Term tip="Gallagher index, a measure of proportionality, 0 is perfectly proportional">Gallagher</Term></th>
@@ -111,14 +128,14 @@
 			{#each rows as row (row.label + (row.sub ?? ''))}
 				<tr class:actual={row.r === actual}>
 					<td>
-						{#if row.r === actual}<strong>{row.label}</strong>{:else}<a href={href(row.path)}>{row.label}</a>{/if}
+						{#if row.r === actual}<strong>{row.label}</strong>{:else}<a href={pageHref(row.path)}>{row.label}</a>{/if}
 						{#if row.sub}<br /><span class="small muted">{row.sub}</span>{/if}
 						{#if row.weighted}<br /><span class="small muted">votes, not seats</span>{/if}
 						{#if row.warn}<span class="small warn-mark">⚠ Unrealistic assumption</span>{/if}
 					</td>
 					<td class="num">{#if row.weighted}{fmt(row.r.votes_in_house)}<br /><span class="small muted">{row.r.house} MPs</span>{:else}{row.r.house}{/if}</td>
 					<td class="num">{row.r.overhang}</td>
-					<td class="num">{fmt(row.r.blocs.left.seats)} | {fmt(row.r.blocs.unaligned.seats)} | {fmt(row.r.blocs.right.seats)}</td>
+					<td class="num">{BLOCS.map((b) => fmt(row.r.blocs[b].seats)).join(' | ')}</td>
 					<td class="num">{row.r.majority}</td>
 					<td>
 						{#if majorityBloc(row.r)}

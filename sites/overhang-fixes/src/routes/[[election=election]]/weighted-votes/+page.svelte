@@ -3,8 +3,9 @@
 	import GallagherWorking from '#lib/components/GallagherWorking.svelte';
 	import VoterWarning from '#lib/components/VoterWarning.svelte';
 	import ProsCons from '#lib/components/ProsCons.svelte';
-	import { data } from '#lib/site.js';
+	import { electionData } from '#lib/election.js';
 
+	const data = electionData();
 	const result = data.fixes.weighted.result;
 </script>
 
@@ -27,10 +28,18 @@
 	<p>
 		Nearly all votes in Parliament are strictly along party lines, so this apparent complexity would have nearly no
 		impact in Parliament. (Procedurally, votes are taken in Parliament by having party whips stand and announce which way
-		their party’s votes are going, so for example National’s whip would still just say
-		“{result.entitlement.national} votes in favour”.) The tricky situations are conscience votes (where MPs vote as
+		their party’s votes are going, so for example {data.election === '2023' ? 'Te Pāti Māori’s' : 'National’s'} whip would still just say
+		“{result.entitlement[data.election === '2023' ? 'te-pati-maori' : 'national']} votes in favour”.) The tricky situations are conscience votes (where MPs vote as
 		individuals), and if an MP leaves their party but stays in Parliament.
 	</p>
+	{#if data.election === '2023'}
+	<p>
+		Note: If we actually ran weighted MP votes, Te Pāti Māori MPs might have more than
+		⅔ of a vote each. Te Pāti Māori would probably campaign more vigorously for the party vote,
+		knowing that they need it to gain votes in Parliament. If all voters who cast electorate votes for Te Pāti Māori
+		candidates also gave their party vote to Te Pāti Māori, that would entitle Te Pāti Māori to five votes.
+	</p>
+	{:else}
 	<p>
 		Note: If we actually ran weighted MP votes, it’s not likely that Te Pāti Māori MPs would have
 		⅕ of a vote each. Te Pāti Māori would campaign more vigorously for the party vote,
@@ -38,6 +47,7 @@
 		candidates also gave their party vote to Te Pāti Māori, that would entitle Te Pāti Māori to four votes. I suspect that
 		Te Pāti Māori voters in the general electorates could round out the fifth.
 	</p>
+	{/if}
 	{#snippet pros()}
 		<li>Restores proportionality by voting weight</li>
 		<li>All winning candidates still go to Parliament</li>

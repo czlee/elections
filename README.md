@@ -19,7 +19,7 @@ My earlier scripts, for the 2020 election, are in [czlee/elections-2020](https:/
 | [2026 special votes projection](https://czlee.nz/elections/2026-projection/) | What the 2026 final result would be if special votes leaned as they did in a past election, projected from the preliminary count | [site](sites/2026-projection/), [scripts](scripts/2026-projection/) |
 | [The 2026 election without Māori electorates](https://czlee.nz/elections/maori-to-general/) | The 2026 preliminary result if all Māori-roll voters had voted in their general electorates | [site](sites/maori-to-general/), [scripts](scripts/maori-to-general/) |
 | [2026 special votes projection, overseas/domestic split](https://czlee.nz/elections/2026-projection-complicated/) | **Experimental**: a variant of the projection that treats overseas and domestic special votes separately. I haven't checked it as rigorously | [site](sites/2026-projection-complicated/), [scripts](scripts/2026-projection-complicated/) |
-| [Overhang fixes](https://czlee.nz/elections/overhang-fixes/) | What the 2026 Parliament would have looked like under various fixes proposed for overhang | [site](sites/overhang-fixes/), [scripts](scripts/overhang-fixes/) |
+| [Overhang fixes](https://czlee.nz/elections/overhang-fixes/) | What the 2026 and 2023 Parliaments would have looked like under various fixes proposed for overhang | [site](sites/overhang-fixes/), [scripts](scripts/overhang-fixes/) |
 
 Each site's README covers its data commands and anything particular to it. The method behind each
 analysis is in the docstrings of its scripts.

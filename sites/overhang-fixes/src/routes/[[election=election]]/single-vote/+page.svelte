@@ -8,8 +8,13 @@
 	import Result from '#lib/components/Result.svelte';
 	import GallagherWorking from '#lib/components/GallagherWorking.svelte';
 	import ProsCons from '#lib/components/ProsCons.svelte';
-	import { data, name, listJoin, PRESETS, PRESET_TEXT } from '#lib/site.js';
-	import { singleVote, presetModes, TieError } from '#lib/seats.js';
+	import { name, listJoin, PRESETS, PRESET_TEXT } from '#lib/site.js';
+	import { electionData } from '#lib/election.js';
+	import { singleVote, presetModes, contested, TieError } from '#lib/seats.js';
+
+	const data = electionData();
+	/** @type {{data: any}} */
+	let { data: pageData } = $props();
 
 	const DEFAULT = 'B';
 	/** The electorate-vote warning shows for preset A, or this many electorates following the electorate vote. */
@@ -57,7 +62,9 @@
 
 	const names = Object.fromEntries(Object.keys(actual.votes).map((p) => [p, name(p)]));
 	const mapElectorates = $derived(
-		'winners' in sv ? data.electorates.map((/** @type {any} */ e) => ({ ...e, flips: sv.winners[e.id].party !== e.winner })) : data.electorates
+		data.electorates.map((/** @type {any} */ e) => ({
+			...e, omitted: e.cancelled, flips: !e.cancelled && 'winners' in sv && sv.winners[e.id].party !== e.winner
+		}))
 	);
 	const byId = Object.fromEntries(data.electorates.map((/** @type {any} */ e) => [e.id, e]));
 	/**
@@ -88,8 +95,8 @@
 		const party = id ? name(id) : 'Independent';
 		return who ? `${who} (${party})` : party;
 	};
-	const general = data.electorates.filter((/** @type {any} */ e) => !e.maori);
-	const maori = data.electorates.filter((/** @type {any} */ e) => e.maori);
+	const general = contested(data).filter((/** @type {any} */ e) => !e.maori);
+	const maori = contested(data).filter((/** @type {any} */ e) => e.maori);
 </script>
 
 <h1>Single-vote MMP</h1>
@@ -150,7 +157,7 @@
 		{#if preset}
 			{#each PRESET_TEXT[preset].long as line (line)}<li>{line}</li>{/each}
 		{:else}
-			{@const rest = data.electorates.length - mode.size}
+			{@const rest = contested(data).length - mode.size}
 			<li>
 				Voters in {mode.size} electorate{mode.size === 1 ? '' : 's'} (custom choice) vote as they did in the electorate
 				vote.
@@ -170,10 +177,17 @@
 			without an electorate stronghold look like they’re tossed out of Parliament under this assumption, when more
 			likely they would have campaigned for the vote everywhere just like they did for the party vote.
 		</p>
+	{:else if tpmOut && data.election === '2023'}
+		<p class="unrealistic">
+			<strong>Warning: This is a very unrealistic assumption!</strong> Te Pāti Māori won six electorates in 2023, but
+			didn’t win the party vote in any, because many of its electorate voters gave their party vote to another party. So
+			it looks like they’re tossed out of Parliament under this assumption, when more likely many of those voters would
+			have stuck with them.
+		</p>
 	{:else if tpmOut}
 		<p class="unrealistic">
 			<strong>Warning: This is a very unrealistic assumption!</strong> Te Pāti Māori ran an electorate-vote-only campaign
-			in {data.election}, so it looks like they’re tossed out of Parliament under this assumption, when more likely they
+			in 2026, so it looks like they’re tossed out of Parliament under this assumption, when more likely they
 			would have campaigned for the vote everywhere (including the general electorates).
 		</p>
 	{/if}
@@ -207,6 +221,9 @@
 	onselect={(e) => toggle(e.id)}
 	selected={(e) => mode.has(e.id)}
 	selectedLabel="follows the electorate vote"
+	boundaries={pageData.boundaries}
+	omittedText="had no electorate election, so it elects no one. Its party votes still count."
+	omittedLabel="no electorate election"
 	hint="Hover over an electorate, or click or tap it to switch which vote it follows."
 >
 	{#snippet caption(/** @type {any} */ e, /** @type {any} */ l)}
@@ -274,8 +291,14 @@
 <section class="notes small muted" aria-labelledby="notes-heading">
 	<h2 id="notes-heading" class="visually-hidden">Notes</h2>
 	<p id="note-split-data">
-		<sup>1</sup> Split-voting data for {data.election} (how each party’s voters cast their electorate vote) isn’t available
+		<sup>1</sup>
+		{#if data.election === '2023'}
+		Split voting data for 2023 is available but this page doesn’t use it: assumptions about split voters are by
+		electorate, not by party. We might add party-based assumptions later, but no promises.
+		{:else}
+		Split-voting data for {data.election} (how each party’s voters cast their electorate vote) isn’t available
 		yet, so we can only set assumptions about split voters by electorate, not by party.
+		{/if}
 		<a href="#ref-split-data" aria-label="Back to the text">↩</a>
 	</p>
 </section>

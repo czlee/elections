@@ -3,10 +3,11 @@
 	import GallagherWorking from '#lib/components/GallagherWorking.svelte';
 	import VoterWarning from '#lib/components/VoterWarning.svelte';
 	import ProsCons from '#lib/components/ProsCons.svelte';
-	import { data, name, listJoin } from '#lib/site.js';
+	import { name, listJoin } from '#lib/site.js';
+	import { electionData, pageHref } from '#lib/election.js';
 	import { outcome, actualInputs } from '#lib/seats.js';
-	import { resolve } from '$app/paths';
 
+	const data = electionData();
 	const [MIN, MAX] = data.slider;
 	const PRESETS = Object.keys(data.fixes.enlarge.presets).map(Number);
 	const inputs = actualInputs(data);
@@ -28,8 +29,8 @@
 <ProsCons method="a bigger House">
 	<p>
 		Adding more list seats while keeping the same number of electorates gives the list seats more room to “absorb”
-		electorate seats. However, it wouldn’t thwart a well-executed overhang strategy, so Te Pāti Māori’s overhang would
-		remain.
+		electorate seats. However, it wouldn’t thwart a well-executed overhang strategy{#if data.election !== '2023'}, so Te Pāti Māori’s overhang would
+		remain{/if}.
 	</p>
 	{#snippet pros()}
 		<li>
@@ -38,7 +39,7 @@
 		</li>
 		<li>
 			Straightforward and arguably due anyway—the number of electorates has increased since MMP was first used in 1996,
-			when there were just 65. There are now {data.electorates.length}, but still only 120 seats before overhang.
+			when there were just 65. {#if data.election === '2023'}In 2023, there were {data.electorates.length}{:else}There are now {data.electorates.length}{/if}, but still only 120 seats before overhang.
 		</li>
 	{/snippet}
 	{#snippet cons()}
@@ -62,7 +63,7 @@
 		<p class="small muted">
 			{listJoin(Object.keys(result.overhang_by_party).map(name))} still
 			{Object.keys(result.overhang_by_party).length === 1 ? 'has' : 'have'} overhang seats. It would take a House of
-			{balancing.house} for no party to overhang (see <a href={resolve(/** @type {any} */ ('/balancing-seats/'))}>balancing seats</a>).
+			{balancing.house} for no party to overhang (see <a href={pageHref('/balancing-seats/')}>balancing seats</a>).
 		</p>
 	{/if}
 </Result>

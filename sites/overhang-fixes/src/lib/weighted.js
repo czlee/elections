@@ -1,5 +1,6 @@
-// Where the weighted-votes chart (WeightedParliament.svelte) puts each MP. Plain JavaScript with no
-// imports (placeSeats is passed in), so that `npm test` can run it.
+// Where the weighted-votes chart (WeightedParliament.svelte) puts each MP. Plain JavaScript that only
+// imports the same (placeSeats is passed in), so that `npm test` can run it.
+import { cutFor } from './circles.js';
 
 /**
  * The weighted chart with space for votes, not MPs: the horseshoe of a House of as many seats as
@@ -12,6 +13,9 @@
  * the horseshoe is a track (up the left leg, round the arch and down the right leg), and the party's
  * MPs are shared out among the lanes in proportion to its slots in each (largest remainders), then
  * spaced evenly along its stretch of each lane. So MPs in neighbouring lanes needn't line up.
+ * On a stretch of only one or two slots (2023's Te Pāti Māori: 6 MPs at ⅔ of a vote, in 4 slots),
+ * it's the gaps between the cut-down circles that are even, including those to the seats either side:
+ * a cut circle isn't centred on its circle's centre, which shows when there are so few.
  * Unweighted parties' seats are placeSeats()'s, unchanged.
  *
  * Every party's votes must be a whole number, as they are in this fix (a party with overhang gets
@@ -22,10 +26,11 @@
  * @param {Record<string, number>} weights each party's vote per MP, where it's below 1
  * @param {(seats: any, options: any) => any} placeSeats $common/horseshoe.js's
  * @param {number} P the seat pitch
- * @param {{mark?: Record<string, number>}} [options] mark: how many of each party's MPs to mark,
- *   nearest the top centre
+ * @param {{mark?: Record<string, number>, R?: number}} [options] mark: how many of each party's MPs to
+ *   mark, nearest the top centre. R: the seats' radius, for the spacing on short stretches (without it,
+ *   they're spaced as on long ones).
  */
-export function placeSized(seats, weights, placeSeats, P, { mark = {} } = {}) {
+export function placeSized(seats, weights, placeSeats, P, { mark = {}, R = 0 } = {}) {
 	const weightOf = (/** @type {string} */ p) => weights[p] ?? 1;
 	/** @type {Record<string, {total: number, electorate: number}>} */
 	const slots = {};
@@ -110,8 +115,21 @@ export function placeSized(seats, weights, placeSeats, P, { mark = {} } = {}) {
 			for (const x of [...quotas].sort((a, b) => b.q - a.q || a.lane - b.lane)) if (left-- > 0) x.k++;
 			for (const { lane, l, k } of quotas) {
 				const step = (l.to - l.from) / k;
-				for (let j = 0; j < k; j++) {
-					const u = l.from + (j + 0.5) * step;
+				const us = Array.from({ length: k }, (_, j) => l.from + (j + 0.5) * step);
+				if (R && l.slots <= 2) {
+					// How far each reaches back and ahead: R, but only to its cut on the side facing the top.
+					const c = cutFor(R, w), before = (/** @type {number} */ u) => u < (Math.PI * radius(lane)) / 2;
+					const back = us.map((u) => (before(u) ? R : c)), ahead = us.map((u) => (before(u) ? c : R));
+					// The room between the edges of the seats either side, less what the MPs take.
+					const spare = (l.to - l.from) / l.slots - 2 * R, length = back.reduce((a, b) => a + b, 0) + ahead.reduce((a, b) => a + b, 0);
+					const gap = (l.to - l.from + spare - length) / (k + 1);
+					let edge = l.from - spare / 2;
+					for (let j = 0; j < k; j++) {
+						us[j] = edge + gap + back[j];
+						edge = us[j] + ahead[j];
+					}
+				}
+				for (const u of us) {
 					block.push({ ...at(u, lane), party: p, electorate: true, marked: false, lane, u });
 				}
 			}

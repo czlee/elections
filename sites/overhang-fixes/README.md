@@ -1,11 +1,11 @@
 # Overhang fixes
 
-An interactive explainer for `scripts/overhang-fixes/fixes.py`: what the 2026 Parliament would have
+An interactive explainer for `scripts/overhang-fixes/fixes.py`: what the 2026 and 2023 Parliaments would have
 looked like under various fixes proposed for overhang. Served at
 https://czlee.nz/elections/overhang-fixes/. A static SvelteKit site, built like
 `../maori-to-general/`, with the shared code in `../common/`.
 
-There's a page for each fix:
+2026's pages are at the site's root, and 2023's are the same pages under `2023/`. There's a page for each fix:
 
 | Page | Fix |
 |---|---|
@@ -13,7 +13,7 @@ There's a page for each fix:
 | `balancing-seats/` | Add seats until no party overhangs (Germany's former *Ausgleichsmandate*) |
 | `party-vote-coverage/` | Leave some electorates unrepresented (Germany's *Zweitstimmendeckung*) |
 | `weighted-votes/` | Overhanging parties keep their MPs, but each MP has less than one vote |
-| `single-vote/` | One vote for both electorate and party, with a choice for each electorate of which 2026 vote to follow |
+| `single-vote/` | One vote for both electorate and party, with a choice for each electorate of which actual vote to follow |
 | `overhang-transfer/` | Ben Smith's [Overhang Transfer](https://bjsmith.github.io/equalcount/) |
 
 The method and assumptions for each are in the docstring of `fixes.py`.
@@ -28,7 +28,13 @@ python3 scripts/download.py --election 2026      # data/elections/2026/
 python3 scripts/overhang-fixes/fixes.py 2026     # prints a summary, writes this site's JSON
 ```
 
-This also writes the test cases in `tests/fixtures/`, and CSVs to `results/overhang-fixes/2026/`.
+and the same for 2023. The single-vote map's 2023 boundaries come from
+
+```
+venv/bin/python scripts/export_boundaries.py --boundaries 2020
+```
+
+This also writes the test cases in `tests/fixtures/`, and CSVs to `results/overhang-fixes/<election>/`.
 
 The overhang transfer also needs the Electoral Commission's split vote statistics, which have to be
 downloaded by hand, because their website blocks scripts. Until the 2026 statistics are out (due
@@ -39,8 +45,19 @@ downloaded by hand, because their website blocks scripts. Until the 2026 statist
 - `split-votes-electorate-<n>.csv`, for every electorate that an overhanging party won (it stops if one is missing)
 - `split-votes-all.csv`
 
-The site only covers 2026 for now. Another election would need its blocs added to `BLOCS` in
-`fixes.py`, and `src/lib/site.js` only shows one election.
+### Elections
+
+`fixes.py` writes `src/lib/data/<election>.json`, and every election there gets its pages and a link in the
+header. Another election would need:
+
+- its blocs, in `BLOCS` in `fixes.py`;
+- official split vote statistics, or an entry in `ESTIMATE_FROM` in `fixes.py`;
+- its boundaries, in `single-vote/+page.js`, if they aren't 2025's;
+- its own voter warning, in `VoterWarning.svelte`;
+- its own wording where a page's text is about one election (search `src/` for `'2023'`).
+
+In 2023, Port Waikato's election was cancelled after a candidate died. Its party votes count, but it elects
+no one under any fix, as in the general election result (122 seats, before the by-election made it 123).
 
 ## Calculations in the browser
 

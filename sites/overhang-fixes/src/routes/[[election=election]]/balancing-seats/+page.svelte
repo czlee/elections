@@ -4,8 +4,10 @@
 	import VoterWarning from '#lib/components/VoterWarning.svelte';
 	import ProsCons from '#lib/components/ProsCons.svelte';
 	import { pct } from '$common/format.js';
-	import { data, name } from '#lib/site.js';
+	import { name } from '#lib/site.js';
+	import { electionData } from '#lib/election.js';
 
+	const data = electionData();
 	const b = data.fixes.balancing;
 	const result = b.result;
 	const actual = data.fixes.actual.result;
@@ -34,12 +36,20 @@
 		many more MPs, in 2020 they added a sort of “release valve”, permitting up to three overhang seats before this
 		measure kicks in. Even so, the Bundestag elected in 2021 had 736 MPs, an extra 138 over the nominal 598.
 	</p>
+	{#if data.election === '2023'}
+	<p>
+		Note: If we actually ran balancing seats, it might not result in a {b.house}-seat Parliament. With overhangs no longer
+		adding to a party’s influence, Te Pāti Māori would have more reason to campaign for the party vote, which could mean
+		fewer balancing seats.
+	</p>
+	{:else}
 	<p>
 		Note: If we actually ran balancing seats, it’s not likely that this would result in a {b.house}-seat Parliament. Te
 		Pāti Māori wouldn’t gain an advantage with their strategy, so would campaign “normally” instead and probably end up
 		with a higher party vote. That said, there could still well be a “natural” overhang, which would trigger balancing
 		seats, just not as many as {b.house - 120}.
 	</p>
+	{/if}
 	{#snippet pros()}
 		<li>All overhang MPs keep their seats</li>
 		<li>Restores proportionality</li>
@@ -56,7 +66,7 @@
 <p>
 	This makes for a House of <strong>{b.house} seats</strong>, {b.house - 120} more than 120.
 	{#each b.breakdown as r (r.party)}
-		{' '}{#if r === last && b.breakdown.length > 1}
+		{' '}{#if r === last}
 			{name(r.party)}’s {actual.seats[r.party].electorate} electorates, on {pct(actual.votes[r.party] / totalVotes)} of the party vote, take it to {r.house}.
 		{:else}
 			Balancing only {name(r.party)}’s overhang would require {r.house} seats.

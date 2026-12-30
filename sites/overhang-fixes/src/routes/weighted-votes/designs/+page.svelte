@@ -6,8 +6,10 @@
 	import WeightedParliament from '#lib/components/WeightedParliament.svelte';
 	import WeightedSquares from '#lib/designs/WeightedSquares.svelte';
 	import WeightedCircles from '#lib/designs/WeightedCirclesVariants.svelte';
-	import { data, chart } from '#lib/site.js';
+	import { chart } from '#lib/site.js';
+	import { electionData } from '#lib/election.js';
 
+	const data = electionData();
 	const result = data.fixes.weighted.result;
 	const c = chart(result);
 	const weights = Object.fromEntries(Object.entries(result.seats)
