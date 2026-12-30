@@ -1,8 +1,8 @@
 # Shared site code
 
-Code that all five sites (`2026-projection`, `2026-projection-complicated`, `maori-to-general`,
-`margins`, `overhang-fixes`) use, so that the parts that should look and behave the same do, and a fix lands
-everywhere at once. Each site imports it as `$common/...`, an alias set in its `vite.config.js`
+Code that all six sites (`2026-projection`, `2026-projection-complicated`, `maori-to-general`,
+`margins`, `overhang-fixes`, `threshold`) use, so that the parts that should look and behave the same do, and
+a fix lands everywhere at once. Each site imports it as `$common/...`, an alias set in its `vite.config.js`
 (which also lets the dev server read this folder). It isn't a package and has no `node_modules`:
 packages resolve from the importing site's, which is why `og.js` takes resvg as an argument
 instead of importing it. The map's packages (`d3-geo`, `topojson-client`) are aliased to the

@@ -20,6 +20,7 @@ My earlier scripts, for the 2020 election, are in [czlee/elections-2020](https:/
 | [The 2026 election without Māori electorates](https://czlee.nz/elections/maori-to-general/) | The 2026 preliminary result if all Māori-roll voters had voted in their general electorates | [site](sites/maori-to-general/), [scripts](scripts/maori-to-general/) |
 | [2026 special votes projection, overseas/domestic split](https://czlee.nz/elections/2026-projection-complicated/) | **Experimental**: a variant of the projection that treats overseas and domestic special votes separately. I haven't checked it as rigorously | [site](sites/2026-projection-complicated/), [scripts](scripts/2026-projection-complicated/) |
 | [Overhang fixes](https://czlee.nz/elections/overhang-fixes/) | What the Parliaments elected from 2017 to 2026 would have looked like under various fixes proposed for overhang | [site](sites/overhang-fixes/), [scripts](scripts/overhang-fixes/) |
+| [What if the threshold were different?](https://czlee.nz/elections/threshold/) | What the Parliaments elected from 2008 to 2026 would have looked like with a different party vote threshold, or without coat-tailing | [site](sites/threshold/), [scripts](scripts/threshold/) |
 
 Each site's README covers its data commands and anything particular to it. The method behind each
 analysis is in the docstrings of its scripts.
@@ -73,7 +74,7 @@ scripts/build_diff.sh                                       # compares the built
 ```
 
 `build_diff.sh` needs `npm install` to have been run in each site it builds. It leaves out
-`overhang-fixes` unless you name the sites: `scripts/build_diff.sh HEAD overhang-fixes`.
+`overhang-fixes` and `threshold` unless you name the sites: `scripts/build_diff.sh HEAD overhang-fixes threshold`.
 
 ### Deployment
 
@@ -158,6 +159,7 @@ venv/bin/python scripts/export_boundaries.py         # the map; also --boundarie
 | `2026-projection-complicated` | [README](sites/2026-projection-complicated/README.md#data) (needs the concordance) |
 | `maori-to-general` | [README](sites/maori-to-general/README.md#data) |
 | `overhang-fixes` | [README](sites/overhang-fixes/README.md#data) |
+| `threshold` | [README](sites/threshold/README.md#data) |
 
 If you've restored the archive, skip the download commands in those READMEs.
 
