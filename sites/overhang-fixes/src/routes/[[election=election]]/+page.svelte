@@ -135,6 +135,15 @@
 	{#each cards as row (row.label + (row.sub ?? ''))}{@render card(row)}{/each}
 </div>
 <CancelledNote />
+<!-- Absolute links, so that the prerender crawler doesn't look for the other sites in this build. -->
+<p>
+	Two other ideas often come up, but they’re not really fixes for strategically engineered overhangs. You can explore
+	them on my other sites:
+</p>
+<ul class="other-ideas">
+	<li><a href="https://czlee.nz/elections/maori-to-general/">Abolishing the Māori electorates</a></li>
+	<li><a href="https://czlee.nz/elections/threshold/">Changing the 5% threshold</a></li>
+</ul>
 
 <details class="numbers">
 <summary>Comparison by the numbers</summary>
@@ -181,6 +190,8 @@
 </details>
 
 <style>
+	/* Leaves just the paragraph's margin between this and the sentence that introduces it. */
+	.other-ideas { margin-top: 0; }
 	.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 1em; margin: 1em 0 1.5em; }
 	/* Each card spans three rows of the grid (heading, chart, lines) as a subgrid, so the headings
 	   in a row of cards share a height and the charts start level, however the headings wrap. */
