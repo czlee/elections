@@ -7,6 +7,7 @@
 	import 'katex/dist/katex.min.css';
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
+	import appleTouchIcon from '#lib/assets/apple-touch-icon.png';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { DRAFT } from '#lib/config.js';
@@ -19,6 +20,7 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} type="image/svg+xml" />
+	<link rel="apple-touch-icon" href={appleTouchIcon} />
 	{#if DRAFT}<meta name="robots" content="noindex, nofollow" />{/if}
 	<title>{data.meta.title}</title>
 	<meta name="description" content={data.meta.description} />
