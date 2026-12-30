@@ -1,4 +1,4 @@
-# 2026 special votes projection site
+# 2026 special votes projection site, overseas/domestic split
 
 An interactive explainer for `scripts/2026-projection-complicated/project_specials.py` and `project_electorates.py`,
 served at https://czlee.nz/elections/2026-projection-complicated/. A static SvelteKit site

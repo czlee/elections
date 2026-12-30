@@ -5,7 +5,7 @@
 #
 #     scripts/build_diff.sh [base-ref] [site ...]
 #
-# base-ref defaults to HEAD; sites default to all but overhang-fixes. The base is checked out in a
+# base-ref defaults to HEAD; sites default to all but overhang-fixes and threshold. The base is checked out in a
 # temporary git worktree that borrows each site's node_modules. Before comparing, the HTML has the
 # build's own noise masked: hashed asset names, Svelte's hydration comments and class hashes, the
 # build version, and the card images' ?v= hashes (which hash the shared source, so any change to

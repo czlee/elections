@@ -4,6 +4,9 @@ Working notes for this repo: facts we've established about the Electoral
 Commission's results website, and (later) plans. Dates are when something was
 checked; the site changes, so re-check anything old before relying on it.
 
+How to set up, run things and regenerate the data is in README.md and each site's README, which are kept
+up to date. The entries here are mostly a record: each was right on its date.
+
 ## Layout (26 November 2026)
 
 The scripts are in `scripts/`, mirroring `sites/`: shared ones in `scripts/`, each site's own in
@@ -65,7 +68,8 @@ candidates as "other"), so their names, and Tākuta Ferris's, are in its `nation
 
 | Election | Base URL | Contents |
 |---|---|---|
-| 2026 | `https://www.electionresults.govt.nz/electionresults_2026_preliminary/xml/` | preliminary count. The live feed was at `https://electionresults.govt.nz/xml/` on 8 November 2026 and has since moved. |
+| 2026 | `https://www.electionresults.govt.nz/electionresults_2026/xml/` | official results, released 27 November 2026 and corrected on 8 December (`updated="2026-12-08"`), 71 electorates |
+| 2026 preliminary | none now: `electionresults_2026_preliminary/xml/election.xml` gives a 404 (checked 31 December 2026) | was the preliminary count (`updated="2026-11-08"`). The only copy here is `data-archive/2026-prelim.tar.xz` |
 | 2023 | `https://www.electionresults.govt.nz/electionresults_2023/xml/` | official results (`updated="2024-11-10"`) |
 | 2020 | `https://www.electionresults.govt.nz/electionresults_2020/xml/` | official results (`updated="2020-11-20"`) |
 | 2017 | `https://www.electionresults.govt.nz/electionresults_2017/xml/` | official results (`updated="2017-10-07"`), 71 electorates, same layout (checked 10 November 2026) |
@@ -89,8 +93,8 @@ Machine instead (next section).
 - **National preliminary party totals** are on the archived overview page
   (`index.html`, captured 20231026013849, 100% of results counted): valid party
   votes for each party, 2,254,441 in total (National 878,288, Labour 606,663,
-  Green 242,845, ACT 202,664, NZ First 145,649, Te Pāti Māori 58,949). Not yet
-  scraped by any script. Subtracting the 71 electorates' sums (2,221,193) gives
+  Green 242,845, ACT 202,664, NZ First 145,649, Te Pāti Māori 58,949). The
+  `project_specials.py` scripts read them from the saved page. Subtracting the 71 electorates' sums (2,221,193) gives
   **Port Waikato's preliminary party votes: 33,248 valid**, against 42,399 in
   the official count (ratio 1.28, inside the other electorates' range). Every
   party's implied figure is positive, and the six largest parties' ratios are
@@ -247,7 +251,7 @@ Machine instead (next section).
 - Saved from Wayback capture `20231026013849` of
   `electionresults_2023_preliminary/index.html` to
   `data/elections/2023-prelim/raw/index-20231026013849.html` (table
-  `#overall-results-table`). Not yet parsed by any script. Total 2,254,441.
+  `#overall-results-table`). The `project_specials.py` scripts read it. Total 2,254,441.
 - The overview uses some names that differ from the official feed's
   `party_votes.csv`: "New Zealand Loyal" (official: "NZ Loyal") and "Leighton
   Baker Party" (official: "Leighton Baker"). It lists Freedoms NZ's component
@@ -335,6 +339,8 @@ Machine instead (next section).
     Glendene, Palmerston North, Southland, Te Tai Tokerau). That's expected,
     since specials aren't counted yet. Ballot papers issued can differ slightly
     from `total_votes_cast` (e.g. 30,161 vs 30,110 in Auckland Central).
+  - **2026 official: ordinary votes only**, like 2023, going by the Māori electorates' files, the only ones
+    downloaded (31 December 2026; see "Updated to the final count", below).
   - `vp_no` 0 and 200+ files don't hold the 2023 specials: they contain
     ordinary votes (e.g. 7,583 ballots in Wellington Central's 200+ files) and
     the gap remains with them included.
@@ -432,8 +438,8 @@ Machine instead (next section).
 ### Electorates
 
 - 2023: 72 electorates. 2026: 71 electorates, some renamed or new (e.g.
-  Glendene is electorate 11 in 2026). No 2023 → 2026 correspondence table has
-  been looked for yet.
+  Glendene is electorate 11 in 2026). `scripts/concordance.py` matches 2017's,
+  2020's and 2023's to 2026's, by population.
 
 ### No Māori electorates: 2026 preliminary (checked 26 November 2026)
 
@@ -508,7 +514,9 @@ The site applies the waiver in the no-Māori-electorates scenario only, as a
 parameter: `seats.allocate(waived=...)` lets Te Pāti Māori and Te Tai Tokerau
 Party qualify, so Te Pāti Māori has 1 list seat and National has 35, not 36.
 Without it: Te Pāti Māori 0, National 36 (printed by `maori_to_general.py`). The
-waiver doesn't touch the electorate results.
+waiver doesn't touch the electorate results. Those are the preliminary count's figures. On the final count,
+Te Pāti Māori has 18,310 party votes (0.63%), still 1 list seat with the waiver, and National has 34 with it
+and 35 without.
 
 Boundaries without Māori electorates (26 November 2026): the estimate behind the
 site's limitation ("Boundaries stay as they were"; the page says about 60% for
@@ -536,17 +544,23 @@ Whangārei 26%; Tukituki and Hamilton West 23%; Napier and Whanganui 22%; Manure
 and Taupō 21%; median 9%, minimum 2%. By votes (Māori-roll votes at voting
 places as a share of votes counted there): East Cape 32.6% (16,142 added to
 33,382, so +48%), Northland 23.6%, Rotorua 23.5%, Manurewa 18.0%, Hamilton West
-17.9%, Whangārei 15.1%; median 5.5%, minimum 1.6% (Waitaki). Five of the seven
+17.9%, Whangārei 15.1%; median 5.5%, minimum 1.6% (Waitaki). (These are from the preliminary count.) Five of the seven
 flipping electorates are in the top nine by votes. Votes understate the roll
 because Māori-roll turnout is lower. The per-electorate census table wasn't
 saved (the script was a one-off in a job scratch directory).
 
 ## Code status
 
+The root README lists the scripts, and each script's docstring has its method. These are notes from when each
+was written, mostly for the projections in November 2026. Where an entry describes separate overseas, domestic and
+revisions pools, that's the version in `scripts/2026-projection-complicated/`; `scripts/2026-projection/` still has
+the single multiplier. The later scripts (`margins.py`, `maori_to_general.py`, `fixes.py`, `threshold.py`) aren't
+listed here.
+
 - `download.py`: downloads the top-level and `eNN/eNN.xml` files for one
   feed into `<outdir>/raw/` and writes `candidate_votes.csv`,
   `party_votes.csv`, `electorate_stats.csv` and `national_stats.csv`. Pick a
-  feed with `--election` (`2026-prelim` (default), `2023`, `2020`, `2017`) or
+  feed with `--election` (`2026`, `2026-prelim` (default, but since taken down), `2023`, `2020`, `2017`) or
   `--base URL`; the output defaults to `data/elections/<election>`. It doesn't fetch
   voting-place files. Checked 10 November 2026: it runs for 2017, 2020 and 2023,
   and party votes summed over electorates match `election.xml` for each.
@@ -585,9 +599,10 @@ saved (the script was a one-off in a job scratch directory).
     66 of 132, one short of a majority; 2023 gives 131 either way.
 - `seats.py` (10 November 2026): MMP seat allocation (5% or one electorate;
   Sainte-Laguë over 120 less independents' electorates; overhang enlarges the
-  House; raises an error on a tie for the last seat). `python3 seats.py` checks it against
-  `election.xml`: matches 2017 (120), 2023 (122, Te Pāti Māori overhang 2) and
-  2026 preliminary (131, overhang 11). 2023's `total_electorates_final` is 72
+  House; raises an error on a tie for the last seat). It can also waive the threshold for some parties, change it,
+  or turn off coattailing. `python3 scripts/seats.py` checks it against
+  `election.xml`: matches 2017 (120), 2020 (120), 2023 (122, Te Pāti Māori overhang 2),
+  2026 preliminary (131, overhang 11) and 2026 (130, overhang 10) (checked 31 December 2026). 2023's `total_electorates_final` is 72
   but `candidate_seats` sum to 71: Port Waikato's by-election came after
   allocation, so don't read the gap as an independent. `project_specials.py`
   allocates seats for both the preliminary and projected party votes, with
@@ -626,7 +641,7 @@ saved (the script was a one-off in a job scratch directory).
     byte-identical. 2017 flips Hamilton East and Wairarapa (National →
     Labour) as well as Wellington Bays (Labour → Green): 130 seats, National
     40, National + ACT + NZ First 64 (majority 66). Negative 2017 specials
-    (final below preliminary) are listed under "Needs the user's review".
+    (final below preliminary) were accepted by the user (see "Reviewed by the user").
     2017's small-party multipliers are noisy (e.g. East Cape ACT candidate,
     party-vote multiplier 0.174), since ACT had 0.5% in 2017.
   - **Pools (20 November 2026):** overseas, domestic and revisions per
@@ -659,8 +674,9 @@ saved (the script was a one-off in a job scratch directory).
     order, `seats` order); it's now sorted, and identical across
     `PYTHONHASHSEED`s.
 - `export_boundaries.py` (13 November 2026, needs the venv and the site's
-  npm packages): 2025 electorate boundaries for the site's map
-  (`sites/common/data/electorates-2025.topo.json`), simplified by mapshaper
+  npm packages): 2025 electorate boundaries for the sites' maps
+  (`sites/common/data/electorates-2025.topo.json`), or, since December 2026, 2020's or 2014's
+  with `--boundaries`, simplified by mapshaper
   with shared borders kept. Datafinder has no clipped electorate layer (the
   user looked, 13 November 2026), so electorates are intersected with a clipped
   land layer (any `data/statsnz/*clipped*` folder, e.g. Regional Council 2025
@@ -710,8 +726,8 @@ saved (the script was a one-off in a job scratch directory).
   for component parties of an umbrella party (2023: Vision New
   Zealand, NZ Outdoors & Freedom and Rock the Vote NZ were part of Freedoms NZ).
   Every name must be listed, so a new election fails loudly until its parties
-  are added. Covers 2017, 2020, 2023 and 2026 (all datasets in `results/`;
-  2020's party-vote names only, since it has no electorate projection). Decided
+  are added. Covers 2017, 2020, 2023 and 2026, and, since 31 December 2026, the national
+  results of 2008, 2011 and 2014, for the threshold site. Decided
   with the user: NZ Loyal (re-registered) is the same party in 2023 and 2026;
   2026 Vision New Zealand and NZ Outdoors & Freedom compare against Freedoms NZ
   in 2023. My own calls, not yet reviewed: Māori Party (2017) = Te Pāti Māori;
@@ -734,19 +750,20 @@ saved (the script was a one-off in a job scratch directory).
   [czlee/elections-2020](https://github.com/czlee/elections-2020) (locally
   `~/elections-2020`). It can't currently be run because the CSVs are blocked.
   It's kept there in case the CSVs become reachable again, since the CSVs are
-  the only source for pre-2017 elections and for the breakdown of special votes
-  by category.
+  the only source for pre-2017 elections. (The Wayback Machine has some of them, including
+  2017, 2020 and 2023's special votes by category; see `download_specials.py`.)
 - Moved to this repo on 10 November 2026. The `results/` data (2023, 2023-prelim,
   2026-prelim) was copied over too; it's gitignored.
 
-## Needs the user's review (kept up to date; 14 November 2026)
+## Reviewed by the user
 
-- The limitation's new specials sentence ("Estimated special votes were
-  about 30% lower than in 2023 (399,365 against 567,000)"; 2020: 17% lower;
-  2017: 4% higher), which replaces "which reportedly cut specials", at the
-  user's request, to avoid implying cause. It compares the Electoral
-  Commission's election-night estimates (2026 vs the base year).
-- The divider between the nav links and "Using specials from".
+Nothing is waiting for review (31 December 2026).
+
+Settled since 14 November 2026: the limitation's specials sentence ("Estimated special votes were
+about 30% lower than in 2023 (399,365 against 567,000)"; 2020: 17% lower; 2017: 4% higher), which replaced
+"which reportedly cut specials", at the user's request, to avoid implying cause, and compares the Electoral
+Commission's election-night estimates (2026 vs the base year); and the divider between the nav links and
+"Using specials from".
 
 Reviewed and accepted by the user (14 November 2026): the 2017 and 2020
 results (2017: Hamilton East, Wairarapa and Wellington Bays flip, House 130,
@@ -762,7 +779,14 @@ mind, but fine as it's consistent across bases).
 
 ## Plans
 
-### Margins: seat thresholds and closest electorates (script built 27 November 2026; site not started)
+### To do: the 2026 split vote statistics (due 29 January 2027)
+
+The overhang fixes site estimates 2026's split votes from 2023's. Once the official ones are out, download them by
+hand and rerun `fixes.py 2026`: see [its README](sites/overhang-fixes/README.md#data).
+
+Everything below is done, and kept for the reasoning and decisions.
+
+### Margins: seat thresholds and closest electorates (script and site built 27 November 2026)
 
 - **What it is.** `scripts/margins/margins.py <election>` reads `data/elections/<election>/` (party and candidate
   votes) and writes `results/margins/<election>/`: `index.html`, `margins.json`, `parties.csv`, `electorates.csv`.
@@ -800,8 +824,7 @@ mind, but fine as it's consistent across bases).
   hypothetical House composition; gain and loss probably as separate tables (the static HTML puts them side by
   side); the quotient ladder and closest electorates as in the HTML. It should be **built and tested on the
   earlier elections well before 2pm** so that the live step is running scripts.
-- **Presentation changes still wanted** (the user's, not yet specified): "some formatting to change". The HTML is
-  deliberately plain.
+- **The script's own HTML page** is deliberately plain; the site superseded it.
 - **Don't regenerate with `-n 0`** to tidy terminal output: it also writes the HTML with no electorates.
 
 ### Phase 3: site for the pooled projection (built on `special-pools` on 20 November 2026; published as the EXPERIMENTAL "complicated" site on 26 November 2026)
@@ -829,20 +852,20 @@ mind, but fine as it's consistent across bases).
 - Show two multipliers per party, three volume pieces (overseas, domestic,
   revisions), and explain why revisions use one national ratio (see above).
 
-### Per-electorate projection (discussed 10 November 2026, not started)
+### Per-electorate projection (discussed 10 November 2026; built the same day as `project_electorates.py`)
 
 - Same method as `project_specials.py`, applied per electorate to both party
   and candidate votes (candidates matched by party, since candidates differ).
   The national 2026 estimate is spread across electorates using 2023's
   preliminary-to-final growth per electorate.
-- Needs a 2023 → 2026 electorate concordance: the 2025 boundary review changed
+- Needs a 2023 → 2026 electorate concordance (now `concordance.py`): the 2025 boundary review changed
   49 general and 3 Māori electorates; 11 names were dropped and 10 added.
-  Leaning towards population-weighted meshblock overlaps (Stats NZ datafinder)
+  It uses population-weighted meshblock overlaps (Stats NZ datafinder)
   rather than a hand-written name mapping.
 - **Decided with the user: omit Port Waikato.** A 2026 electorate that
   took part of 2023 Port Waikato uses its other sources, with their weights
   rescaled; flag any where Port Waikato's share is large.
-- Weights: 2023 Census usually resident population by meshblock, not the
+- Weights: 2023 Census electoral population by meshblock, not the
   250 m population grid (see the reply to the user, 10 November 2026: meshblocks
   line up exactly with electorate boundaries, and the 2023 Census is the
   same year as the election and is what the Representation Commission used).

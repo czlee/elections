@@ -40,7 +40,6 @@ Page routes and `+layout.svelte` stay per site by design, and the two projection
 separate even though they share a lot. So do `ElectorateList.svelte` and `server/data.js`, after
 comparing them (November 2026): the lists' columns, filter and wording differ between sites, and
 what's left in common (a search box and sortable headers) is too little to be worth a generic
-table. Each site's `data.js` reads its own JSON shape, and its `summaries()` gives the rows that
-`GeoMap` reads: `slug`, `name`, `flips`, `winner`/`winner_party`, `prelim_winner`/`prelim_winner_party`,
-`margin_pct`, `prelim_margin_pct`, and, for an electorate with no projection, `omitted` and
-`winner_label`.
+table. Each site's `data.js` reads its own JSON shape, and gives the page the rows it passes to
+`GeoMap`. The map itself only reads `name`, `flips` and, for an electorate that's left out, `omitted`,
+`winner_party` and `winner_label`; everything else is up to the page's `leader(e)`, `describe` and `href`.
