@@ -11,6 +11,11 @@
 # sentence when it isn't the short name ("the Greens"), and adjective for the
 # name before a noun when it isn't the short name ("a Green hold").
 #
+# former: names to show for earlier elections instead, for a party that's been
+# renamed. A list of tables, each with years = ["YEAR", ...], a short_name and
+# optionally plural, prose_name and adjective; nothing carries over from the
+# current name. Used where a page asks for an election's own names.
+#
 # The sites read these from sites/common/data/parties.json, keyed by party_id.
 # Every site export rewrites it; after editing this file, `python3
 # scripts/parties.py` rewrites it on its own.
@@ -57,6 +62,10 @@ short_name = "Ban1080"
 [conservative]
 short_name = "Conservative"
 # Renamed New Conservative(s) after 2017, then Conservative Party NZ.
+former = [
+    { years = ["2020"], short_name = "New Conservative" },
+    { years = ["2023"], short_name = "New Conservatives", plural = true, prose_name = "the New Conservatives" },
+]
 2017 = "Conservative"
 2020 = "New Conservative"
 2023 = "New Conservatives"
@@ -138,6 +147,7 @@ short_name = "NZ Loyal"
 
 [nz-outdoors]
 short_name = "Outdoors & Freedom"
+former = [{ years = ["2017", "2020"], short_name = "NZ Outdoors" }]
 2017 = "NZ Outdoors Party"
 2020 = "NZ Outdoors Party"
 2026 = "NZ Outdoors & Freedom Party"
@@ -157,6 +167,7 @@ part_of = { 2023 = "freedoms-nz" }
 
 [social-credit]
 short_name = "Social Credit"
+former = [{ years = ["2017"], short_name = "Democrats for Social Credit" }]
 2017 = "Democrats for Social Credit"
 2020 = "Social Credit"
 
@@ -170,6 +181,7 @@ short_name = "TEA"
 
 [te-pati-maori]
 short_name = "Te Pāti Māori"
+former = [{ years = ["2017", "2020"], short_name = "Māori Party", prose_name = "the Māori Party" }]
 2017 = "Māori Party"
 2020 = "Māori Party"  # officially renamed Te Pāti Māori in July 2023
 2023 = "Te Pāti Māori"
@@ -181,6 +193,7 @@ short_name = "Te Tai Tokerau"
 
 [top]
 short_name = "Opportunity"
+former = [{ years = ["2017", "2020", "2023"], short_name = "TOP" }]
 2017 = "The Opportunities Party (TOP)"
 2020 = "The Opportunities Party (TOP)"
 2023 = "The Opportunities Party (TOP)"

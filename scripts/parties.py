@@ -6,7 +6,7 @@ of names) the party appears under in that election's data, and `part_of`
 gives, for each year, the party_id of an umbrella party whose votes included
 this party's (e.g. Vision New Zealand was part of Freedoms NZ in 2023).
 
-The optional plural, prose_name and adjective keys are for the sites' running text
+The optional plural, prose_name, adjective and former keys are for the sites' running text
 (write_site_table() exports them, with short_name, for the sites to look up by
 party_id).
 
@@ -34,6 +34,7 @@ class PartyNames:
         self.plural = set()    # party_ids whose short name is plural ("Greens")
         self.prose_names = {}  # party_id -> name in running text, if not the short name ("the Greens")
         self.adjectives = {}   # party_id -> name before a noun, if not the short name ("a Green hold")
+        self.former = {}       # party_id -> [{"years", "short", and "plural"/"prose"/"adjective" if set}]
         with open(filename, "rb") as f:
             data = tomllib.load(f)
         for party_id, entry in data.items():
@@ -50,6 +51,11 @@ class PartyNames:
                     self.prose_names[party_id] = value
                 elif key == "adjective":
                     self.adjectives[party_id] = value
+                elif key == "former":
+                    self.former[party_id] = [self._former(party_id, names) for names in value]
+                    years = [y for names in self.former[party_id] for y in names["years"]]
+                    if len(set(years)) != len(years):
+                        raise ValueError("{0}: a year is listed twice under former, in {1}".format(party_id, filename))
                 elif key == "part_of":
                     for election, umbrella in value.items():
                         if umbrella not in data:
@@ -63,6 +69,15 @@ class PartyNames:
                         self.ids[(key, name)] = party_id
                 else:
                     raise ValueError("{0}: unknown key {1!r} in {2}".format(party_id, key, filename))
+
+    def _former(self, party_id, names):
+        """One of a party's former names, as the sites' table has it."""
+        keys = {"years": "years", "short_name": "short", "plural": "plural", "prose_name": "prose",
+                "adjective": "adjective"}
+        if not {"years", "short_name"} <= set(names) <= set(keys):
+            raise ValueError("{0}: a former name needs years and short_name, and can only have {1}, in {2}".format(
+                party_id, ", ".join(keys), self.filename))
+        return {keys[k]: names[k] for k in keys if k in names}
 
     def party_id(self, election, name):
         try:
@@ -89,7 +104,7 @@ class PartyNames:
         return None
 
     def site_table(self):
-        """{party_id: {"short", and "plural"/"prose"/"adjective" if set}}, for the sites to look names up by id."""
+        """{party_id: {"short", and "plural"/"prose"/"adjective"/"former" if set}}, for the sites to look names up by id."""
         table = {}
         for party_id in sorted(self.short_names):
             entry = {"short": self.short_names[party_id]}
@@ -99,6 +114,8 @@ class PartyNames:
                 entry["prose"] = self.prose_names[party_id]
             if party_id in self.adjectives:
                 entry["adjective"] = self.adjectives[party_id]
+            if party_id in self.former:
+                entry["former"] = self.former[party_id]
             table[party_id] = entry
         return table
 

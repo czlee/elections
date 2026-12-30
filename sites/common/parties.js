@@ -8,7 +8,8 @@
 //
 // Party names come from data/parties.json, which scripts/parties.py writes from
 // scripts/party_names.toml (every site export rewrites it). The sites' data has
-// party ids only, and each site's data loader fills in names from here.
+// party ids only, and each site's data loader fills in names from here. A renamed party has its
+// current name unless you ask for an election's (see party()).
 import table from './data/parties.json';
 
 /** Parties in horseshoe order, left to right. */
@@ -29,16 +30,21 @@ export const colour = (party) =>
  * id) as its name, as does a null id (an independent: pass the name to show).
  * @param {string | null | undefined} id
  * @param {string} [fallback]
+ * @param {string} [election] e.g. "2017": the party's name at that election, if it's been renamed since
  * @returns {Party}
  */
-export function party(id, fallback) {
-	const entry = id ? /** @type {Record<string, Omit<Party, 'id'>>} */ (table)[id] : undefined;
-	return { id: id ?? null, ...(entry ?? { short: fallback ?? id ?? 'Independent' }) };
+export function party(id, fallback, election) {
+	const entry = id ? /** @type {Record<string, Omit<Party, 'id'> & {former?: (Omit<Party, 'id'> & {years: string[]})[]}>} */ (table)[id] : undefined;
+	if (!entry) return { id: id ?? null, short: fallback ?? id ?? 'Independent' };
+	const year = election?.slice(0, 4);
+	const { short, plural, prose, adjective } = entry.former?.find((f) => year && f.years.includes(year)) ?? entry;
+	return { id: id ?? null, short, plural, prose, adjective };
 }
 
 /**
  * A party's short name, by id (see party()).
  * @param {string | null | undefined} id
  * @param {string} [fallback]
+ * @param {string} [election]
  */
-export const shortName = (id, fallback) => party(id, fallback).short;
+export const shortName = (id, fallback, election) => party(id, fallback, election).short;
