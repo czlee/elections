@@ -42,7 +42,7 @@ function homeData() {
 		.sort((/** @type {any} */ a, /** @type {any} */ b) =>
 			Number(b.change > 0) - Number(a.change > 0) || (a.change > 0 ? b.change - a.change : a.change - b.change));
 	const flips = summaries().filter((e) => e.flips)
-		.map((e) => ({ name: e.name, from: rec(e.prelim_winner_party), to: rec(e.winner_party) }));
+		.map((e) => ({ name: e.name, from: rec(e.counted_winner_party), to: rec(e.winner_party) }));
 	const seats = (/** @type {'counted' | 'none'} */ v) => Object.fromEntries(ids.map((/** @type {string} */ id) =>
 		[id, { total: total(v, id), electorate: n.seats[v][id]?.electorate ?? 0 }]));
 	return {
@@ -72,8 +72,8 @@ function electorateData(/** @type {string} */ slug) {
 	const who = (/** @type {string} */ name, /** @type {string | null} */ id) => ({ name: candidateName(name), party: party(id), p: rec(id), id });
 	return {
 		kind: 'electorate', name: e.name, flips: e.flips,
-		counted: { leader: who(e.prelim_winner, e.prelim_winner_party), second: who(e.prelim_second, e.prelim_second_party),
-			margin: e.prelim_margin, pct: e.prelim_margin_pct },
+		counted: { leader: who(e.counted_winner, e.counted_winner_party), second: who(e.counted_second, e.counted_second_party),
+			margin: e.counted_margin, pct: e.counted_margin_pct },
 		none: { leader: who(e.winner, e.winner_party), second: who(e.second, e.second_party), margin: e.margin, pct: e.margin_pct }
 	};
 }
@@ -82,8 +82,8 @@ function electorateSummary(/** @type {NonNullable<ReturnType<typeof electorateDa
 	const { counted: a, none: b } = d;
 	const lead = `${b.leader.name} would win by ${votes(b.margin)} votes (${points(b.pct)}) over ${b.second.name}`;
 	return d.flips
-		? `Would flip from ${prose(a.leader.p)} to ${prose(b.leader.p)} if there were no Māori electorates: ${lead}, after ${a.leader.name} led by ${votes(a.margin)} in the preliminary count.`
-		: `${prose(b.leader.p, true)} would hold if there were no Māori electorates: ${lead}, against a lead of ${votes(a.margin)} in the preliminary count.`;
+		? `Would flip from ${prose(a.leader.p)} to ${prose(b.leader.p)} if there were no Māori electorates: ${lead}, after ${a.leader.name} won by ${votes(a.margin)} in the final count.`
+		: `${prose(b.leader.p, true)} would hold if there were no Māori electorates: ${lead}, against ${votes(a.margin)} in the final count.`;
 }
 
 /** The card for a route: the home card for every page but an electorate's. */
@@ -113,7 +113,7 @@ export function pageMeta(/** @type {string | null} */ routeId, /** @type {string
 					f.length ? `${cap(NUMBERS[f.length] ?? String(f.length))} would flip: ${listing(f.map((x) => x.name))}.` : 'None would flip.'}`
 			};
 		} else {
-			m = { title: SITE_NAME, description: `${homeSummary(d)} Based on the 2026 preliminary count.` };
+			m = { title: SITE_NAME, description: `${homeSummary(d)} Based on the 2026 final count.` };
 		}
 	}
 	return { ...m, version };
@@ -137,7 +137,7 @@ const kicker = (/** @type {string} */ s, y = 92) =>
 	text(72, y, s.toUpperCase(), { size: 22, weight: 600, fill: T('text-3'), spacing: 2 });
 const footer = () =>
 	text(72, 572, 'czlee.nz/elections/maori-to-general', { size: 24, weight: 600, fill: T('text-2') }) +
-	text(1128, 572, 'Preliminary count · not an official result', { size: 22, fill: T('text-3'), anchor: 'end' });
+	text(1128, 572, 'Final count · not an official result', { size: 22, fill: T('text-3'), anchor: 'end' });
 
 function homeSvg(/** @type {ReturnType<typeof homeData>} */ d) {
 	const out = [kicker('New Zealand general election', 82)];
@@ -186,7 +186,7 @@ function electorateSvg(/** @type {NonNullable<ReturnType<typeof electorateData>>
 		text(x + 36, 442, r.leader.party, { size: 28, weight: 600, fill: partyColour(r.leader.id) === T('party-other') ? T('text-2') : partyColour(r.leader.id) }),
 		text(x + 36, 486, margin(verb, r), { size: fitText(margin(verb, r), 28, 440), fill: T('text-2') })
 	].join('');
-	out.push(panel(72, 'As counted', a, 'leads'));
+	out.push(panel(72, 'As counted', a, 'won'));
 	out.push(`<path d="M586 405h22m-9-10l10 10-10 10" fill="none" stroke="${T('text-3')}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`);
 	out.push(panel(628, 'If there were no Māori electorates', b, 'would win', true));
 	out.push(footer());

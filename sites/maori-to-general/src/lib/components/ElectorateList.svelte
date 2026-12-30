@@ -13,9 +13,9 @@
 
 	const columns = [
 		{ key: 'name', label: 'Electorate' },
-		{ key: 'prelim_winner', label: 'As counted' },
+		{ key: 'counted_winner', label: 'As counted' },
 		{ key: 'winner', label: 'No Māori electorates' },
-		{ key: 'prelim_margin_pct', label: 'Margin as counted', num: true },
+		{ key: 'counted_margin_pct', label: 'Margin as counted', num: true },
 		{ key: 'margin_pct', label: 'New margin', num: true },
 		{ key: 'added_total', label: 'Māori-roll votes added', num: true },
 		{ key: 'breakeven', label: 'Labour needs', num: true }
@@ -27,7 +27,7 @@
 		return electorates
 			.filter((e) => !flipsOnly || e.flips)
 			.filter((e) => !q || e.name.toLowerCase().includes(q) ||
-				e.winner.toLowerCase().includes(q) || e.prelim_winner.toLowerCase().includes(q))
+				e.winner.toLowerCase().includes(q) || e.counted_winner.toLowerCase().includes(q))
 			.toSorted((a, b) => {
 				const va = value(a), vb = value(b);
 				const c = typeof va === 'string' ? va.localeCompare(vb) : va - vb;
@@ -75,14 +75,14 @@
 						{#if e.flips}<span class="badge flip">would flip</span>{/if}
 					</td>
 					<td>
-						<span class="swatch" style:background={colour(e.prelim_winner_party)}></span>{candidateName(e.prelim_winner)}
-						<span class="muted small">{party(e.prelim_winner_party)}</span>
+						<span class="swatch" style:background={colour(e.counted_winner_party)}></span>{candidateName(e.counted_winner)}
+						<span class="muted small">{party(e.counted_winner_party)}</span>
 					</td>
 					<td>
 						<span class="swatch" style:background={colour(e.winner_party)}></span>{candidateName(e.winner)}
 						<span class="muted small">{party(e.winner_party)}</span>
 					</td>
-					<td class="num" title="{votes(e.prelim_margin)} votes">{points(e.prelim_margin_pct)}</td>
+					<td class="num" title="{votes(e.counted_margin)} votes">{points(e.counted_margin_pct)}</td>
 					<td class="num" title="{votes(e.margin)} votes">{points(e.margin_pct)}</td>
 					<td class="num">{votes(e.added_total)}</td>
 					<td class="num">{needs(e.breakeven)}</td>

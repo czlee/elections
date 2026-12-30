@@ -1,10 +1,12 @@
-"""What the 2026 preliminary electorate results would have been with no Māori
+"""What the 2026 electorate results would have been with no Māori
 electorates, if every Māori-roll voter had voted in the general electorate.
 
   1. Voters follow their voting places. Each Māori electorate's votes at a
      voting place (download_maori_places.py) are added to the general
      electorate the place is in (the place's vp_e_no, which is a general
-     electorate for every place that took Māori-electorate votes).
+     electorate for every place that took Māori-electorate votes). The final
+     count's special votes have no voting place, so they're estimated
+     (add_specials()).
   2. Each Māori-electorate candidate's votes go to the candidate of the same
      party in that general electorate. Exceptions:
        - Te Pāti Māori, Te Tai Tokerau Party and Tākuta Ferris (independent,
@@ -20,13 +22,15 @@ electorates, if every Māori-roll voter had voted in the general electorate.
      votes, so a case that matters can't go unnoticed.
 
 Party votes are unchanged. Seats are re-allocated with seats.py from the
-preliminary party votes and the new electorate winners, 120 seats and no
+party votes and the new electorate winners, 120 seats and no
 Māori electorates, with the 5% threshold waived for Māori parties
-(THRESHOLD_WAIVED). Compares with the preliminary winners (not the projected
-final result; specials aren't involved).
+(THRESHOLD_WAIVED). Compares with the winners as counted.
 
-Inputs: data/elections/2026-prelim/ (download.py), and the voting-place files from
-download_maori_places.py. Outputs to results/maori-to-general/:
+Uses the final count; ELECTION=2026-prelim in the environment uses the
+preliminary count instead.
+
+Inputs: data/elections/<election>/ (download.py), and the voting-place files from
+download_maori_places.py. Outputs to results/maori-to-general/<election>/:
 electorates.csv (every general electorate: old and new winner and margin),
 redirects.csv (what happened to Māori-roll votes, by party and treatment).
 """
@@ -39,9 +43,10 @@ from collections import Counter, defaultdict
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # shared modules are in scripts/
 from seats import allocate
 
-PRELIM = "data/elections/2026-prelim"
-RAW = os.path.join(PRELIM, "raw")
-OUT = "results/maori-to-general"
+ELECTION = os.environ.get("ELECTION", "2026")
+DATA = os.path.join("data/elections", ELECTION)
+RAW = os.path.join(DATA, "raw")
+OUT = os.path.join("results/maori-to-general", ELECTION)
 MAORI = range(65, 72)
 # Tākuta Ferris, an independent (the 2023 Te Pāti Māori winner in Te Tai Tonga)
 # in Te Pāti Māori's bloc, is treated as a party of his own so that his votes
@@ -71,7 +76,7 @@ def read_general():
     """Returns ({e_no: name}, {e_no: {party: votes}}) for the general electorates. Each has
     one candidate per party at most, which is checked."""
     names, votes = {}, defaultdict(dict)
-    with open(os.path.join(PRELIM, "candidate_votes.csv"), encoding="utf-8") as f:
+    with open(os.path.join(DATA, "candidate_votes.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
             e = int(r["elec_id"])
             if e in MAORI:
@@ -102,14 +107,46 @@ def read_places(c_party):
     return places
 
 
-def check_totals(places):
-    """The voting places should add up to each Māori electorate's total."""
+def add_specials(places, c_party):
+    """Returns (places, number of votes added), with each Māori electorate's special
+    votes added to places as estimated entries.
+
+    The final count's special votes are in the electorate totals (eNN.xml) but in no
+    voting-place file, so nothing says which general electorate their voters live in.
+    Each party's special votes in a Māori electorate are spread over the general
+    electorates in proportion to its ordinary votes there, in whole votes (largest
+    remainders). The preliminary count has no special votes: its voting places add up
+    to the totals, so nothing is added.
+    """
+    extra, added = [], 0
     for e in MAORI:
         root = ET.parse(os.path.join(RAW, "e{0:02d}".format(e), "e{0:02d}.xml".format(e))).getroot()
-        total = sum(int(c.findtext("votes")) for c in root.find("candidatevotes"))
-        got = sum(sum(t.values()) for pe, _, t in places if pe == e)
-        if got != total:
-            raise ValueError("e{0:02d}: voting places have {1} candidate votes, electorate total {2}".format(e, got, total))
+        total = Counter()
+        for c in root.find("candidatevotes"):
+            total[c_party[c.get("c_no")]] += int(c.findtext("votes"))
+        ordinary = defaultdict(Counter)  # {party: {home: votes}}
+        for pe, home, t in places:
+            if pe == e:
+                for party, n in t.items():
+                    ordinary[party][home] += n
+        by_home = defaultdict(Counter)
+        for party in total:
+            weights = ordinary[party]
+            w = sum(weights.values())
+            gap = total[party] - w
+            if gap < 0 or (gap and not w):
+                raise ValueError("e{0:02d}: {1} has {2} votes at voting places, {3} in total".format(e, party, w, total[party]))
+            if not gap:
+                continue
+            shares = {home: gap * n // w for home, n in weights.items()}
+            left = gap - sum(shares.values())
+            for home in sorted(weights, key=lambda h: (-(gap * weights[h] % w), h))[:left]:
+                shares[home] += 1
+            for home, n in shares.items():
+                by_home[home][party] += n
+            added += gap
+        extra += [(e, home, t) for home, t in sorted(by_home.items())]
+    return places + extra, added
 
 
 def project(general, places, labour_share=1.0):
@@ -160,7 +197,10 @@ def main():
     c_party = read_candidates()
     names, general = read_general()
     places = read_places(c_party)
-    check_totals(places)
+    ordinary = places
+    places, specials = add_specials(places, c_party)
+    if specials:
+        print("Special votes, spread in proportion to ordinary votes: {0:,}\n".format(specials))
     new, log, _ = project(general, places)
 
     os.makedirs(OUT, exist_ok=True)
@@ -177,7 +217,7 @@ def main():
             flips.append((names[e], w0, w1, m1))
     with open(os.path.join(OUT, "electorates.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["elec_id", "elec_name", "winner_prelim", "margin_prelim", "winner_new", "margin_new",
+        w.writerow(["elec_id", "elec_name", "winner_counted", "margin_counted", "winner_new", "margin_new",
                     "votes_added", "flip"])
         w.writerows(rows)
     with open(os.path.join(OUT, "redirects.csv"), "w", newline="", encoding="utf-8") as f:
@@ -192,7 +232,13 @@ def main():
     print("\nFlips: {0} of {1} general electorates".format(len(flips), len(names)))
     for name, w0, w1, m1 in flips:
         print("  {0:<22} {1} -> {2} (new margin {3})".format(name, w0, w1, m1))
-    print("\nElectorate wins (prelim -> no Māori seats):")
+    if specials:
+        without = project(general, ordinary)[0]
+        print("Different without the Māori electorates' special votes:")
+        for e in sorted(names):
+            if winner(without[e])[0] != winner(new[e])[0]:
+                print("  {0:<22} {1} by {2}".format(names[e], *winner(without[e])))
+    print("\nElectorate wins (as counted -> no Māori seats):")
     for p in sorted(set(wins_old) | set(wins_new)):
         print("  {0:<25} {1:>3} -> {2:>3}".format(p, wins_old[p], wins_new[p]))
     print("\nClosest new margins:")
@@ -201,17 +247,17 @@ def main():
 
     # Seats: party votes are unchanged. The old result has the 7 Māori seats.
     votes = {}
-    with open(os.path.join(PRELIM, "party_votes.csv"), encoding="utf-8") as f:
+    with open(os.path.join(DATA, "party_votes.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
             votes[r["party"]] = votes.get(r["party"], 0) + int(r["votes"])
     old_won = Counter()
-    with open(os.path.join(PRELIM, "candidate_votes.csv"), encoding="utf-8") as f:
+    with open(os.path.join(DATA, "candidate_votes.csv"), encoding="utf-8") as f:
         by_e = defaultdict(dict)
         for r in csv.DictReader(f):
             by_e[int(r["elec_id"])][r["party"]] = by_e[int(r["elec_id"])].get(r["party"], 0) + int(r["votes"])
     for e, v in by_e.items():
         old_won[winner(v)[0]] += 1
-    print("\nSeats (prelim party votes; electorates won -> total):")
+    print("\nSeats (party votes as counted; electorates won -> total):")
     for label, won, waived in [("as counted", old_won, ()), ("no Māori seats, threshold waived", wins_new, THRESHOLD_WAIVED),
                                ("no Māori seats, no waiver", wins_new, ())]:
         eligible = {p: n for p, n in won.items() if p in votes}

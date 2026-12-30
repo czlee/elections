@@ -1,15 +1,18 @@
-"""Downloads the 2026 preliminary per-voting-place files for the Māori
+"""Downloads the 2026 per-voting-place files for the Māori
 electorates (65-71), for maori_to_general.py, into
-data/elections/2026-prelim/raw/eNN/votingplaces/. Skips files already there. Run it
-from the repository root.
+data/elections/<election>/raw/eNN/votingplaces/. The election is the final count (2026)
+unless the ELECTION environment variable is "2026-prelim". Skips files already there.
+Run it from the repository root.
 """
 import os
 import re
 import time
 import urllib.request
 
-BASE = "https://www.electionresults.govt.nz/electionresults_2026_preliminary/xml/"
-RAWDIR = "data/elections/2026-prelim/raw"
+ELECTION = os.environ.get("ELECTION", "2026")
+FEEDS = {"2026": "electionresults_2026", "2026-prelim": "electionresults_2026_preliminary"}
+BASE = "https://www.electionresults.govt.nz/{0}/xml/".format(FEEDS[ELECTION])
+RAWDIR = "data/elections/{0}/raw".format(ELECTION)
 MAORI = range(65, 72)
 USER_AGENT = "Elections Analysis"  # Python's default is blocked (NOTES.md)
 DELAY = 0.4

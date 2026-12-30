@@ -469,6 +469,21 @@ of the page, not the limitations. Dropped votes (independents, parties with no
 bloc) can't change any result even if they all went to a runner-up (checked:
 the smallest margin after dropped votes is 51, Northland, then Nelson 62 after Ferris's votes went to Labour; no flips changed).
 
+**Updated to the final count (31 December 2026).** The section above describes the preliminary
+version; the scripts and site now use the final count (`ELECTION=2026-prelim` still runs the old one,
+with the same results). The final voting-place files leave out special votes: 38,499 of the 227,150
+Māori-electorate candidate votes (17%) are only in the electorate totals, and the CSVs (going by 2023)
+don't say which general electorate they belong in either. So each party's specials in a Māori electorate
+are spread in proportion to its votes at voting places (`add_specials()`; the user chose to keep this
+simple, with no overseas/domestic split). Split vote statistics aren't used. Result: 8 of 64 flip
+National → Labour: East Cape, Hamilton West, Kapiti (new margin 713), Nelson (205), Northland (818),
+Rotorua, Takanini, Whangārei. Without the Māori-roll specials only Northland changes (National by 789).
+House with no Māori seats: 120 seats, Labour 36, National 34, Te Pāti Māori 1 (as counted: 130 seats).
+Dropped votes still can't change a result (smallest margin after them: Nelson, 141). TPM+ sensitivity:
+5 flips at 0%, then Kapiti from 50.5%, Nelson from 74.5%, Northland from 87.0%. The final feed was corrected on
+8 December 2026 (Hamilton East and Wairarapa, a few votes each, no change of winner), after our 27 November download;
+`data-archive/2026.tar.xz` has the 27 November version.
+
 Threshold waiver (26 November 2026, at the user's request). The 1986 Royal
 Commission on the Electoral System (*Towards a Better Democracy*) proposed a 4%
 threshold, abolishing the Māori electorates (no Māori roll, seats or option) and

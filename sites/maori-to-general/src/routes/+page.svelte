@@ -68,8 +68,8 @@
 		/** @type {Map<string, any>} */
 		const m = new Map();
 		for (const f of flips) {
-			const key = `${f.prelim_winner_party}>${f.winner_party}`;
-			if (!m.has(key)) m.set(key, { from: f.prelim_winner_party, to: f.winner_party, list: [] });
+			const key = `${f.counted_winner_party}>${f.winner_party}`;
+			if (!m.has(key)) m.set(key, { from: f.counted_winner_party, to: f.winner_party, list: [] });
 			m.get(key).list.push(f);
 		}
 		return [...m.values()];
@@ -131,7 +131,7 @@
 <p class="lede">
 	What would the 2026 <strong>electorate</strong> results have been if there were no Māori electorates, and
 	every Māori-roll voter had voted in the general electorate for their area instead? This applies a few
-	<a href="#assumptions">assumptions</a> to the 2026 <strong>preliminary count</strong>. The party vote
+	<a href="#assumptions">assumptions</a> to the 2026 result. The party vote
 	stays as-is; only the electorates change.
 </p>
 <p class="lede">
@@ -161,6 +161,8 @@
 	<li>
 		<strong>Voters follow their voting places.</strong> A Māori-roll vote cast at a voting place is counted in
 		the general electorate that place is in. This isn’t exactly right (people vote away from home), but we have to assume something.
+		Special votes aren’t reported by voting place, so we spread each
+		party’s special votes proportionally to its ordinary votes.
 	</li>
 	<li>
 		<strong>TPM+ voters vote Labour.</strong> All {votes(group)} of them. This is the most favourable assumption
@@ -200,8 +202,14 @@
 	<ul>
 		<li><strong>This is a thought experiment, not a forecast.</strong> Campaigns, candidates and tactical voting would all have been different with no Māori electorates.</li>
 		<li>
-			It uses the <strong>preliminary count</strong> only, on both sides: neither the general nor the Māori
-			roll has its special votes, which will change both.
+			<strong>Where Māori-roll special votes belong is an estimate.</strong> The official results don’t say which
+			general electorates those voters live in.
+			{#if nat.specials.differ.length}
+				Without those votes, {#each nat.specials.differ as d, i (d.slug)}{i > 0 ? ', and ' : ''}<a href={link(`/electorate/${d.slug}/`)}>{d.name}</a>
+				would go to {inProse(d.winner)} instead{/each}; no other electorate’s winner would change.
+			{:else}
+				Without those votes, no electorate’s winner would change.
+			{/if}
 		</li>
 		<li>
 			The <strong>party vote is left as it was</strong>. In reality, Te Pāti Māori would probably have
@@ -224,7 +232,7 @@
 
 <div class="controls">
 	<div class="toggle" role="group" aria-label="Count">
-		<button aria-pressed={view === 'counted'} onclick={() => (view = 'counted')}>As counted (preliminary)</button>
+		<button aria-pressed={view === 'counted'} onclick={() => (view = 'counted')}>As counted</button>
 		<button aria-pressed={view === 'none'} onclick={() => (view = 'none')}>No Māori electorates</button>
 	</div>
 	<div class="param" id="threshold">
@@ -292,7 +300,7 @@
 
 <h2>Electorates</h2>
 <p>
-	Colour is the {view === 'counted' ? 'preliminary' : 'new'} leader in each of the {nat.general_electorates}
+	Colour is the {view === 'counted' ? 'actual' : 'new'} winner in each of the {nat.general_electorates}
 	general electorates (switch with the toggle above). {flips.length === 1 ? 'The hatched electorate would flip' : 'Hatched electorates would flip'}
 	when the Māori-roll votes are added. Boxes on the main map show the city insets.
 </p>
@@ -303,12 +311,12 @@
 <GeoMap
 	electorates={data.electorates} {names}
 	leader={(e) => view === 'counted'
-		? { party: e.prelim_winner_party, who: e.prelim_winner, margin: e.prelim_margin_pct }
+		? { party: e.counted_winner_party, who: e.counted_winner, margin: e.counted_margin_pct }
 		: { party: e.winner_party, who: e.winner, margin: e.margin_pct }}
-	describe={(e, l, party) => `${candidateName(l.who)} (${party}) ${view === 'none' ? 'would win' : 'leads'} by ${points(l.margin)}${e.flips ? (view === 'none' ? ` · would flip from ${names[e.prelim_winner_party] ? inProse(e.prelim_winner_party) : 'other'}` : ' · would flip without Māori electorates') : ''}`}
+	describe={(e, l, party) => `${candidateName(l.who)} (${party}) ${view === 'none' ? 'would win' : 'won'} by ${points(l.margin)}${e.flips ? (view === 'none' ? ` · would flip from ${names[e.counted_winner_party] ? inProse(e.counted_winner_party) : 'other'}` : ' · would flip without Māori electorates') : ''}`}
 	href={(e) => link(`/electorate/${e.slug}/`)}
 	flipLabel="would flip"
-	ariaLabel="Map of general electorates by {view === 'counted' ? 'preliminary' : 'no-Māori-electorates'} leader"
+	ariaLabel="Map of general electorates by {view === 'counted' ? 'actual' : 'no-Māori-electorates'} winner"
 />
 <p class="muted small">
 	Click an electorate for its working, or <a href={link('/electorates/')}>see all electorates in a table →</a>
@@ -353,7 +361,7 @@
 <aside class="footnotes" aria-label="Footnotes">
 	<p class="small muted" id="fn-waiver">
 		<sup>1</sup> The Commission assumed a modified Sainte-Laguë method for allocating seats, under which a party
-		representing Māori interests would win a seat with about 1.25% of the party vote. Te Pāti Māori, with 0.57%, would
+		representing Māori interests would win a seat with about 1.25% of the party vote. Te Pāti Māori, with {pct(nat.tpm_party_share)}, would
 		have fallen short. We use New Zealand’s current method, which would give it one. (See paragraphs 3.74–3.75 of the
 		1986 <a href="https://elections.nz/democracy-in-nz/what-is-new-zealands-system-of-government/report-of-the-royal-commission-on-the-electoral-system" target="_blank" rel="noopener">Royal Commission’s report</a>.) <a href="#fnref-waiver" aria-label="Back to the text">↩</a>
 	</p>

@@ -24,12 +24,12 @@ export function summaries() {
 	return electorates.map((e) => {
 		const byParty = (/** @type {string | null} */ p) => e.candidates.find((/** @type {any} */ c) => c.party === p);
 		const top = e.candidates; // sorted by new total
-		const prelimSorted = e.candidates.toSorted((/** @type {any} */ a, /** @type {any} */ b) => b.prelim - a.prelim);
+		const countedSorted = e.candidates.toSorted((/** @type {any} */ a, /** @type {any} */ b) => b.counted - a.counted);
 		return {
 			slug: e.slug, name: e.name, flips: e.flips,
-			prelim_winner: prelimSorted[0].candidate, prelim_winner_party: prelimSorted[0].party,
-			prelim_second: prelimSorted[1].candidate, prelim_second_party: prelimSorted[1].party,
-			prelim_margin: e.margin_prelim, prelim_margin_pct: e.margin_prelim_pct,
+			counted_winner: countedSorted[0].candidate, counted_winner_party: countedSorted[0].party,
+			counted_second: countedSorted[1].candidate, counted_second_party: countedSorted[1].party,
+			counted_margin: e.margin_counted, counted_margin_pct: e.margin_counted_pct,
 			winner: top[0].candidate, winner_party: top[0].party,
 			second: top[1].candidate, second_party: top[1].party,
 			margin: e.margin_new, margin_pct: e.margin_new_pct,

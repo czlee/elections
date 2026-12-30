@@ -62,7 +62,7 @@
 
 <footer>
 	<p>
-		Analysis by Chuan-Zheng Lee. A thought experiment on the preliminary count, not an official result.
+		Analysis by Chuan-Zheng Lee. A thought experiment on the final count, not an official result.
 		See <a href={link('/#assumptions')}>the assumptions</a> and <a href={link('/#limitations')}>limitations</a>.
 	</p>
 	<p>
@@ -70,7 +70,7 @@
 		website, was largely written by <a href="https://claude.ai/">Claude</a>, under my direction.
 	</p>
 	<p>
-		Data: <a href="https://www.electionresults.govt.nz/">Electoral Commission</a> (2026 preliminary
+		Data: <a href="https://www.electionresults.govt.nz/">Electoral Commission</a> (2026 final
 		results by voting place), <a href="https://datafinder.stats.govt.nz/">Stats NZ</a> (2025 electorate
 		boundaries and 2025 regional council boundaries for the coastline, CC BY 4.0). Code:
 		<a href="https://github.com/czlee/elections">czlee/elections</a>.

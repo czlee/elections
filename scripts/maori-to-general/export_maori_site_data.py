@@ -5,8 +5,8 @@ the site in sites/maori-to-general/, in sites/maori-to-general/src/lib/data/:
                     Sainte-Laguë entitlements, where the Māori-roll votes went
                     and a sensitivity table for the share of Te Pāti Māori
                     votes that go to Labour
-  electorates.json  the 64 general electorates: candidates' preliminary
-                    votes, the Māori-roll votes added to each, the new
+  electorates.json  the 64 general electorates: candidates' votes
+                    as counted, the Māori-roll votes added to each, the new
                     result and the Labour break-even
 
 Run maori_to_general.py's inputs first (download.py, download_maori_places.py).
@@ -41,7 +41,7 @@ def read_rows():
     """Returns ({e_no: name}, {e_no: [(candidate, party, votes)]}) for every
     electorate, Māori and general."""
     names, rows = {}, defaultdict(list)
-    with open(os.path.join(m.PRELIM, "candidate_votes.csv"), encoding="utf-8") as f:
+    with open(os.path.join(m.DATA, "candidate_votes.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
             e = int(r["elec_id"])
             names[e] = r["elec_name"]
@@ -74,17 +74,21 @@ def main():
             return slugify(party)
     c_party = m.read_candidates()
     gnames, general = m.read_general()
-    places = m.read_places(c_party)
-    m.check_totals(places)
+    ordinary = m.read_places(c_party)
+    places, specials = m.add_specials(ordinary, c_party)
+    special_by_home = Counter()
+    for _, home, t in places[len(ordinary):]:
+        special_by_home[home] += sum(t.values())
     names, rows = read_rows()
     maori_names = {e: names[e] for e in m.MAORI}
 
     new, log, detail = m.project(general, places)
+    without_specials = m.project(general, ordinary)[0]
     by_share = {s: m.project(general, places, s)[0] for s in SHARES}
 
     # Seats.
     party_votes = Counter()
-    with open(os.path.join(m.PRELIM, "party_votes.csv"), encoding="utf-8") as f:
+    with open(os.path.join(m.DATA, "party_votes.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
             party_votes[r["party"]] += int(r["votes"])
     all_votes = {e: {} for e in rows}
@@ -114,8 +118,8 @@ def main():
     # Electorates.
     electorates, flips = [], []
     for e in sorted(gnames):
-        prelim = general[e]
-        w0 = winner_of(prelim)
+        counted = general[e]
+        w0 = winner_of(counted)
         votes_new = new[e]
         w1 = winner_of(votes_new)
         # Labour break-even on the share of Te Pāti Māori votes going to Labour.
@@ -125,37 +129,38 @@ def main():
         breakeven = (rival - l0) / t if t > 0 else None
         cands = []
         for cand, party, v in rows[e]:
-            added = votes_new.get(party, 0) - prelim.get(party, 0) if party != m.INDEPENDENT else 0
-            cands.append({"candidate": cand, "party": pid(party), "prelim": v, "added": added, "total": v + added})
+            added = votes_new.get(party, 0) - counted.get(party, 0) if party != m.INDEPENDENT else 0
+            cands.append({"candidate": cand, "party": pid(party), "counted": v, "added": added, "total": v + added})
         cands.sort(key=lambda c: -c["total"])
         added_rows = [
             {"from": maori_names[mo], "from_slug": slugify(maori_names[mo]), "party": pid(party), "how": how,
              "to": pid(target) if target else None, "votes": n}
             for (home, mo, party, how, target), n in sorted(detail.items(), key=lambda x: (x[0][1], -x[1]))
             if home == e and n > 0]
-        top_prelim = sorted(prelim.items(), key=lambda x: -x[1])
-        second_prelim = top_prelim[1]
+        top_counted = sorted(counted.items(), key=lambda x: -x[1])
+        second_counted = top_counted[1]
         top_new = sorted(votes_new.items(), key=lambda x: -x[1])
         entry = {
             "id": e, "name": gnames[e], "slug": slugify(gnames[e]),
             "candidates": cands, "added_rows": added_rows,
             "added_total": sum(r["votes"] for r in added_rows),
             "maori_votes": sum(r["votes"] for r in added_rows),
-            "winner_prelim": pid(w0), "winner_new": pid(w1), "flips": w0 != w1,
-            "margin_prelim": top_prelim[0][1] - second_prelim[1],
+            "special_votes": special_by_home[e],  # estimated, included in added_total
+            "winner_counted": pid(w0), "winner_new": pid(w1), "flips": w0 != w1,
+            "margin_counted": top_counted[0][1] - second_counted[1],
             "margin_new": top_new[0][1] - top_new[1][1],
-            "margin_prelim_pct": (top_prelim[0][1] - second_prelim[1]) / sum(prelim.values()),
+            "margin_counted_pct": (top_counted[0][1] - second_counted[1]) / sum(counted.values()),
             "margin_new_pct": (top_new[0][1] - top_new[1][1]) / sum(votes_new.values()),
-            "runner_up_prelim": pid(second_prelim[0]),
+            "runner_up_counted": pid(second_counted[0]),
             "runner_up_new": pid(top_new[1][0]),
             "labour_breakeven": breakeven,
             "tpm_votes": t,
-            "links": {"prelim_2026": {"url": RESULTS + "electionresults_2026_preliminary/",
-                                      "xml": RESULTS + "electionresults_2026_preliminary/xml/e{0:02d}/e{0:02d}.xml".format(e)}},
+            "links": {"final_2026": {"url": RESULTS + "electionresults_2026/",
+                                      "xml": RESULTS + "electionresults_2026/xml/e{0:02d}/e{0:02d}.xml".format(e)}},
         }
         # Candidate names of the winners (an independent has party None).
         entry["winner_new_candidate"] = next(c["candidate"] for c in cands if c["party"] == entry["winner_new"])
-        entry["winner_prelim_candidate"] = next(c["candidate"] for c in cands if c["party"] == entry["winner_prelim"])
+        entry["winner_counted_candidate"] = next(c["candidate"] for c in cands if c["party"] == entry["winner_counted"])
         electorates.append(entry)
         if w0 != w1:
             flips.append(entry["slug"])
@@ -199,11 +204,16 @@ def main():
         "moved": maori_summary,
         "sensitivity": sensitivity,
         "maori_electorates": [{"id": e, "name": n, "slug": slugify(n)} for e, n in sorted(maori_names.items())],
-        "voting_places": len(places),
+        "voting_places": len(ordinary),
+        # Special votes have no voting place, so they're estimated (m.add_specials()). differ: the
+        # electorates whose winner is different without them.
+        "specials": {"votes": specials,
+                     "differ": [{"name": gnames[e], "slug": slugify(gnames[e]), "winner": pid(winner_of(without_specials[e]))}
+                                for e in sorted(gnames) if winner_of(without_specials[e]) != winner_of(new[e])]},
         "general_electorates": len(gnames),
         "sources": {
-            "prelim_2026": {"label": "2026 preliminary count", "url": RESULTS + "electionresults_2026_preliminary/",
-                            "xml": RESULTS + "electionresults_2026_preliminary/xml/election.xml"}},
+            "final_2026": {"label": "2026 final count", "url": RESULTS + "electionresults_2026/",
+                            "xml": RESULTS + "electionresults_2026/xml/election.xml"}},
     }
     os.makedirs(OUTDIR, exist_ok=True)
     for name, obj in [("national.json", national), ("electorates.json", electorates)]:

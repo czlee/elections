@@ -11,9 +11,9 @@
 	const who = (/** @type {any} */ c) => candidateName(c.candidate);
 	const W = $derived(e.candidates[0]);
 	const S = $derived(e.candidates[1]);
-	const prelimTotal = $derived(e.candidates.reduce((/** @type {number} */ a, /** @type {any} */ c) => a + c.prelim, 0));
+	const countedTotal = $derived(e.candidates.reduce((/** @type {number} */ a, /** @type {any} */ c) => a + c.counted, 0));
 	const newTotal = $derived(e.candidates.reduce((/** @type {number} */ a, /** @type {any} */ c) => a + c.total, 0));
-	const prelimWinner = $derived(e.candidates.find((/** @type {any} */ c) => c.party === e.winner_prelim && c.prelim === Math.max(...e.candidates.map((/** @type {any} */ x) => x.prelim))) ?? e.candidates[0]);
+	const countedWinner = $derived(e.candidates.find((/** @type {any} */ c) => c.party === e.winner_counted && c.counted === Math.max(...e.candidates.map((/** @type {any} */ x) => x.counted))) ?? e.candidates[0]);
 	const labour = $derived(e.candidates.find((/** @type {any} */ c) => c.party === 'labour'));
 	const b = $derived(e.labour_breakeven);
 	const rival = $derived(labour ? e.candidates.filter((/** @type {any} */ c) => c !== labour).reduce((/** @type {any} */ a, /** @type {any} */ c) => (c.total > a.total ? c : a)) : null);
@@ -42,26 +42,28 @@
 	<strong>{who(W)}</strong> ({party(W.party)}) {e.flips ? 'would overtake' : 'would hold on'},
 	winning by <strong>{votes(e.margin_new)}</strong> votes ({points(e.margin_new_pct)}) over
 	{who(S)} ({party(S.party)}).
-	{#if e.flips}<span class="badge flip">would flip from {prose(partyOf(e.winner_prelim, party(e.winner_prelim)))}</span>{/if}
+	{#if e.flips}<span class="badge flip">would flip from {prose(partyOf(e.winner_counted, party(e.winner_counted)))}</span>{/if}
 </p>
 
 <div class="callout">
 	<p>
 		<strong>Why.</strong>
 		{votes(e.added_total)} Māori-roll votes from {origins.length} Māori
-		electorate{origins.length === 1 ? '' : 's'} were cast at voting places in {e.name}
+		electorate{origins.length === 1 ? '' : 's'} are counted in {e.name}
 		({#each origins as [from, n], i (from)}{i > 0 ? ', ' : ''}{from} {votes(n)}{/each}).
+		Of these, {votes(e.added_total - e.special_votes)} were cast at voting places here, and {votes(e.special_votes)} are
+		our <a href={link('/#assumptions')}>estimate</a> of special votes.
 		{#if e.flips}
-			In the preliminary count {who(prelimWinner)} led by {votes(e.margin_prelim)}; with the Māori-roll votes
+			In the final count {who(countedWinner)} won by {votes(e.margin_counted)}; with the Māori-roll votes
 			{who(W)} would win by {votes(e.margin_new)}.
 		{:else}
-			In the preliminary count {who(W)} led by {votes(e.margin_prelim)}; now they lead by {votes(e.margin_new)}.
+			In the final count {who(W)} won by {votes(e.margin_counted)}; with the Māori-roll votes they would win by {votes(e.margin_new)}.
 		{/if}
 	</p>
 	{#if labour}
 		<p>
 			{#if b === null}
-				No TPM+ voters cast votes at voting places here.
+				No TPM+ votes are counted here.
 			{:else if b <= 0}
 				Labour’s candidate would win here even if <strong>none</strong> of the {votes(e.tpm_votes)} TPM+
 				voters here vote for them (the other Māori-roll votes are enough).
@@ -84,7 +86,7 @@
 		<thead>
 			<tr>
 				<th>Candidate</th>
-				<th class="num">Preliminary</th>
+				<th class="num">As counted</th>
 				<th class="num">+ Māori-roll</th>
 				<th class="num">Total</th>
 				<th class="num">Share</th>
@@ -95,7 +97,7 @@
 				<tr>
 					<td><span class="swatch" style:background={colour(c.party)}></span>{who(c)}
 						<span class="muted small">{party(c.party)}</span></td>
-					<td class="num">{votes(c.prelim)}</td>
+					<td class="num">{votes(c.counted)}</td>
 					<td class="num">{c.added ? signed(c.added) : ''}</td>
 					<td class="num"><strong>{votes(c.total)}</strong></td>
 					<td class="num">{pct(c.total / newTotal)}</td>
@@ -105,8 +107,8 @@
 		<tfoot>
 			<tr>
 				<td>Total counted</td>
-				<td class="num">{votes(prelimTotal)}</td>
-				<td class="num">{signed(newTotal - prelimTotal)}</td>
+				<td class="num">{votes(countedTotal)}</td>
+				<td class="num">{signed(newTotal - countedTotal)}</td>
 				<td class="num">{votes(newTotal)}</td>
 				<td></td>
 			</tr>
@@ -141,8 +143,8 @@
 	</table>
 </div>
 <p class="sources">
-	2026 source: <a href={e.links.prelim_2026.url}>preliminary count</a>
-	(<a href={e.links.prelim_2026.xml}>XML</a>), including the voting place results.
+	2026 source: <a href={e.links.final_2026.url}>final count</a>
+	(<a href={e.links.final_2026.xml}>XML</a>), including the voting place results.
 </p>
 
 <style>
