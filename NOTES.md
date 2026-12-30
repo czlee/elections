@@ -482,7 +482,8 @@ House with no Māori seats: 120 seats, Labour 36, National 34, Te Pāti Māori 1
 Dropped votes still can't change a result (smallest margin after them: Nelson, 141). TPM+ sensitivity:
 5 flips at 0%, then Kapiti from 50.5%, Nelson from 74.5%, Northland from 87.0%. The final feed was corrected on
 8 December 2026 (Hamilton East and Wairarapa, a few votes each, no change of winner), after our 27 November download;
-`data-archive/2026.tar.xz` has the 27 November version.
+`data-archive/2026.tar.xz` has the corrected version, and the Māori electorates' voting-place files (downloaded
+27 November; a sample of 35 had the same votes on 31 December).
 
 Threshold waiver (26 November 2026, at the user's request). The 1986 Royal
 Commission on the Electoral System (*Towards a Better Democracy*) proposed a 4%
