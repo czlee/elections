@@ -198,7 +198,7 @@
 	</span>
 	<span class="figure">
 		+{fmt(total)}
-		{#if short > 0.5}<span class="muted">of {fmt(x.needed)} needed</span>{/if}
+		{#if short > 0.5}<span class="muted of-needed">of {fmt(x.needed)} needed</span>{/if}
 	</span>
 
 	{#each sources as s, i (s.id)}
@@ -249,6 +249,16 @@
 	.label { white-space: nowrap; }
 	.figure { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 	.first { margin-top: 0.7em; }
+	/* On a phone, leave more room for the bars. */
+	@media (max-width: 600px) {
+		/* The page's table has this number too. */
+		.of-needed { display: none; }
+		/* Names wrap, as narrow as the longest word. A second line spills evenly above and below the row
+		   (at a bar's height), so the rows stay evenly spaced, as arrowAngle() assumes. */
+		.bars { grid-template-columns: min-content minmax(0, 1fr) max-content; }
+		.label { display: flex; align-items: center; height: 1.5em; line-height: 1.1; white-space: normal; }
+		.label .swatch { flex: none; }
+	}
 	/* The padding is room for the arrows (ARROW_ROOM), on every bar so they share a scale. */
 	.track { display: flex; height: 1.5em; align-items: stretch; padding-right: 24px; }
 	/* From the votes that move, towards the box for the votes the overhang party needs. */
